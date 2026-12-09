@@ -19,7 +19,7 @@ Referans ortam: T3 Gemstone OS Minimal v2026.1 (Ubuntu 22.04) + t3-gem-o1-edgeai
 Kurulum tamamlandıktan sonra uygulama internet bağlantısı olmadan çalışmalıdır.
 
 ```bash
-# Kurulum (repo kök dizininden)
+# Kurulum (repo kök dizininden). Model dosyası repodadır (model/), indirme gerekmez.
 pip install -r takimlar/gemscout/requirements.txt
 
 # Uygulama bilgisi ve kullanılacak çıkarım sağlayıcısı
@@ -35,9 +35,9 @@ Geliştirme ortamı (PC/CI): `bash takimlar/gemscout/gelistirme/kur.sh` ve `bash
 
 - **Mimari:** YOLOX-tiny-lite, giriş 416×416 (TI model zoo, TIDL uyumlu "lite" varyantı; NMS grafikte). Yedek: YOLOX-nano-lite.
 - **Model biçimi:** ONNX; hızlandırıcı için TIDL 11.0 artefaktları.
-- **Model dosyaları:** `model/` altında (100 MB'tan küçükse; K-010).
+- **Model dosyaları:** `model/yolox_tiny_lite_416x416_20220217.onnx` (20 MB) ve TIDL için `.prototxt`; kaynak ve SHA256: [model/README.md](model/README.md).
 - **Görev türü:** Nesne tespiti (sınıflar: insan, araç) + takip.
-- **Başarım metriği ve gerekçesi:** mAP@0.5. Uçuş/sürüş görevinde önemli olan nesnenin bulunması ve kabaca konumlanmasıdır; 0.5 IoU eşiği küçük ve uzak nesnelerde kutu sınırı belirsizliğini cezalandırmadan tespit kalitesini ölçer. Ek metrikler: mAP@0.5:0.95, precision, recall, FPS, gecikme.
+- **Başarım metriği ve gerekçesi:** mAP@0.5 (COCO tarzı 101 noktalı AP, sınıf ortalaması). Uçuş/sürüş görevinde önemli olan nesnenin bulunması ve kabaca konumlanmasıdır; 0.5 IoU eşiği küçük ve uzak nesnelerde kutu sınırı belirsizliğini cezalandırmadan tespit kalitesini ölçer. Ek metrikler: mAP@0.5:0.95, precision, recall, FPS, gecikme.
 - **Eğitim verisi:** Henüz yok (faz 1). Plan: Open Images V7 insan/araç alt kümesi; VisDrone yalnız eğitimde (K-006, K-007).
 - **Test verisi:** `test-seti/`: Open Images V7 doğrulama ve test bölümlerinden 40 görüntü (640 px), sınıflar insan/araç, YOLO etiketleri ([Test Seti Biçimleri](https://docs.t3gemstone.org/tr/competitions/t3-gemstone-challenge/edge-ai/test-set-formats)). `training/test_seti_hazirla.py` ile belirlenimci olarak seçilir; çocuk, yakın yüz, okunur plaka ve kişi adı içeren görüntüler kuralla ve gözle elenir (`training/test_seti_elenen.txt`). Eğitim verisi (VisDrone) farklı kaynaktır. Atıflar: [test-seti/atif.md](test-seti/atif.md). Bu ilk test seti sokak seviyesindedir; hava görüntülü asıl test seti faz 1'de.
 - **Eğitim süreci:** Faz 1'de; betikler `training/` altında olacak.
@@ -47,7 +47,19 @@ Geliştirme ortamı (PC/CI): `bash takimlar/gemscout/gelistirme/kur.sh` ve `bash
 
 ## Sonuçlar
 
-Henüz ölçüm yok. Buradaki her sayı bir `sonuc.json`'dan gelecek ve ölçüldüğü ortam (x86 CPU, arm64 CPU, TIDL emülasyon, kart) yanında yazılacak.
+Ölçüm: `python3 olcum/calistir.py --takim gemscout` → `sonuc.json`. Ortam yanında yazılıdır; kart ölçümleri faz 2–4'te eklenecek.
+
+| | x86 CPU (geliştirme konteyneri, 4 çekirdek Xeon, onnxruntime 1.29, ince ayarsız COCO modeli) |
+|---|---|
+| mAP@0.5 | 0.4145 |
+| mAP@0.5:0.95 | 0.273 |
+| AP@0.5 insan / araç | 0.2667 / 0.5623 |
+| Precision / recall (skor ≥ 0.3, IoU 0.5) | 0.6703 / 0.2596 |
+| FPS | 63.2 |
+| Gecikme ortalama / p95 (ms) | 15.8 / 18.6 |
+| Hızlandırıcı | kullanılmadı (`tidl_kullanildi` = 0) |
+
+Test seti 40 görüntülük ilk (sokak seviyesi) kümedir; gecikme yalnız model çağrısını ölçer (ön/son işleme hariç). Hızlandırıcılı ve yalnız CPU karşılaştırması kart ölçümleriyle eklenecek.
 
 ## Demo videosu
 

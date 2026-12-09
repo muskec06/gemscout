@@ -1,0 +1,84 @@
+"""mAP hesabı (bilinen sonuçlu sentetik örnekler), NMS, son işleme ve letterbox."""
+
+import numpy as np
+import pytest
+
+from gemscout.metrik import tespit_metrikleri
+from gemscout.tespit import Dedektor, iou_matrisi, nms
+from gemscout.veri import letterbox, yolo_etiket_oku
+
+G = np.array([[0, 10, 10, 50, 50]], float)  # sinif, x1, y1, x2, y2
+
+
+def _t(*satirlar):
+    return np.array(satirlar, float).reshape(-1, 6)
+
+
+def test_kusursuz_tahmin():
+    m = tespit_metrikleri([_t([10, 10, 50, 50, 0.9, 0])], [G], 2)
+    assert m["map_50"] == pytest.approx(1.0)
+    assert m["map_50_95"] == pytest.approx(1.0)
+    assert m["ap_50_sinif"] == [1.0, None]  # sınıf 1'in gerçeği yok → ortalamaya girmez
+    assert (m["precision"], m["recall"]) == (1.0, 1.0)
+
+
+def test_once_yanlis_sonra_dogru():
+    # Skoru yüksek FP, sonra TP: kesinlik zarfı her geri çağırma noktasında 0.5.
+    t = _t([100, 100, 140, 140, 0.9, 0], [10, 10, 50, 50, 0.8, 0])
+    m = tespit_metrikleri([t], [G], 1)
+    assert m["map_50"] == pytest.approx(0.5)
+    assert m["precision"] == pytest.approx(0.5)
+
+
+def test_yarim_geri_cagirma():
+    g = np.array([[0, 10, 10, 50, 50], [0, 100, 100, 140, 140]], float)
+    m = tespit_metrikleri([_t([10, 10, 50, 50, 0.9, 0])], [g], 1)
+    assert m["map_50"] == pytest.approx(51 / 101)
+    assert m["recall"] == pytest.approx(0.5)
+
+
+def test_iou_esiklerine_gore_map_50_95():
+    # IoU = 0.6 → 0.50, 0.55, 0.60 eşiklerinde TP; 10 eşikten 3'ü.
+    g = np.array([[0, 0, 0, 100, 100]], float)
+    m = tespit_metrikleri([_t([0, 0, 100, 60, 0.9, 0])], [g], 1)
+    assert iou_matrisi(np.array([[0, 0, 100, 60.0]]), g[:, 1:])[0, 0] == pytest.approx(0.6)
+    assert m["map_50"] == pytest.approx(1.0)
+    assert m["map_50_95"] == pytest.approx(0.3)
+
+
+def test_yanlis_sinif_dogru_sayilmaz_ve_skor_esigi():
+    m = tespit_metrikleri([_t([10, 10, 50, 50, 0.9, 1])], [G], 2)
+    assert m["map_50"] == pytest.approx(0.0)
+    m = tespit_metrikleri([_t([10, 10, 50, 50, 0.1, 0])], [G], 1)
+    assert m["map_50"] == pytest.approx(1.0)
+    assert m["recall"] == 0.0  # 0.3 eşiğinin altında
+
+
+def test_nms():
+    k = np.array([[0, 0, 10, 10], [1, 1, 10, 10], [20, 20, 30, 30]], float)
+    assert nms(k, np.array([0.9, 0.8, 0.7]), 0.65).tolist() == [0, 2]
+
+
+class _SahteOturum:
+    def ek_metrikler(self):
+        return {}
+
+
+def test_son_isleme_eslemesi_ve_cift_kutu():
+    d = Dedektor(oturum=_SahteOturum())
+    dets = np.array([[10, 10, 50, 50, 0.9], [11, 11, 50, 50, 0.6], [0, 0, 5, 5, 0.8]], np.float32)
+    etiket = np.array([2, 7, 16])  # car, truck (aynı nesne), dog (atılır)
+    t = d.son_isle(dets, etiket, 0.5, (200, 200, 3))
+    assert t.shape == (1, 6)
+    assert t[0].tolist() == pytest.approx([20, 20, 100, 100, 0.9, 1])
+
+
+def test_letterbox_ve_etiket(tmp_path):
+    g = np.zeros((100, 200, 3), np.uint8)
+    tensor, oran = letterbox(g, 416)
+    assert tensor.shape == (1, 3, 416, 416) and tensor.dtype == np.float32
+    assert oran == pytest.approx(2.08)
+    assert tensor[0, 0, 300, 0] == 114  # alt dolgu
+    yol = tmp_path / "e.txt"
+    yol.write_text("1 0.5 0.5 0.2 0.4\n")
+    assert yolo_etiket_oku(yol, 200, 100).tolist() == [[1, 80, 30, 120, 70]]

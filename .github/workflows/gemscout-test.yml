@@ -38,8 +38,6 @@ jobs:
         run: python3 -m pytest -q takimlar/gemscout/tests
 
       - name: calistir.py (CPU)
-        # 03. adıma kadar model/test seti yok; bu adım şimdilik başarısız olabilir.
-        continue-on-error: true
         run: sudo -E env "PATH=$PATH" python3 olcum/calistir.py --takim gemscout --cikti sonuclar/ci
 
       - name: Sonuçlar

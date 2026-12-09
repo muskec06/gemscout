@@ -1,5 +1,5 @@
-# Ek Python paketleri, sürümleriyle (paket==sürüm). Referans ortamda hazır gelen paketleri yazmanıza gerek yoktur.
-# Jüri Heyeti projeyi kurarken bu dosyayı `pip install -r requirements.txt` ile kurar; komutu README'deki kurulum adımlarına da yazın.
-# Örnek:
-# numpy==1.26.4
-# opencv-python-headless==4.10.0.84
+# Ek Python paketleri, sürümleriyle. Referans ortamda hazır gelenler (numpy, TIDL'li onnxruntime)
+# yazılmaz: onnxruntime buraya yazılırsa kartta TIDL sağlayıcılı sürümün önüne geçer (K-017).
+# opencv-python-headless: referans ortamda Python cv2 modülünün varlığı doğrulanamadı; abi3
+# aarch64 tekerleği var, numpy>=1.21 ister (Ubuntu 22.04 numpy'ı yeter).
+opencv-python-headless==4.10.0.84
