@@ -1,0 +1,41 @@
+# Gözle denetimde elenen görüntüler (training/test_seti_hazirla.py okur).
+# Biçim: <ImageID> <neden>. Nedenler: cocuk, cocuk_olabilir, yuz, plaka, kisi_adi (yazar adı ya da
+# başlık kişi adı içeriyor), sahne, baslik_uygunsuz.
+# Şüphe varsa elenir (18 yaş altı veri kullanılmaz; repoda yüz/plaka/kişi adı bulunmaz).
+fe74a5792cdbd530 cocuk_olabilir labirent
+ee4803da27ea5c55 cocuk_olabilir
+e4681832f4a369d5 cocuk
+b1db40a1ec32e934 sahne kolaj
+9f7a262aeff3f316 cocuk yuz
+d8a6de2cf17aaedd cocuk_olabilir oyun parki
+08c787ded8a759aa cocuk_olabilir
+93ce462712b43110 kisi_adi filigran
+b3996a35d1ab9371 cocuk_olabilir
+d2dd29f80bef8f3f cocuk_olabilir
+e2084bfdf99aadb4 sahne fotograf_fotografi
+0638322e644186a1 cocuk
+9b1ed6ae9f7f6c78 cocuk
+f9aedf7c8e3b586b kisi_adi filigran
+2ed9c820a178c0e8 cocuk_olabilir lunapark
+8e8dee30e8596de3 cocuk
+b3782e5235c52733 plaka tekne_tescili
+dd945c9e4db8bcf5 plaka cocuk_olabilir
+6134b2b5c97c8b46 cocuk_olabilir
+c9bec3bfc413c3f5 cocuk_olabilir
+e17cd0247f8d1318 plaka yuz
+94e2e5cf7157adaf yuz
+0c2a95e84244530d cocuk_olabilir
+158ec4ca568dad4a cocuk_olabilir
+dce2de0085a51fc2 cocuk
+8435337db0719c25 plaka yuz
+87455eaae6aa8666 plaka
+9c425a14863ba98b plaka
+d70b16e3a1d0dcb9 plaka
+e73414e1bd6e6e61 sahne ekran_tasviri
+a1d4fe8e382c66fe kisi_adi yazar
+0650cc04bd4c93c1 kisi_adi yazar
+73419957fe545067 kisi_adi yazar
+6136fc5afc98e205 kisi_adi yazar+baslik
+86716ec47116726d kisi_adi yazar
+9c9d24d0c4c2ff1b kisi_adi yazar
+75159f98a5079f00 baslik_uygunsuz

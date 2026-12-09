@@ -33,17 +33,17 @@ Geliştirme ortamı (PC/CI): `bash takimlar/gemscout/gelistirme/kur.sh` ve `bash
 
 ## Model
 
-- **Mimari:** Seçim faz 0'da yapılacak (aday: TIDL'de desteklenen hafif YOLOX ailesi).
+- **Mimari:** YOLOX-tiny-lite, giriş 416×416 (TI model zoo, TIDL uyumlu "lite" varyantı; NMS grafikte). Yedek: YOLOX-nano-lite.
 - **Model biçimi:** ONNX; hızlandırıcı için TIDL 11.0 artefaktları.
 - **Model dosyaları:** `model/` altında (100 MB'tan küçükse; K-010).
 - **Görev türü:** Nesne tespiti (sınıflar: insan, araç) + takip.
 - **Başarım metriği ve gerekçesi:** mAP@0.5. Uçuş/sürüş görevinde önemli olan nesnenin bulunması ve kabaca konumlanmasıdır; 0.5 IoU eşiği küçük ve uzak nesnelerde kutu sınırı belirsizliğini cezalandırmadan tespit kalitesini ölçer. Ek metrikler: mAP@0.5:0.95, precision, recall, FPS, gecikme.
 - **Eğitim verisi:** Henüz yok (faz 1). Plan: Open Images V7 insan/araç alt kümesi; VisDrone yalnız eğitimde (K-006, K-007).
-- **Test verisi:** Henüz yok (faz 0). Biçim: [Test Seti Biçimleri](https://docs.t3gemstone.org/tr/competitions/t3-gemstone-challenge/edge-ai/test-set-formats) — nesne tespiti, YOLO etiketleri; eğitim verisinden betikle ayrılacak.
+- **Test verisi:** `test-seti/`: Open Images V7 doğrulama ve test bölümlerinden 40 görüntü (640 px), sınıflar insan/araç, YOLO etiketleri ([Test Seti Biçimleri](https://docs.t3gemstone.org/tr/competitions/t3-gemstone-challenge/edge-ai/test-set-formats)). `training/test_seti_hazirla.py` ile belirlenimci olarak seçilir; çocuk, yakın yüz, okunur plaka ve kişi adı içeren görüntüler kuralla ve gözle elenir (`training/test_seti_elenen.txt`). Eğitim verisi (VisDrone) farklı kaynaktır. Atıflar: [test-seti/atif.md](test-seti/atif.md). Bu ilk test seti sokak seviyesindedir; hava görüntülü asıl test seti faz 1'de.
 - **Eğitim süreci:** Faz 1'de; betikler `training/` altında olacak.
 - **Hızlandırıcıya derleme:** Faz 2'de (TI edgeai araçları, TIDL 11.0).
 - **Hızlandırıcıda / CPU'da çalışan kısım:** Faz 2'de ölçülüp yazılacak. Kod, TIDL sağlayıcısı yoksa CPU'ya düşer ve bunu `sonuc.json` → `ek_metrikler.tidl_kullanildi` ile bildirir.
-- **Hazır model kullanıldıysa:** Faz 1'de yazılacak.
+- **Hazır model kullanıldıysa:** TI edgeai-modelzoo `yolox_tiny_lite_416x416_20220217` (COCO ön-eğitimli; BSD-3-Clause, Texas Instruments; mimari YOLOX/MMDetection, Apache-2.0). Faz 1'de insan/araç için ince ayar yapılacak.
 
 ## Sonuçlar
 
@@ -68,4 +68,7 @@ Claude Code: kod, test, belge yazımı ve geliştirme planının yürütülmesi.
 - **Üyeler:** muskec06
 - **Danışman:** yok
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
-- **Üçüncü taraf model, veri seti ve kütüphaneler:** onnxruntime (MIT), NumPy (BSD-3-Clause), OpenCV (Apache-2.0); model ve veri setleri eklendikçe yazılacak.
+- **Üçüncü taraf model, veri seti ve kütüphaneler:**
+  - TI edgeai-modelzoo YOLOX-tiny-lite ağırlıkları — BSD-3-Clause (Texas Instruments); YOLOX ve MMDetection kodu — Apache-2.0.
+  - Open Images V7 — etiketler CC BY 4.0 (Google LLC), görüntüler CC BY 2.0 (görüntü başına atıf: [test-seti/atif.md](test-seti/atif.md)).
+  - onnxruntime (MIT), NumPy (BSD-3-Clause), OpenCV (Apache-2.0).
