@@ -13,8 +13,8 @@ modülüdür: kamera görüntüsünde araç ve insan tespiti + takip; çıkarım
   internetsiz çalışır; gereken her şey kurulum aşamasında hazır olmalı.
 - Repoda ad soyad, e-posta, yüz, plaka, parola, erişim bilgisi bulunmaz (şartname md. 8).
   18 yaş altı kişilere ait veri hiçbir koşulda kullanılmaz.
-- Üçüncü taraf model, veri seti, kütüphane: lisansı önce doğrula, README'nin lisans
-  bölümüne yaz. Lisansı belirsiz olanı kullanma; dur ve sor.
+- Üçüncü taraf model, veri seti, kütüphane: lisans metnini kaynağından oku, README'nin
+  lisans bölümüne yaz. Lisansı belirsiz olan repoda yayımlanmaz (K-007); veri planı PROJE.md §6.
 - Eğitim verisi `test-seti/`'ne girmez; ayrım betikle yapılır ve belgelenir.
 - Ölçmediğin sonucu yazma. README'deki her sayı bir `sonuc.json`'dan gelir; hangi ortamda
   ölçüldüğü (x86 CPU, arm64 CPU, TIDL emülasyon, kart) yanında yazılır.
@@ -48,8 +48,10 @@ Repoyu baştan sona tarama. `olcum/calistir.py`'yi okuma; `olcum/README.md` yete
 - Adım tek oturuma sığmıyorsa NNa/NNb olarak böl, DURUM'a ekle, yalnız NNa'yı yap.
 - Emin olmadığında en makul seçeneği al, devir notuna yaz, devam et. Kalıcı etkisi olan
   seçim KARARLAR.md'ye de girer.
-- Lisans, maliyet, dış hizmet (HuggingFace hesabı, Colab), donanım alımı ve şartname
-  yorumu gerektiren yerde dur ve sor.
+- Sahip en az müdahale istiyor (K-009). Yalnız şu durumlarda dur ve sor: ücret gerektiren
+  bir şey; lisansı yeniden dağıtıma açıkça izin vermeyen bir kaynağı yayımlama; şartnamenin
+  açıkça yanıtlamadığı bir kural; gelistirme/SAHIP.md'deki bir iş beklenen girdi olduğunda.
+  Bekleyen sahip işi başka adımı engellemiyorsa sıradaki engelsiz adıma geç.
 
 ### Token disiplini
 - Dosyaları hedefli oku (grep, satır aralığı); aynı dosyayı iki kez okuma.

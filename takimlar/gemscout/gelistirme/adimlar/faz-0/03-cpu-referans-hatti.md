@@ -9,7 +9,7 @@
   örnekle birim testi (bilinen sonuç).
 - `degerlendir.py`: ön işleme → çıkarım → son işleme (NMS) → metrik → `sonuc.json`
   (fps, gecikme_ort_ms, gecikme_p95_ms, ornek_sayisi; ek_metrikler'de sağlayıcı adı).
-- `test-seti/`: 02'deki karara uygun küçük geçici küme (20–50 görüntü); faz 1'de asıl küme gelir.
+- `test-seti/`: 02. adımdaki betikle üretilen Open Images alt kümesi + ATIF.md (K-006); faz 1'de asıl küme gelir.
 - denetle.sh'tan "beklenen hata" işaretlerini kaldır; CI iki mimaride yeşil.
 
 **Bitti sayılır:** `python3 olcum/calistir.py --takim gemscout` → basarili (x86 ve arm64 CI).

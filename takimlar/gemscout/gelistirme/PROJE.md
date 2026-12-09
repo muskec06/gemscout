@@ -43,3 +43,15 @@ iz kimlikleri ve isteğe bağlı olarak MAVLink/ROS 2 mesajı.
   isteğe bağlı MAVLink/ROS 2 çıkışı; CPU–TIDL karşılaştırması; kapı.
 - Faz 4 Teslim: referans imajı sıfırdan kurup calistir.py; README'nin tamamı; düzenek
   fotoğrafı; demo videosu; K-003 dosyasının durumu; başvuru formu.
+
+## 6. Veri planı (K-006…K-009)
+| Aşama | Kaynak | Lisans durumu | Kim indirir |
+| --- | --- | --- | --- |
+| İlk testler (faz 0) | COCO ön-eğitimli hazır tespit modeli + Open Images V7 doğrulama kümesinden Person/Car alt kümesi (20–50 görüntü) | Görseller CC BY 2.0, etiketler CC BY 4.0 olarak listelenir; görüntü başına atıf `test-seti/ATIF.md`'de | Oturum (storage.googleapis.com erişilebilir) |
+| Eğitim / ince ayar (faz 1) | VisDrone2019-DET train+val (hava görüntüsü, 10 sınıf → insan, araç) | Depoda açık lisans yok; kopyalarda CC BY-SA 3.0 ve CC BY-NC-SA 3.0 yazıyor. Yalnız eğitimde kullanılır, repoda YAYIMLANMAZ | Colab not defteri kendi indirir |
+| Asıl test seti (faz 1) | Öncelik: sahibin kendi çekimi (SAHIP #8). Yoksa: Open Images'tan yüksek açılı sokak görüntüleri + CC BY lisanslı hava kümesi (aday: Mendeley "Drone Imagery Object Detection - YOLO", lisansı doğrulanacak) | Yalnız yeniden dağıtıma açıkça izin veren kaynak | Oturum |
+| Sentetik (isteğe bağlı) | gelistirme/sentetik-istemler.md | Yalnız eğitime katkı; test ve demoda yok | Sahip |
+
+Eğitim verisi ile test seti farklı kaynaklardan gelir; bu ayrım README'de ve demo
+videosunda gösterilir. Ücretli abonelik gerekmez (Colab ücretsiz katmanı küçük model için
+yeterli sayılır; yetmezse dur ve sor).

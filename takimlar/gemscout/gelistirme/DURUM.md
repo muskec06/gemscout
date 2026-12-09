@@ -25,13 +25,12 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | [03-cpu-referans-hatti](adimlar/faz-0/03-cpu-referans-hatti.md) | bekliyor | |
 | [04-faz0-kapisi](adimlar/faz-0/04-faz0-kapisi.md) | bekliyor | |
 
-## Açık konular (sahibine hatırlat)
+## Açık konular
 
-- Kart siparişi ve teslim tarihi; kamera (MIPI CSI ya da USB) seçimi.
-- Uzaktan erişim talebi: support@t3gemstone.org (takım adı: gemscout).
-- T3 Gemstone Forum üyeliği ve profil bağlantısı (başvuru formu ister).
+- Sahibin işleri: [SAHIP.md](SAHIP.md) (Actions henüz etkin değil: 10 Ara'da 0 koşu).
 - Forumda sor: takım klasörü dışındaki CI iş akışı dosyası kabul edilir mi (K-003)?
 - `kontrol.py`, model ve test seti gelene kadar HATA verir; 03. adımda yeşile döner.
+- PC'de TIDL derleme/emülasyonun 11.0 ile uyumu doğrulanmadı (faz 2'nin ilk adımı).
 
 Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 
