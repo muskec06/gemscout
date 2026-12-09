@@ -12,3 +12,5 @@ K-007 | 2026-12-10 | gözden geçirme | VisDrone yalnız eğitimde; görüntüle
 K-008 | 2026-12-10 | gözden geçirme | Sentetik (üretici model) görüntüler yalnız eğitime katkı; test ve demoda kullanılmaz | Şartname gerçek ortam ister; sentetik testle ölçülen başarım inandırıcı değil
 K-009 | 2026-12-10 | gözden geçirme | Sahibe yalnız SAHIP.md'deki işler için başvurulur; lisans metni yeniden dağıtıma açıkça izin veriyorsa oturum kendisi karar verir | Sahip en az müdahale istiyor
 K-010 | 2026-12-10 | gözden geçirme | Model dosyası 100 MB altındaysa repoda `model/` altında tutulur | HuggingFace hesabı gerektirmez; kurulum internetsiz de çalışır
+K-011 | 2026-12-10 | faz-0/01 | Sağlayıcı bilgisi `ek_metrikler.tidl_kullanildi` (1/0) ile bildirilir; TIDL yalnız `GEMSCOUT_TIDL_ARTIFACTS` dizini varsa denenir, oturum hatasında CPU'ya düşülür | ek_metrikler yalnız sayı kabul eder; derlenmemiş modelle TIDL denemesi anlamsız
+K-012 | 2026-12-10 | faz-0/01 | Geliştirme bağımlılıkları (ruff, pytest, onnx...) requirements.txt'ye değil kur.sh'ye yazılır; CI'daki calistir.py adımı 03'e kadar continue-on-error | requirements.txt jürinin kartında kurulur; model/test seti 03'te gelir

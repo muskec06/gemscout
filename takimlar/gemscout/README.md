@@ -1,41 +1,16 @@
-<!--
-README şablonu. Köşeli parantezli alanları doldurun ve bu açıklamayı silin.
-README Türkçe yazılır (şartname md. 3: yarışmanın resmî dili Türkçedir).
+# gemscout
 
-Aşağıdaki başlıklar, şartnamenin repoda belirtilmesini istediği bilgileri kapsar: kurulum ve çalıştırma adımları,
-başarım metriği ve gerekçesi, veri setinin niteliği, hızlandırıcıda ve CPU'da çalışan kısımlar, kullanılan üçüncü
-taraf model, veri seti ve kütüphanelerin lisansları. Jüri Heyeti'nin aradığı bilgiyi her repoda aynı yerde
-bulabilmesi için başlıkları silmeyin.
+İHA/İKA kamerasından gelen görüntüde araç ve insanları gerçek zamanlı tespit edip izleyen, çıkarımın tamamını T3 Gemstone O1 üzerinde (TIDL hızlandırıcısı, internetsiz) yapan algı modülü.
 
-Repoda ad soyad gibi kişiyi tanımlayabilecek bilgi bulunmamalıdır (şartname md. 8).
-
-Bu klasörü takimlar/<takim-adi>/ olarak kopyalayın. Klasör yapısı:
-  README.md          bu dosya
-  LICENSE            referans repodaki lisans; lisans türünü değiştirmeyin
-  degerlendir.sh     modeli test-seti/ ile çalıştırıp sonuc.json yazan betik (olcum/README.md)
-  kurulum.sh         isteğe bağlı: requirements.txt ve apt.txt dışındaki kurulum adımları (ör. model derleme)
-  src/               kart üzerinde çalışan uygulama ve çıkarım kodu
-  model/             model dosyaları (repo dışında barındırılacaksa HuggingFace/Kaggle bağlantıları indir.txt'de)
-  training/          eğitim, ince ayar ve dönüştürme betikleri
-  test-seti/         Jüri Heyeti'nin modeli test etmesi için gereken test verisi
-  requirements.txt   Python bağımlılıkları, sürümleriyle
-  apt.txt            varsa sistem paketleri, sürümleriyle
-  docs/              düzenek fotoğrafları, şemalar
--->
-
-# [Proje adı]
-
-[Bir cümlelik özet.]
+> Durum: geliştirme sürüyor (faz 0 — temel). Henüz doldurulmamış bölümler ilgili fazda tamamlanır.
 
 ## Problem ve kullanım senaryosu
 
-[Çözülen problem ve uygulamanın bulut ya da bilgisayar yerine kart üzerinde (uçta) çalışmasının gerekçesi.]
+İnsansız hava ve kara araçları, keşif, arama-kurtarma ve trafik gözetimi görevlerinde çevresindeki araç ve insanları anlık olarak bilmek zorundadır. Görüntüyü buluta ya da yer istasyonuna göndermek bant genişliği, gecikme ve bağlantı kopması riski taşır; sahada bağlantı çoğu zaman yoktur. Bu yüzden algı, aracın üzerindeki düşük güçlü kartta (uçta) yapılır: T3 Gemstone O1'in C7x/MMA hızlandırıcısı tespiti, CPU ise takip ve uygulama mantığını yürütür. Çıktı: nesne kutuları, iz kimlikleri ve (isteğe bağlı) otopilot/ROS 2 mesajı.
 
 ## Donanım düzeneği
 
-[Kullanılan kamera, mikrofon ya da sensör, model adı, bağlantı şekli (MIPI CSI, USB, I2C, kart üstü sensör vb.).]
-
-![Düzenek](docs/duzenek.jpg)
+Planlanan düzenek: T3 Gemstone O1 + USB UVC kamera. Kesin kamera modeli ve fotoğraf kart geldiğinde eklenecek (faz 3).
 
 ## Kurulum ve çalıştırma
 
@@ -44,59 +19,53 @@ Referans ortam: T3 Gemstone OS Minimal v2026.1 (Ubuntu 22.04) + t3-gem-o1-edgeai
 Kurulum tamamlandıktan sonra uygulama internet bağlantısı olmadan çalışmalıdır.
 
 ```bash
-# Kurulum (requirements.txt, apt.txt, varsa model dosyalarının indirilmesi ve kurulum.sh)
-[komutlar]
+# Kurulum (repo kök dizininden)
+pip install -r takimlar/gemscout/requirements.txt
 
-# Uygulamayı çalıştırma
-[komut]
+# Uygulama bilgisi ve kullanılacak çıkarım sağlayıcısı
+PYTHONPATH=takimlar/gemscout/src python3 -m gemscout
 
 # test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
-sudo python3 olcum/calistir.py --takim [takim-adi]
+sudo python3 olcum/calistir.py --takim gemscout
 ```
+
+Geliştirme ortamı (PC/CI): `bash takimlar/gemscout/gelistirme/kur.sh` ve `bash takimlar/gemscout/gelistirme/denetle.sh`.
 
 ## Model
 
-- **Mimari:** [ör. YOLOX-nano-lite, giriş boyutu 416×416]
-- **Model biçimi:** [ör. ONNX, TFLite]
-- **Model dosyaları:** [`model/` altında ya da HuggingFace/Kaggle bağlantısı]
-- **Görev türü:** [ör. nesne tespiti]
-- **Başarım metriği ve gerekçesi:** [ör. mAP@0.5; bu metriğin problem için neden uygun olduğu]
-- **Eğitim verisi:** [kaynağı, boyutu, içeriği, etiketleme biçimi, lisansı; kendi topladığınız veriyse nasıl toplandığı. Veri setini paylaşmak zorunlu değildir.]
-- **Test verisi:** [`test-seti/` klasöründeki verinin kaynağı, boyutu, biçimi ([Test Seti Biçimleri](https://docs.t3gemstone.org/tr/competitions/t3-gemstone-challenge/edge-ai/test-set-formats)) ve eğitim verisinden nasıl ayrıldığı]
-- **Eğitim süreci:** [ortam, süre, önemli ayarlar; betikler `training/` altında. Model eğitilmediyse ya da yalnızca ince ayar yapıldıysa belirtin.]
-- **Hızlandırıcıya derleme:** [kullanılan araç ve adımlar]
-- **Hızlandırıcıda / CPU'da çalışan kısım:** [hızlandırıcıda çalışan katmanlar ve CPU'da kalan katmanlar]
-- **Hazır model kullanıldıysa:** [kaynağı ve lisansı]
+- **Mimari:** Seçim faz 0'da yapılacak (aday: TIDL'de desteklenen hafif YOLOX ailesi).
+- **Model biçimi:** ONNX; hızlandırıcı için TIDL 11.0 artefaktları.
+- **Model dosyaları:** `model/` altında (100 MB'tan küçükse; K-010).
+- **Görev türü:** Nesne tespiti (sınıflar: insan, araç) + takip.
+- **Başarım metriği ve gerekçesi:** mAP@0.5. Uçuş/sürüş görevinde önemli olan nesnenin bulunması ve kabaca konumlanmasıdır; 0.5 IoU eşiği küçük ve uzak nesnelerde kutu sınırı belirsizliğini cezalandırmadan tespit kalitesini ölçer. Ek metrikler: mAP@0.5:0.95, precision, recall, FPS, gecikme.
+- **Eğitim verisi:** Henüz yok (faz 1). Plan: Open Images V7 insan/araç alt kümesi; VisDrone yalnız eğitimde (K-006, K-007).
+- **Test verisi:** Henüz yok (faz 0). Biçim: [Test Seti Biçimleri](https://docs.t3gemstone.org/tr/competitions/t3-gemstone-challenge/edge-ai/test-set-formats) — nesne tespiti, YOLO etiketleri; eğitim verisinden betikle ayrılacak.
+- **Eğitim süreci:** Faz 1'de; betikler `training/` altında olacak.
+- **Hızlandırıcıya derleme:** Faz 2'de (TI edgeai araçları, TIDL 11.0).
+- **Hızlandırıcıda / CPU'da çalışan kısım:** Faz 2'de ölçülüp yazılacak. Kod, TIDL sağlayıcısı yoksa CPU'ya düşer ve bunu `sonuc.json` → `ek_metrikler.tidl_kullanildi` ile bildirir.
+- **Hazır model kullanıldıysa:** Faz 1'de yazılacak.
 
 ## Sonuçlar
 
-[`olcum/calistir.py` ile `test-seti/` üzerinde elde edilen sonuçlar (`sonuc.json`).]
-
-| | Değer |
-|---|---|
-| [Başarım metriği] | |
-| FPS | |
-| Gecikme ortalama / p95 (ms) | |
-
-[Varsa hızlandırıcılı ve yalnız CPU çalışmanın karşılaştırması: hız kazanımı, doğruluk farkı ve nedenleri.]
+Henüz ölçüm yok. Buradaki her sayı bir `sonuc.json`'dan gelecek ve ölçüldüğü ortam (x86 CPU, arm64 CPU, TIDL emülasyon, kart) yanında yazılacak.
 
 ## Demo videosu
 
-[YouTube bağlantısı (liste dışı ya da herkese açık); aynı bağlantı başvuru formunda da paylaşılır. 30–90 saniye uzunluğunda, kesintisiz ve kurgusuz canlı çalışma çekimi olmalıdır. Kart, düzenek ve modelin gerçek bir ortamda gerçek zamanlı çalışması anlaşılır biçimde gösterilmeli; test verisi olarak sunulan içeriğin modelin başarımında avantaj yaratmadığı gösterilmelidir. Anlatım ya da altyazı eklenebilir.]
+Faz 4'te eklenecek.
 
 ## Bu yarışmadaki katkı
 
-[Proje önceki bir çalışmadan (TEKNOFEST vb.) türetildiyse: önceki çalışma neydi ve bu yarışma süresinde ne yapıldı (O1'e taşıma, hızlandırıcıya uyarlama, yeni model vb.). Yeni bir projeyse "Proje bu yarışma için geliştirilmiştir." yazın.]
+Proje bu yarışma için geliştirilmiştir.
 
 ## Kullanılan yapay zekâ araçları
 
-[Geliştirmede kullanılan yapay zekâ asistanları ve ne için kullanıldıkları. Kullanılmadıysa "Kullanılmadı." yazın.]
+Claude Code: kod, test, belge yazımı ve geliştirme planının yürütülmesi. Tüm sonuçlar betiklerle ölçülür.
 
 ## Takım ve lisans
 
-- **Takım:** [takım adı]
-- **Takım Kaptanı:** [GitHub kullanıcı adı]
-- **Üyeler:** [GitHub kullanıcı adları]
-- **Danışman:** [var / yok; lise takımları için zorunludur]
+- **Takım:** gemscout
+- **Takım Kaptanı:** muskec06
+- **Üyeler:** muskec06
+- **Danışman:** yok
 - **Lisans:** Bu repodaki çalışmalar referans repodaki lisans koşullarına tabidir; [LICENSE](LICENSE) dosyasına bakın.
-- **Üçüncü taraf model, veri seti ve kütüphaneler:** [adı, kaynağı, lisansı]
+- **Üçüncü taraf model, veri seti ve kütüphaneler:** onnxruntime (MIT), NumPy (BSD-3-Clause), OpenCV (Apache-2.0); model ve veri setleri eklendikçe yazılacak.

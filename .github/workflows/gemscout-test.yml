@@ -1,0 +1,51 @@
+# gemscout takımının x86 ve arm64 üzerinde ruff, birim testleri ve calistir.py koşusu (K-003).
+# Kart gelene kadar CPU üzerinde tekrarlanabilirliği doğrular.
+name: gemscout testleri
+
+on:
+  push:
+    paths:
+      - "takimlar/gemscout/**"
+      - ".github/workflows/gemscout-test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-22.04-arm]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Python 3.10 (referans ortamdaki sürüm)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Geliştirme bağımlılıkları
+        run: bash takimlar/gemscout/gelistirme/kur.sh
+
+      - name: Ruff
+        run: python3 -m ruff check takimlar/gemscout
+
+      - name: Birim testleri
+        run: python3 -m pytest -q takimlar/gemscout/tests
+
+      - name: calistir.py (CPU)
+        # 03. adıma kadar model/test seti yok; bu adım şimdilik başarısız olabilir.
+        continue-on-error: true
+        run: sudo -E env "PATH=$PATH" python3 olcum/calistir.py --takim gemscout --cikti sonuclar/ci
+
+      - name: Sonuçlar
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sonuclar-${{ matrix.os }}
+          path: sonuclar/ci
+          if-no-files-found: ignore

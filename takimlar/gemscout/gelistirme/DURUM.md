@@ -3,7 +3,7 @@
 Her oturum aşağıdaki tabloda ilk "bekliyor" ya da "kısmi" adımı yapar.
 Kurallar: ../CLAUDE.md → "Oturum düzeni".
 
-**Sıradaki adım:** [faz-0/01-iskelet](adimlar/faz-0/01-iskelet.md)
+**Sıradaki adım:** [faz-0/02-veri-ve-lisans](adimlar/faz-0/02-veri-ve-lisans.md)
 **Son teslim:** 20 Aralık 2026 23.59 TSİ (değişmez)
 
 ## Fazlar
@@ -20,7 +20,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 
 | Adım | Durum | Commit |
 | --- | --- | --- |
-| [01-iskelet](adimlar/faz-0/01-iskelet.md) | bekliyor | |
+| [01-iskelet](adimlar/faz-0/01-iskelet.md) | bitti | (bu commit) |
 | [02-veri-ve-lisans](adimlar/faz-0/02-veri-ve-lisans.md) | bekliyor | |
 | [03-cpu-referans-hatti](adimlar/faz-0/03-cpu-referans-hatti.md) | bekliyor | |
 | [04-faz0-kapisi](adimlar/faz-0/04-faz0-kapisi.md) | bekliyor | |
@@ -37,3 +37,10 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 ## Denendi, olmadı (en çok 5 satır)
 
 ## Devir notları (son 3)
+
+### 01-iskelet — bitti
+- Ne var: src/gemscout/ (cikarim: oturum_ac/saglayici_sec, metrik: sonuc_dogrula/sonuc_yaz/gecikme_ozeti; veri, takip iskelet), src/degerlendir.py (henüz 1 döner), tests/, kur.sh, denetle.sh, CI (gemscout-test.yml), README
+- Sıradaki adım kullanacak: `gemscout.cikarim.oturum_ac(model)`, `gemscout.metrik.sonuc_yaz(yol, sonuc)`, `veri.SINIFLAR`
+- Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh`
+- Karar: K-011, K-012; denetle.sh'deki BEKLENEN_HATA=1 03'te 0 yapılacak
+- Açık/sorun: kur.sh konteynerde eksikse iproute2 kurar (calistir.py internetsiz koşu için); CI ilk koşusu Actions etkinleşince görülecek (SAHIP #1)

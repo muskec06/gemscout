@@ -20,8 +20,6 @@
 #   }
 set -euo pipefail
 
-# Örnek:
-# python3 src/degerlendir.py --test-seti "$TEST_SETI" --sonuc "$CIKTI_DIZINI/sonuc.json"
-
-echo "degerlendir.sh henüz doldurulmadı" >&2
-exit 1
+cd "$(dirname "$0")"
+PYTHONPATH="src${PYTHONPATH:+:$PYTHONPATH}" \
+  python3 src/degerlendir.py --test-seti "$TEST_SETI" --sonuc "$CIKTI_DIZINI/sonuc.json"
