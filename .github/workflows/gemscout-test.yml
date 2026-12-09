@@ -40,6 +40,14 @@ jobs:
       - name: calistir.py (CPU)
         run: sudo -E env "PATH=$PATH" python3 olcum/calistir.py --takim gemscout --cikti sonuclar/ci
 
+      - name: sonuc.json'u not olarak bas
+        if: always()
+        env:
+          OS: ${{ matrix.os }}
+        run: |
+          f=sonuclar/ci/gemscout/cikti/sonuc.json
+          if [ -f "$f" ]; then echo "::notice title=sonuc-$OS::$(tr -d '\n ' < "$f")"; fi
+
       - name: Sonuçlar
         if: always()
         uses: actions/upload-artifact@v4
