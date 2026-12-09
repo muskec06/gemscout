@@ -49,15 +49,17 @@ Geliştirme ortamı (PC/CI): `bash takimlar/gemscout/gelistirme/kur.sh` ve `bash
 
 Ölçüm: `python3 olcum/calistir.py --takim gemscout` → `sonuc.json`. Ortam yanında yazılıdır; kart ölçümleri faz 2–4'te eklenecek.
 
-| | x86 CPU (geliştirme konteyneri, 4 çekirdek Xeon, onnxruntime 1.29, ince ayarsız COCO modeli) |
-|---|---|
-| mAP@0.5 | 0.4145 |
-| mAP@0.5:0.95 | 0.273 |
-| AP@0.5 insan / araç | 0.2667 / 0.5623 |
-| Precision / recall (skor ≥ 0.3, IoU 0.5) | 0.6703 / 0.2596 |
-| FPS | 63.2 |
-| Gecikme ortalama / p95 (ms) | 15.8 / 18.6 |
-| Hızlandırıcı | kullanılmadı (`tidl_kullanildi` = 0) |
+| | x86 CPU — geliştirme konteyneri (4 çekirdek Xeon) | x86 CPU — GitHub Actions ubuntu-22.04 | arm64 CPU — GitHub Actions ubuntu-22.04-arm |
+|---|---|---|---|
+| mAP@0.5 | 0.4145 | 0.4145 | 0.4145 |
+| mAP@0.5:0.95 | 0.273 | 0.273 | 0.273 |
+| AP@0.5 insan / araç | 0.2667 / 0.5623 | 0.2667 / 0.5623 | 0.2667 / 0.5623 |
+| Precision / recall (skor ≥ 0.3, IoU 0.5) | 0.6703 / 0.2596 | 0.6703 / 0.2596 | 0.6703 / 0.2596 |
+| FPS | 63.2 | 24.1 | 23.5 |
+| Gecikme ortalama / p95 (ms) | 15.8 / 18.6 | 41.5 / 42.5 | 42.5 / 43.1 |
+| Hızlandırıcı | yok (`tidl_kullanildi` = 0) | yok | yok |
+
+Model: ince ayarsız COCO ön-eğitimli YOLOX-tiny-lite; onnxruntime CPU. CI değerleri 4018a70 commit'indeki koşunun `sonuc.json`'undan (iş akışı notu).
 
 Test seti 40 görüntülük ilk (sokak seviyesi) kümedir; gecikme yalnız model çağrısını ölçer (ön/son işleme hariç). Hızlandırıcılı ve yalnız CPU karşılaştırması kart ölçümleriyle eklenecek.
 
