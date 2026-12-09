@@ -22,3 +22,10 @@
 - Çalıştır: `python3 training/test_seti_hazirla.py --sayi 40` (takım klasöründen)
 - Karar: K-013…K-016
 - Açık/sorun: test seti araç açısından zayıf (34 kutu); ağ izni eklendi: open-images-dataset.s3.amazonaws.com, software-dl.ti.com, downloads.ti.com, data.mendeley.com
+
+### 03-cpu-referans-hatti — bitti (c55665b)
+- Ne var: model/ (yolox_tiny_lite onnx+prototxt, lisans), veri.py (test seti okuma, letterbox), tespit.py (Dedektor, nms, iou_matrisi), metrik.tespit_metrikleri (mAP@0.5, @0.5:0.95, AP/sınıf, P/R), degerlendir.py (sonuc.json + tahminler.json)
+- Sıradaki adım kullanacak: `Dedektor(model).tespit_et(bgr) → (n,6), ms`; README "Sonuçlar" x86 CPU değerleri
+- Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh` (calistir.py basarili; mAP@0.5 0.4145 x86 CPU)
+- Karar: K-017…K-019; denetle.sh BEKLENEN_HATA=0, CI'da continue-on-error kaldırıldı
+- Açık/sorun: Python 3.10 + numpy 1.x yerelde doğrulandı (aynı sonuc); x86/arm64 CI koşusu Actions etkinleşince (SAHIP #1)

@@ -3,7 +3,7 @@
 Her oturum aşağıdaki tabloda ilk "bekliyor" ya da "kısmi" adımı yapar.
 Kurallar: ../CLAUDE.md → "Oturum düzeni".
 
-**Sıradaki adım:** [faz-1/03-egitim-not-defteri](adimlar/faz-1/03-egitim-not-defteri.md)
+**Sıradaki adım:** [faz-1/03-egitim-not-defteri](adimlar/faz-1/03-egitim-not-defteri.md) → 03b (kuru koşu + not defteri)
 **Son teslim:** 20 Aralık 2026 23.59 TSİ (değişmez)
 
 ## Fazlar
@@ -21,8 +21,9 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | Adım | Durum | Commit |
 | --- | --- | --- |
 | [01-asil-test-seti](adimlar/faz-1/01-asil-test-seti.md) | ertelendi (SAHIP #8 / Mendeley) | |
-| [02-egitim-verisi](adimlar/faz-1/02-egitim-verisi.md) | bitti | (bu commit) |
-| [03-egitim-not-defteri](adimlar/faz-1/03-egitim-not-defteri.md) | bekliyor | |
+| [02-egitim-verisi](adimlar/faz-1/02-egitim-verisi.md) | bitti | 5f7f6c1 |
+| [03-egitim-not-defteri](adimlar/faz-1/03-egitim-not-defteri.md) — 03a araştırma | bitti | (bu commit) |
+| 03b kuru koşu + ipynb + egit.sh | bekliyor (github.com erişimi) | |
 | [04-model-entegrasyonu](adimlar/faz-1/04-model-entegrasyonu.md) | bekliyor (SAHIP #5) | |
 | [05-faz1-kapisi](adimlar/faz-1/05-faz1-kapisi.md) | bekliyor | |
 
@@ -43,13 +44,6 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 
 ## Devir notları (son 3)
 
-### 03-cpu-referans-hatti — bitti (c55665b)
-- Ne var: model/ (yolox_tiny_lite onnx+prototxt, lisans), veri.py (test seti okuma, letterbox), tespit.py (Dedektor, nms, iou_matrisi), metrik.tespit_metrikleri (mAP@0.5, @0.5:0.95, AP/sınıf, P/R), degerlendir.py (sonuc.json + tahminler.json)
-- Sıradaki adım kullanacak: `Dedektor(model).tespit_et(bgr) → (n,6), ms`; README "Sonuçlar" x86 CPU değerleri
-- Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh` (calistir.py basarili; mAP@0.5 0.4145 x86 CPU)
-- Karar: K-017…K-019; denetle.sh BEKLENEN_HATA=0, CI'da continue-on-error kaldırıldı
-- Açık/sorun: Python 3.10 + numpy 1.x yerelde doğrulandı (aynı sonuc); x86/arm64 CI koşusu Actions etkinleşince (SAHIP #1)
-
 ### 04-faz0-kapisi — bitti
 - Ne var: kontrol listesi tamam — CI x86+arm64 yeşil (c55665b, calistir.py basarili), kontrol.py 0 hata/0 uyarı, degerlendir.sh internetsiz (unshare) basarili, kişisel veri taraması temiz; faz 1 adımları (adimlar/faz-1/), gecmis/faz-0.md
 - Sıradaki adım kullanacak: training/test_seti_hazirla.py, test-seti/ biçimi, Dedektor
@@ -57,9 +51,16 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Karar: yok; CI sonuc.json'u ::notice olarak basar (artefakt indirme oturumdan kapalı; check-run annotations API'sinden okunur)
 - Açık/sorun: SAHIP #2–#4 (10 Ara) bekliyor; arm64 sayıları sonraki CI koşusunun notunda
 
-### faz-1/01 ve 02 — 01 ertelendi, 02 bitti
+### faz-1/01 ve 02 — 01 ertelendi, 02 bitti (5f7f6c1)
 - Ne var: training/visdrone_donustur.py (VisDrone → YOLO + COCO JSON, maskeleme), training/ayrim_denetle.py (aHash yakın kopya denetimi), tests/test_egitim_verisi.py
 - Sıradaki adım kullanacak: `visdrone_donustur.py --kaynak VisDrone2019-DET-train --hedef veri/train` → veri/train/{images,labels,coco.json}; `ayrim_denetle.py --test test-seti/goruntuler --egitim veri/train/images`
 - Çalıştır: `python3 -m pytest -q takimlar/gemscout/tests`
 - Karar: K-020 (01 ertelendi), K-021 (eşleme + maskeleme)
 - Açık/sorun: 01 için SAHIP #8 çekimi ya da Mendeley adayının lisans doğrulaması gerekli
+
+### faz-1/03a — bitti (araştırma; 03 bölündü)
+- Ne var: gelistirme/egitim-arastirma.md (edgeai-mmdetection kurulum, yolox_tiny_lite yapılandırması, TI checkpoint, torch2onnx dışa aktarım, riskler)
+- Sıradaki adım kullanacak: oradaki komutlar; visdrone_donustur.py COCO JSON çıktısı
+- Çalıştır: —
+- Karar: 03 → 03a/03b (03b kuru koşu ister; github.com bu oturumda kapalıydı)
+- Açık/sorun: 03b için oturumda github.com ya da codeload.github.com erişimi; Colab Python 3.12 ↔ çerçeve 3.10
