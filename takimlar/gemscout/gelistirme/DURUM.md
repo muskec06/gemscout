@@ -25,6 +25,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | [03-egitim-not-defteri](adimlar/faz-1/03-egitim-not-defteri.md) — 03a araştırma | bitti | d5ff00e |
 | 03b kuru koşu + ipynb + egit.sh | bitti | 7cceb74 |
 | [04-model-entegrasyonu](adimlar/faz-1/04-model-entegrasyonu.md) | bitti | b3aff0f |
+| 04b parçalı tarama + parçalı eğitim (K-027) | kısmi (Kaggle sürüm 5 çalışıyor) | decdc6d |
 | [05-faz1-kapisi](adimlar/faz-1/05-faz1-kapisi.md) | bekliyor | |
 
 Faz 0: [gecmis/faz-0.md](gecmis/faz-0.md).
@@ -44,13 +45,6 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 
 ## Devir notları (son 3)
 
-### faz-1/03b — bitti (7cceb74)
-- Ne var: training/egit.sh (kurulum + VisDrone + eğitim + ONNX/prototxt + SHA256), training/gemscout_egitim.ipynb (Colab T4, egit.sh'i çağırır), training/yolox_tiny_lite_gemscout.py (mmdet yapılandırması)
-- Sıradaki adım kullanacak: sahibin verdiği gemscout_model.zip → model.onnx (dets [1,N,5], labels [1,N], 2 sınıf) → 04'te COCO_ESLEME yerine birim eşleme
-- Çalıştır: `IS=/tmp/e CIHAZ=cpu KURU=1 bash takimlar/gemscout/training/egit.sh` (VisDrone indirir; drive.google.com gerekir)
-- Karar: K-022 (ortam/sürümler, protobuf geçici çözümü), K-023 (eğitim yapılandırması)
-- Açık/sorun: egit.sh sıfırdan CPU kuru koşusu geçti, sentetik 4 görüntüyle (oturumda Drive kapalı); gdown indirmesi ve GPU tekerlekleri (cu121) Colab'da ilk kez denenecek. Mendeley adayı CC BY 4.0 (atıf ad soyad ister ↔ md. 8; sahibe soruldu)
-
 ### faz-1/01 — bitti (3011165)
 - Ne var: training/test_seti_mendeley.py (SHA256 denetimli zip → 193 kare, 640×360, insan/arac), test-seti/ (yeni), atif.md, tests/test_test_seti_mendeley.py; training/kaggle_egitim.py (Kaggle GPU çekirdeği)
 - Sıradaki adım kullanacak: Kaggle çıktısı model.onnx (`/api/v1/kernels/output`), test-seti/ (kutular 491 insan / 6019 araç)
@@ -64,3 +58,10 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh` (mAP@0.5 0.388)
 - Karar: K-026
 - Açık/sorun: insan AP 0.04 (küçük yayalar); Kaggle çıktısı www.kaggleusercontent.com'dan iner (ortama eklendi)
+
+### faz-1/04b — kısmi (decdc6d)
+- Ne var: tespit.parca_kutulari + Dedektor(parcalar), degerlendir --parcalar 2x1 (mAP@0.5 0.4895), visdrone_donustur --parca, yolox_tiny_lite_gemscout_parca.py, egit.sh PARCA + model.pth
+- Sıradaki adım kullanacak: Kaggle gemscout-egitim sürüm 5 çıktısı (model.onnx, model.pth) → aynı test setinde 2×1 ile karşılaştır, iyiyse model/'e al
+- Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh`
+- Karar: K-027
+- Kalan: v5 sonucu; insan AP hâlâ düşükse Roboflow ek verisi (adaylar: msdp/search-and-rescue-qf8a5, search-and-rescue-drone; app.roboflow.com indirme ana makinesi gerekir)

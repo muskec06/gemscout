@@ -12,3 +12,10 @@
 - Çalıştır: —
 - Karar: 03 → 03a/03b (03b kuru koşu ister; github.com bu oturumda kapalıydı)
 - Açık/sorun: 03b için oturumda github.com ya da codeload.github.com erişimi; Colab Python 3.12 ↔ çerçeve 3.10
+
+### faz-1/03b — bitti (7cceb74)
+- Ne var: training/egit.sh (kurulum + VisDrone + eğitim + ONNX/prototxt + SHA256), training/gemscout_egitim.ipynb (Colab T4, egit.sh'i çağırır), training/yolox_tiny_lite_gemscout.py (mmdet yapılandırması)
+- Sıradaki adım kullanacak: sahibin verdiği gemscout_model.zip → model.onnx (dets [1,N,5], labels [1,N], 2 sınıf) → 04'te COCO_ESLEME yerine birim eşleme
+- Çalıştır: `IS=/tmp/e CIHAZ=cpu KURU=1 bash takimlar/gemscout/training/egit.sh` (VisDrone indirir; drive.google.com gerekir)
+- Karar: K-022 (ortam/sürümler, protobuf geçici çözümü), K-023 (eğitim yapılandırması)
+- Açık/sorun: egit.sh sıfırdan CPU kuru koşusu geçti, sentetik 4 görüntüyle (oturumda Drive kapalı); gdown indirmesi ve GPU tekerlekleri (cu121) Colab'da ilk kez denenecek. Mendeley adayı CC BY 4.0 (atıf ad soyad ister ↔ md. 8; sahibe soruldu)

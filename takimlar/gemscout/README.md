@@ -49,17 +49,17 @@ Geliştirme ortamı (PC/CI): `bash takimlar/gemscout/gelistirme/kur.sh` ve `bash
 
 Ölçüm: `python3 olcum/calistir.py --takim gemscout` → `sonuc.json`. Ortam yanında yazılıdır; kart ölçümleri faz 2–4'te eklenecek.
 
-| x86 CPU — geliştirme konteyneri (4 çekirdek Xeon) | Hazır COCO modeli | İnce ayarlı model (varsayılan) |
-|---|---|---|
-| mAP@0.5 | 0.0519 | **0.388** |
-| mAP@0.5:0.95 | 0.027 | 0.2307 |
-| AP@0.5 insan / araç | 0.0003 / 0.1035 | 0.0395 / 0.7366 |
-| Precision / recall (skor ≥ 0.3, IoU 0.5) | 0.8482 / 0.0395 | 0.8708 / 0.6997 |
-| FPS | 55.0 | 63.6 |
-| Gecikme ortalama / p95 (ms) | 18.2 / 23.0 | 15.7 / 16.8 |
-| Hızlandırıcı | yok (`tidl_kullanildi` = 0) | yok |
+| x86 CPU — geliştirme konteyneri (4 çekirdek Xeon) | Hazır COCO modeli | İnce ayarlı, tüm kare | İnce ayarlı + 2×1 parçalı tarama (varsayılan) |
+|---|---|---|---|
+| mAP@0.5 | 0.0519 | 0.388 | **0.4895** |
+| mAP@0.5:0.95 | 0.027 | 0.2307 | 0.3164 |
+| AP@0.5 insan / araç | 0.0003 / 0.1035 | 0.0395 / 0.7366 | 0.0469 / 0.932 |
+| Precision / recall (skor ≥ 0.3, IoU 0.5) | 0.8482 / 0.0395 | 0.8708 / 0.6997 | 0.8538 / 0.8882 |
+| FPS | 55.0 | 63.6 | 30.5 |
+| Gecikme ortalama / p95 (ms) | 18.2 / 23.0 | 15.7 / 16.8 | 32.7 / 35.9 |
+| Hızlandırıcı | yok (`tidl_kullanildi` = 0) | yok | yok |
 
-Test seti: 193 karelik hava kümesi; onnxruntime CPU. İnce ayar araç tespitini büyük ölçüde iyileştirdi; yayalar 416 piksellik girdide 4–5 piksele düştüğü için insan AP'si düşük kalıyor (faz 2–3'te girdi boyutu ya da parçalı tarama denenecek). FPS farkı ölçüm gürültüsü düzeyinde; iki model aynı mimaride. Gecikme yalnız model çağrısını ölçer (ön/son işleme hariç). GitHub Actions x86/arm64 sonuçları sonraki koşunun notundan eklenecek.
+Test seti: 193 karelik hava kümesi; onnxruntime CPU. İnce ayar araç tespitini büyük ölçüde iyileştirdi; yayalar 416 piksellik girdide 4–5 piksele düştüğü için insan AP'si düşük kalıyor (parçalı eğitim, K-027, sürüyor). Parçalı tarama (K-027) kareyi %20 örtüşen iki parçaya bölüp her birini ayrı tarar: araç AP 0.74 → 0.93, bedeli kare başına iki model çağrısı (gecikme iki parçanın toplamı). İlk iki sütun arasındaki FPS farkı ölçüm gürültüsü düzeyinde. Gecikme yalnız model çağrılarını ölçer (ön/son işleme hariç). GitHub Actions x86/arm64 sonuçları sonraki koşunun notundan eklenecek.
 
 Önceki ölçüm (faz 0, 40 görüntülük sokak seviyesi küme, aynı model): mAP@0.5 0.4145 — x86 geliştirme konteyneri, GitHub Actions x86 ve arm64'te aynı; FPS 63.2 / 24.1 / 23.5 (4018a70).
 
