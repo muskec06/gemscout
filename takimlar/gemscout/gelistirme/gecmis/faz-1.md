@@ -1,3 +1,16 @@
+# Faz 1 — Model (bitti, 2026-12-10)
+
+| Adım | Durum | Commit |
+| --- | --- | --- |
+| [01-asil-test-seti](../adimlar/faz-1/01-asil-test-seti.md) | bitti | 3011165 |
+| [02-egitim-verisi](../adimlar/faz-1/02-egitim-verisi.md) | bitti | 5f7f6c1 |
+| [03-egitim-not-defteri](../adimlar/faz-1/03-egitim-not-defteri.md) — 03a araştırma | bitti | d5ff00e |
+| 03b kuru koşu + ipynb + egit.sh | bitti | 7cceb74 |
+| [04-model-entegrasyonu](../adimlar/faz-1/04-model-entegrasyonu.md) | bitti | b3aff0f |
+| 04b parçalı tarama + parçalı eğitim (K-027) | bitti | ef6b9ce |
+| [05-faz1-kapisi](../adimlar/faz-1/05-faz1-kapisi.md) | bitti | (kapı commit'i) |
+
+## Taşınan devir notları
 
 ### faz-1/01 ve 02 — 01 ertelendi, 02 bitti (5f7f6c1)
 - Ne var: training/visdrone_donustur.py (VisDrone → YOLO + COCO JSON, maskeleme), training/ayrim_denetle.py (aHash yakın kopya denetimi), tests/test_egitim_verisi.py
@@ -19,3 +32,10 @@
 - Çalıştır: `IS=/tmp/e CIHAZ=cpu KURU=1 bash takimlar/gemscout/training/egit.sh` (VisDrone indirir; drive.google.com gerekir)
 - Karar: K-022 (ortam/sürümler, protobuf geçici çözümü), K-023 (eğitim yapılandırması)
 - Açık/sorun: egit.sh sıfırdan CPU kuru koşusu geçti, sentetik 4 görüntüyle (oturumda Drive kapalı); gdown indirmesi ve GPU tekerlekleri (cu121) Colab'da ilk kez denenecek. Mendeley adayı CC BY 4.0 (atıf ad soyad ister ↔ md. 8; sahibe soruldu)
+
+### faz-1/01 — bitti (3011165)
+- Ne var: training/test_seti_mendeley.py (SHA256 denetimli zip → 193 kare, 640×360, insan/arac), test-seti/ (yeni), atif.md, tests/test_test_seti_mendeley.py; training/kaggle_egitim.py (Kaggle GPU çekirdeği)
+- Sıradaki adım kullanacak: Kaggle çıktısı model.onnx (`/api/v1/kernels/output`), test-seti/ (kutular 491 insan / 6019 araç)
+- Çalıştır: `python3 takimlar/gemscout/training/test_seti_mendeley.py --zip frames_for_label.zip --hedef takimlar/gemscout/test-seti`
+- Karar: K-024 (Mendeley + atıfta ad), K-025 (Kaggle eğitimi)
+- Açık/sorun: COCO modeli yeni sette mAP@0.5 0.052 (insan AP≈0; yayalar ~7 px); 04'te girdi boyutu/döşeme düşünülmeli. Kaggle çekirdeği internetsiz → SAHIP #5

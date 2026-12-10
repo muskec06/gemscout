@@ -3,7 +3,7 @@
 Her oturum aşağıdaki tabloda ilk "bekliyor" ya da "kısmi" adımı yapar.
 Kurallar: ../CLAUDE.md → "Oturum düzeni".
 
-**Sıradaki adım:** [faz-1/03-egitim-not-defteri](adimlar/faz-1/03-egitim-not-defteri.md) → 03b (kuru koşu + not defteri)
+**Sıradaki adım:** [faz-2/01-tidl-arac-zinciri](adimlar/faz-2/01-tidl-arac-zinciri.md)
 **Son teslim:** 20 Aralık 2026 23.59 TSİ (değişmez)
 
 ## Fazlar
@@ -11,24 +11,23 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | Faz | Ad | Hedef tarih | Durum |
 | --- | --- | --- | --- |
 | 0 | Temel | 10 Ara | bitti |
-| 1 | Model | 13 Ara | etkin |
-| 2 | Hızlandırıcı | 16 Ara | bekliyor |
+| 1 | Model | 13 Ara | bitti |
+| 2 | Hızlandırıcı | 16 Ara | etkin |
 | 3 | Uygulama | 18 Ara | bekliyor |
 | 4 | Teslim | 20 Ara | bekliyor |
 
-## Faz 1 — Model
+## Faz 2 — Hızlandırıcı
 
 | Adım | Durum | Commit |
 | --- | --- | --- |
-| [01-asil-test-seti](adimlar/faz-1/01-asil-test-seti.md) | bitti | 3011165 |
-| [02-egitim-verisi](adimlar/faz-1/02-egitim-verisi.md) | bitti | 5f7f6c1 |
-| [03-egitim-not-defteri](adimlar/faz-1/03-egitim-not-defteri.md) — 03a araştırma | bitti | d5ff00e |
-| 03b kuru koşu + ipynb + egit.sh | bitti | 7cceb74 |
-| [04-model-entegrasyonu](adimlar/faz-1/04-model-entegrasyonu.md) | bitti | b3aff0f |
-| 04b parçalı tarama + parçalı eğitim (K-027) | bitti | ef6b9ce |
-| [05-faz1-kapisi](adimlar/faz-1/05-faz1-kapisi.md) | bekliyor | |
+| [01-tidl-arac-zinciri](adimlar/faz-2/01-tidl-arac-zinciri.md) | bekliyor | |
+| [02-tidl-derleme](adimlar/faz-2/02-tidl-derleme.md) | bekliyor | |
+| [03-katman-dokumu](adimlar/faz-2/03-katman-dokumu.md) | bekliyor | |
+| [04-kartta-olcum](adimlar/faz-2/04-kartta-olcum.md) | bekliyor (SAHIP #3/#6 ya da #7) | |
+| [05-kurulum](adimlar/faz-2/05-kurulum.md) | bekliyor | |
+| [06-faz2-kapisi](adimlar/faz-2/06-faz2-kapisi.md) | bekliyor | |
 
-Faz 0: [gecmis/faz-0.md](gecmis/faz-0.md).
+Faz 0: [gecmis/faz-0.md](gecmis/faz-0.md) · Faz 1: [gecmis/faz-1.md](gecmis/faz-1.md).
 
 ## Açık konular
 
@@ -46,13 +45,6 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 
 ## Devir notları (son 3)
 
-### faz-1/01 — bitti (3011165)
-- Ne var: training/test_seti_mendeley.py (SHA256 denetimli zip → 193 kare, 640×360, insan/arac), test-seti/ (yeni), atif.md, tests/test_test_seti_mendeley.py; training/kaggle_egitim.py (Kaggle GPU çekirdeği)
-- Sıradaki adım kullanacak: Kaggle çıktısı model.onnx (`/api/v1/kernels/output`), test-seti/ (kutular 491 insan / 6019 araç)
-- Çalıştır: `python3 takimlar/gemscout/training/test_seti_mendeley.py --zip frames_for_label.zip --hedef takimlar/gemscout/test-seti`
-- Karar: K-024 (Mendeley + atıfta ad), K-025 (Kaggle eğitimi)
-- Açık/sorun: COCO modeli yeni sette mAP@0.5 0.052 (insan AP≈0; yayalar ~7 px); 04'te girdi boyutu/döşeme düşünülmeli. Kaggle çekirdeği internetsiz → SAHIP #5
-
 ### faz-1/04 — bitti (b3aff0f)
 - Ne var: model/yolox_tiny_lite_gemscout.{onnx,prototxt} (Kaggle T4, 30 epoch, 2 sa 23 dk), tespit.VARSAYILAN_MODEL / HAZIR_MODEL, kimlik eşlemesi
 - Sıradaki adım kullanacak: 05 kapısı → faz 2: model/yolox_tiny_lite_gemscout.{onnx,prototxt} TIDL derlemesi
@@ -66,3 +58,10 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh`
 - Karar: K-027, K-028, K-029
 - Açık/sorun: insan AP düşük (yaya ~7 px); test seti 1280 px'e alındı (K-030): 2×1 mAP@0.5 0.520, 3×2 insan 0.163; Roboflow ek verisi denenmedi
+
+### faz-1/05 — bitti (faz 1 kapısı)
+- Ne var: kontrol.py uygun; README model/eğitim/test/lisans maddeleri dolu (faz 2–4 hariç); faz 2 adımları (adimlar/faz-2/); gecmis/faz-1.md
+- Sıradaki adım kullanacak: model/yolox_tiny_lite_gemscout.{onnx,prototxt}, cikarim.GEMSCOUT_TIDL_ARTIFACTS, degerlendir --parcalar
+- Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh` (mAP@0.5 0.5202, x86 CPU)
+- Karar: yok
+- Açık/sorun: SAHIP #2–#4 (kart, uzaktan erişim, forum) bekliyor; faz 2/04 bunlara bağlı

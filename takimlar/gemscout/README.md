@@ -2,7 +2,7 @@
 
 İHA/İKA kamerasından gelen görüntüde araç ve insanları gerçek zamanlı tespit edip izleyen, çıkarımın tamamını T3 Gemstone O1 üzerinde (TIDL hızlandırıcısı, internetsiz) yapan algı modülü.
 
-> Durum: geliştirme sürüyor (faz 0 — temel). Henüz doldurulmamış bölümler ilgili fazda tamamlanır.
+> Durum: geliştirme sürüyor (faz 1 — model bitti; faz 2 — hızlandırıcı). Henüz doldurulmamış bölümler ilgili fazda tamamlanır.
 
 ## Problem ve kullanım senaryosu
 
