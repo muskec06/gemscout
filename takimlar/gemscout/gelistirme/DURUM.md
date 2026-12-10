@@ -22,7 +22,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | --- | --- | --- |
 | [faz-2/04-kartta-olcum](adimlar/faz-2/04-kartta-olcum.md) (faz 2'den) | ertelendi (SAHIP #3/#6 ya da #7) | |
 | [01-kamera-hatti](adimlar/faz-3/01-kamera-hatti.md) | bitti | 53759c3 |
-| [02-takip](adimlar/faz-3/02-takip.md) | bitti | (bu commit) |
+| [02-takip](adimlar/faz-3/02-takip.md) | bitti | 64ee8a4 |
 | [03-goruntu-cikti](adimlar/faz-3/03-goruntu-cikti.md) | bekliyor | |
 | [04-mavlink-cikisi](adimlar/faz-3/04-mavlink-cikisi.md) | bekliyor | |
 | [05-kartta-uygulama](adimlar/faz-3/05-kartta-uygulama.md) | bekliyor (kart + kamera) | |
@@ -60,7 +60,7 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Karar: yok
 - Açık/sorun: pip opencv-python-headless GStreamer'sız: MIPI CSI (gst:) için kartın sistem cv2'si gerekir; USB V4L2 yeterli
 
-### faz-3/02 — bitti (bu commit)
+### faz-3/02 — bitti (64ee8a4)
 - Ne var: src/gemscout/takip.py (Takipci: ByteTrack benzeri iki aşamalı IoU eşleme + Kalman, NumPy), uygulama.Sonuc.izler (m,7), `calistir --izler iz.csv`
 - Sıradaki adım kullanacak: Sonuc.izler (x1,y1,x2,y2,skor,sınıf,iz_no) çizim için; Ozet takip_ms, iz_sayisi
 - Çalıştır: `python3 -m gemscout calistir --kaynak <klasör> --izler /tmp/iz.csv`
