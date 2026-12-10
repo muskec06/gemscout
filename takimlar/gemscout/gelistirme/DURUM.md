@@ -23,7 +23,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | [01-asil-test-seti](adimlar/faz-1/01-asil-test-seti.md) | ertelendi (SAHIP #8 / Mendeley) | |
 | [02-egitim-verisi](adimlar/faz-1/02-egitim-verisi.md) | bitti | 5f7f6c1 |
 | [03-egitim-not-defteri](adimlar/faz-1/03-egitim-not-defteri.md) — 03a araştırma | bitti | d5ff00e |
-| 03b kuru koşu + ipynb + egit.sh | bitti | (bu commit) |
+| 03b kuru koşu + ipynb + egit.sh | bitti | 7cceb74 |
 | [04-model-entegrasyonu](adimlar/faz-1/04-model-entegrasyonu.md) | bekliyor (SAHIP #5) | |
 | [05-faz1-kapisi](adimlar/faz-1/05-faz1-kapisi.md) | bekliyor | |
 
@@ -57,7 +57,7 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Karar: 03 → 03a/03b (03b kuru koşu ister; github.com bu oturumda kapalıydı)
 - Açık/sorun: 03b için oturumda github.com ya da codeload.github.com erişimi; Colab Python 3.12 ↔ çerçeve 3.10
 
-### faz-1/03b — bitti (kuru koşu CPU'da)
+### faz-1/03b — bitti (7cceb74)
 - Ne var: training/egit.sh (kurulum + VisDrone + eğitim + ONNX/prototxt + SHA256), training/gemscout_egitim.ipynb (Colab T4, egit.sh'i çağırır), training/yolox_tiny_lite_gemscout.py (mmdet yapılandırması)
 - Sıradaki adım kullanacak: sahibin verdiği gemscout_model.zip → model.onnx (dets [1,N,5], labels [1,N], 2 sınıf) → 04'te COCO_ESLEME yerine birim eşleme
 - Çalıştır: `IS=/tmp/e CIHAZ=cpu KURU=1 bash takimlar/gemscout/training/egit.sh` (VisDrone indirir; drive.google.com gerekir)
