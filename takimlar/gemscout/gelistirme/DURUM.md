@@ -25,7 +25,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | [03-egitim-not-defteri](adimlar/faz-1/03-egitim-not-defteri.md) — 03a araştırma | bitti | d5ff00e |
 | 03b kuru koşu + ipynb + egit.sh | bitti | 7cceb74 |
 | [04-model-entegrasyonu](adimlar/faz-1/04-model-entegrasyonu.md) | bitti | b3aff0f |
-| 04b parçalı tarama + parçalı eğitim (K-027) | kısmi (Kaggle sürüm 5 çalışıyor) | decdc6d |
+| 04b parçalı tarama + parçalı eğitim (K-027) | bitti | (bu commit) |
 | [05-faz1-kapisi](adimlar/faz-1/05-faz1-kapisi.md) | bekliyor | |
 
 Faz 0: [gecmis/faz-0.md](gecmis/faz-0.md).
@@ -60,9 +60,9 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Karar: K-026
 - Açık/sorun: insan AP 0.04 (küçük yayalar); Kaggle çıktısı www.kaggleusercontent.com'dan iner (ortama eklendi)
 
-### faz-1/04b — kısmi (decdc6d)
-- Ne var: tespit.parca_kutulari + Dedektor(parcalar), degerlendir --parcalar 2x1 (mAP@0.5 0.4895), visdrone_donustur --parca, yolox_tiny_lite_gemscout_parca.py, egit.sh PARCA + model.pth
-- Sıradaki adım kullanacak: Kaggle gemscout-egitim sürüm 5 çıktısı (model.onnx, model.pth) → aynı test setinde 2×1 ile karşılaştır, iyiyse model/'e al
+### faz-1/04b — bitti (bu commit)
+- Ne var: model v2 (parçalı eğitim, Kaggle sürüm 6, 8 epoch 2 sa 5 dk) varsayılan; 2×1 tarama (mAP@0.5 0.506, insan 0.077); ayrim_denetle iki aşamalı (K-028)
+- Sıradaki adım kullanacak: 05 kapısı; faz 2'de model/yolox_tiny_lite_gemscout.{onnx,prototxt} TIDL derlemesi, 3×2 tarama hız/doğruluk dengesi
 - Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh`
-- Karar: K-027
-- Kalan: v5 sonucu; insan AP hâlâ düşükse Roboflow ek verisi (adaylar: msdp/search-and-rescue-qf8a5, search-and-rescue-drone; app.roboflow.com indirme ana makinesi gerekir)
+- Karar: K-027, K-028, K-029
+- Açık/sorun: insan AP düşük (yaya ~7 px); test seti 1280 px'te 3×2 ile 0.163 (K-015 değişikliği sahibe soruldu); Roboflow ek verisi denenmedi
