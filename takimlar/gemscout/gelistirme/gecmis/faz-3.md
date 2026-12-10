@@ -8,7 +8,7 @@
 | [03-goruntu-cikti](../adimlar/faz-3/03-goruntu-cikti.md) | bitti | 274c3f7 |
 | [04-mavlink-cikisi](../adimlar/faz-3/04-mavlink-cikisi.md) | bitti | f944d62 |
 | [05-kartta-uygulama](../adimlar/faz-3/05-kartta-uygulama.md) | ertelendi → faz 4 tablosunda | |
-| [06-faz3-kapisi](../adimlar/faz-3/06-faz3-kapisi.md) | bitti | (kapı commit'i) |
+| [06-faz3-kapisi](../adimlar/faz-3/06-faz3-kapisi.md) | bitti | 758c573 |
 
 ## Taşınan devir notları
 

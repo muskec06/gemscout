@@ -61,7 +61,7 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Karar: K-034 (MAVLink kütüphanesi yok, UDP-JSON)
 - Açık/sorun: yok
 
-### faz-3/06 — bitti (kapı commit'i)
+### faz-3/06 — bitti (758c573)
 - Ne var: faz 3 kontrol listesi tamam (CI x86+arm64 yeşil; calistir: kaynak → tespit → takip → MP4/MJPEG/UDP; 70 test); faz 4 adımları; gecmis/faz-3.md
 - Sıradaki adım kullanacak: README bölümleri, gelistirme/katman-dokumu.md, emülasyon/CPU tabloları
 - Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh`
