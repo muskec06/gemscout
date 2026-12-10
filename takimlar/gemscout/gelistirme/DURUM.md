@@ -3,7 +3,7 @@
 Her oturum aşağıdaki tabloda ilk "bekliyor" ya da "kısmi" adımı yapar.
 Kurallar: ../CLAUDE.md → "Oturum düzeni".
 
-**Sıradaki adım:** [faz-2/03-katman-dokumu](adimlar/faz-2/03-katman-dokumu.md)
+**Sıradaki adım:** [faz-2/05-kurulum](adimlar/faz-2/05-kurulum.md) (04 kart bekliyor)
 **Son teslim:** 20 Aralık 2026 23.59 TSİ (değişmez)
 
 ## Fazlar
@@ -22,7 +22,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | --- | --- | --- |
 | [01-tidl-arac-zinciri](adimlar/faz-2/01-tidl-arac-zinciri.md) | bitti | 440369c |
 | [02-tidl-derleme](adimlar/faz-2/02-tidl-derleme.md) | bitti | e604261 |
-| [03-katman-dokumu](adimlar/faz-2/03-katman-dokumu.md) | bekliyor | |
+| [03-katman-dokumu](adimlar/faz-2/03-katman-dokumu.md) | bitti | (bu commit) |
 | [04-kartta-olcum](adimlar/faz-2/04-kartta-olcum.md) | bekliyor (SAHIP #3/#6 ya da #7) | |
 | [05-kurulum](adimlar/faz-2/05-kurulum.md) | bekliyor | |
 | [06-faz2-kapisi](adimlar/faz-2/06-faz2-kapisi.md) | bekliyor | |
@@ -45,13 +45,6 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 
 ## Devir notları (son 3)
 
-### faz-1/05 — bitti (12f8f01)
-- Ne var: kontrol.py uygun; README model/eğitim/test/lisans maddeleri dolu (faz 2–4 hariç); faz 2 adımları (adimlar/faz-2/); gecmis/faz-1.md
-- Sıradaki adım kullanacak: model/yolox_tiny_lite_gemscout.{onnx,prototxt}, cikarim.GEMSCOUT_TIDL_ARTIFACTS, degerlendir --parcalar
-- Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh` (mAP@0.5 0.5202, x86 CPU)
-- Karar: yok
-- Açık/sorun: SAHIP #2–#4 (kart, uzaktan erişim, forum) bekliyor; faz 2/04 bunlara bağlı
-
 ### faz-2/01 — bitti 440369c
 - Ne var: training/tidl_kur.sh (TIDL 11_00_06_00 AM67A, ~/.cache/gemscout-tidl), training/tidl_derle.py (INT8, YOLOX meta 6)
 - Sıradaki adım kullanacak: `source ~/.cache/gemscout-tidl/ortam.sh`; `tidl_derle.py --model --kalibrasyon --cikti`; `GEMSCOUT_TIDL_ARTIFACTS=<cikti>` ile degerlendir.py (aynı venv)
@@ -65,3 +58,10 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Çalıştır: model/README.md'deki derleme komutu (~25 dk); emülasyon 2×1 ~13 dk, 3×2 ~45 dk
 - Karar: K-032 (IR 8), K-033 (derleme ayarları)
 - Açık/sorun: emülasyon 2×1 0.541 / 3×2 0.554 / tüm kare 0.418 (CPU tüm kare 0.352: ONNX grafiğindeki aday sınırı incelenmeli); kartta artefakt uyumu 04'te
+
+### faz-2/03 — bitti (bu commit)
+- Ne var: training/katman_dokumu.py (allowedNode + onnxrtMetaData + TIDL netLog → Markdown), gelistirme/katman-dokumu.md
+- Sıradaki adım kullanacak: 269/269 düğüm TIDL'de; ARM'de yalnız ön işleme + parça birleştirme (kartta ölçülecek süre payı)
+- Çalıştır: model/README.md derleme komutu, sonra katman_dokumu.py (netLog derlemenin tempDir'inde)
+- Karar: yok (CPU'ya düşen düğüm yok; mimari değişikliği gerekmedi)
+- Açık/sorun: PC'de hız tahmini (ti_cnnperfsim) metin rapor vermedi; kart FPS'i 04'te
