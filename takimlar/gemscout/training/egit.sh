@@ -7,7 +7,7 @@
 #   CIHAZ=cpu KURU=1 bash takimlar/gemscout/training/egit.sh # CPU kuru koşu: VisDrone'un ilk 4
 #                                                           #   görüntüsü, 1 epoch, batch 2
 # Değişkenler: IS (çalışma dizini, varsayılan ~/gemscout-egitim), EPOCH (30), BATCH (16),
-#   CIHAZ (cu121 | cpu), KURU (1 → 4 görüntü, 1 epoch, batch 2).
+#   CIHAZ (cu121 | cpu), KURU (1 → 4 görüntü, 1 epoch, batch 2), VISDRONE_DIZIN (indirme yerine).
 # Gereken: git, curl, uv (yoksa pip ile kurulur), ~10 GB disk. İnternet gerekir (yalnız eğitimde;
 # çıkarım ve degerlendir.sh internetsizdir).
 set -euo pipefail
@@ -59,6 +59,10 @@ export PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python
 
 echo "== 4/6 VisDrone indirme + dönüştürme + test seti ayrım denetimi"
 mkdir -p indir
+# VISDRONE_DIZIN: VisDrone2019-DET-{train,val} klasörlerini içeren hazır dizin (ör. Kaggle girdisi)
+if [ -n "${VISDRONE_DIZIN:-}" ]; then
+  for ad in train val; do ln -sfn "$VISDRONE_DIZIN/VisDrone2019-DET-$ad" "indir/VisDrone2019-DET-$ad"; done
+fi
 for parca in train:$VD_TRAIN_ID val:$VD_VAL_ID; do
   ad="${parca%%:*}"; kimlik="${parca#*:}"
   [ -d "indir/VisDrone2019-DET-$ad" ] && continue
