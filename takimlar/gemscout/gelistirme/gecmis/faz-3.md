@@ -32,3 +32,10 @@
 - Çalıştır: `python3 -m gemscout calistir --kaynak /tmp/kayan --video /tmp/demo.mp4` (kayan pencere: 19 FPS, çizim 4.9 ms, x86)
 - Karar: ekran çıktısı yerine MJPEG (pip opencv headless, GUI yok)
 - Açık/sorun: yayalar küçük ölçekte hâlâ kaçıyor (insan AP 0.13)
+
+### faz-3/04 — bitti (f944d62)
+- Ne var: src/gemscout/yayin.py (mesaj(): kare başına JSON, UdpYayin), `calistir --udp adres:port`
+- Sıradaki adım kullanacak: README'de çıkış biçimi; kartta yer istasyonuna yayın denemesi (05)
+- Çalıştır: `python3 -m gemscout calistir --kaynak <klasör> --udp 127.0.0.1:14560`
+- Karar: K-034 (MAVLink kütüphanesi yok, UDP-JSON)
+- Açık/sorun: yok

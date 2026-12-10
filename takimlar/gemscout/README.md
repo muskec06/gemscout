@@ -90,7 +90,7 @@ Uygulama hattı uçtan uca (`python3 -m gemscout calistir`, özet JSON; x86 CPU,
 
 ## Demo videosu
 
-Faz 4'te eklenecek.
+Henüz çekilmedi: kart ve kamera bekleniyor. Senaryo: [gelistirme/demo-senaryosu.md](gelistirme/demo-senaryosu.md) (kartta canlı USB kamera, MJPEG görüntüsünde kutu/iz/TIDL/FPS). Bağlantı çekimden sonra buraya eklenecek.
 
 ## Bu yarışmadaki katkı
 

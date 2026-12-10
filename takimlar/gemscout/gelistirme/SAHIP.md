@@ -13,7 +13,7 @@ işlerdir; her faz kapısında durumu sorulur. Abonelik gerekmez.
 | 6 | Uzaktan kart bağlantı bilgisi geldiğinde oturuma haber ver (bilgiyi repoya yazma) | 15 Ara | bekliyor |
 | 7 | Kart gelince: referans imajı yaz, `sudo python3 olcum/calistir.py --takim gemscout`, çıktıyı oturuma ver | 18 Ara | bekliyor |
 | 8 | Kendi test çekimi (isteğe bağlı ama önerilir): yüksek noktadan araç/yaya, 50–100 kare; yüz ve plaka görünmeyecek uzaklıkta | 18 Ara | bekliyor |
-| 9 | Demo videosu: 30–90 sn kesintisiz çekim, YouTube'a yükle (senaryo faz 4'te hazırlanır) | 19 Ara | bekliyor |
+| 9 | Demo videosu: 30–90 sn kesintisiz çekim, YouTube'a yükle; senaryo: [demo-senaryosu.md](demo-senaryosu.md) | 19 Ara | bekliyor |
 | 10 | Başvuru formu: https://mth.tc/T3GemstoneChallenge | 20 Ara | bekliyor |
 
 İsteğe bağlı: `gelistirme/sentetik-istemler.md` içindeki istemlerle Gemini'de görüntü üretip

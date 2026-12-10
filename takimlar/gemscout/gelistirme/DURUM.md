@@ -3,7 +3,7 @@
 Her oturum aşağıdaki tabloda ilk "bekliyor" ya da "kısmi" adımı yapar.
 Kurallar: ../CLAUDE.md → "Oturum düzeni".
 
-**Sıradaki adım:** [faz-4/03-demo-senaryosu](adimlar/faz-4/03-demo-senaryosu.md) (kart adımları ertelendi) (faz-2/04 kart bekliyor)
+**Sıradaki adım:** [faz-4/05-k003-durumu](adimlar/faz-4/05-k003-durumu.md) (19 Ara'da; kart adımları ertelendi) (faz-2/04 kart bekliyor)
 **Son teslim:** 20 Aralık 2026 23.59 TSİ (değişmez)
 
 ## Fazlar
@@ -21,7 +21,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | Adım | Durum | Commit |
 | --- | --- | --- |
 | [01-readme-tamami](adimlar/faz-4/01-readme-tamami.md) | bitti | 38031d5 |
-| [03-demo-senaryosu](adimlar/faz-4/03-demo-senaryosu.md) | bekliyor | |
+| [03-demo-senaryosu](adimlar/faz-4/03-demo-senaryosu.md) | bitti | (bu commit) |
 | [05-k003-durumu](adimlar/faz-4/05-k003-durumu.md) | bekliyor (forum yanıtı ya da 19 Ara) | |
 | [faz-2/04-kartta-olcum](adimlar/faz-2/04-kartta-olcum.md) (faz 2'den) | ertelendi (kart: SAHIP #6/#7) | |
 | [faz-3/05-kartta-uygulama](adimlar/faz-3/05-kartta-uygulama.md) (faz 3'ten) | ertelendi (kart + kamera) | |
@@ -47,13 +47,6 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 
 ## Devir notları (son 3)
 
-### faz-3/04 — bitti (f944d62)
-- Ne var: src/gemscout/yayin.py (mesaj(): kare başına JSON, UdpYayin), `calistir --udp adres:port`
-- Sıradaki adım kullanacak: README'de çıkış biçimi; kartta yer istasyonuna yayın denemesi (05)
-- Çalıştır: `python3 -m gemscout calistir --kaynak <klasör> --udp 127.0.0.1:14560`
-- Karar: K-034 (MAVLink kütüphanesi yok, UDP-JSON)
-- Açık/sorun: yok
-
 ### faz-3/06 — bitti (758c573)
 - Ne var: faz 3 kontrol listesi tamam (CI x86+arm64 yeşil; calistir: kaynak → tespit → takip → MP4/MJPEG/UDP; 70 test); faz 4 adımları; gecmis/faz-3.md
 - Sıradaki adım kullanacak: README bölümleri, gelistirme/katman-dokumu.md, emülasyon/CPU tabloları
@@ -67,3 +60,10 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Çalıştır: `python3 olcum/kontrol.py --takim gemscout` (uygun)
 - Karar: yok
 - Açık/sorun: kart sütunları ve düzenek fotoğrafı yok (kart bekleniyor); README bunu açıkça yazıyor
+
+### faz-4/03 — bitti (bu commit)
+- Ne var: gelistirme/demo-senaryosu.md (60 sn tek plan: düzenek → komut → MJPEG'de kutu/iz/TIDL/FPS → özet), README ve SAHIP #9 bağlantısı
+- Sıradaki adım kullanacak: sahip videoyu çekince README "Demo videosu"na YouTube bağlantısı
+- Çalıştır: —
+- Karar: kart yoksa PC çekimi "kartta" gibi gösterilmez (kurgusuz koşulu)
+- Açık/sorun: kart + kamera (SAHIP #2, #7)
