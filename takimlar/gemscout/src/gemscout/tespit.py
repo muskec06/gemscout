@@ -1,4 +1,4 @@
-"""YOLOX-lite dedektörü: ön işleme → çıkarım → COCO→gemscout eşleme → sınıf bazında NMS."""
+"""YOLOX-lite dedektörü: ön işleme → çıkarım → sınıf eşleme → sınıf bazında NMS."""
 
 from __future__ import annotations
 
@@ -8,11 +8,16 @@ from pathlib import Path
 import numpy as np
 
 from .cikarim import Oturum, oturum_ac
-from .veri import COCO_ESLEME, letterbox
+from .veri import COCO_ESLEME, KIMLIK_ESLEME, letterbox
 
 VARSAYILAN_MODEL = (
     Path(__file__).resolve().parents[2] / "model" / "yolox_tiny_lite_416x416_20220217.onnx"
 )
+
+
+def esleme_sec(model_yolu: str | Path) -> dict[int, int]:
+    """İnce ayarlı gemscout modelleri (adında "gemscout") 2 sınıflıdır; diğerleri COCO."""
+    return KIMLIK_ESLEME if "gemscout" in Path(model_yolu).stem else COCO_ESLEME
 
 
 def iou_matrisi(a: np.ndarray, b: np.ndarray) -> np.ndarray:
@@ -52,8 +57,10 @@ class Dedektor:
         girdi_boyutu: int = 416,
         nms_esigi: float = 0.65,
         oturum: Oturum | None = None,
+        esleme: dict[int, int] | None = None,
     ):
         self.oturum = oturum or oturum_ac(str(model_yolu))
+        self.esleme = esleme if esleme is not None else esleme_sec(model_yolu)
         self.girdi_boyutu = girdi_boyutu
         self.nms_esigi = nms_esigi
 
@@ -68,16 +75,16 @@ class Dedektor:
     def son_isle(self, dets, etiketler, oran, sekil) -> np.ndarray:
         dets = dets.reshape(-1, 5).astype(np.float64)
         etiketler = etiketler.reshape(-1).astype(np.int64)
-        secili = np.array([int(e) in COCO_ESLEME for e in etiketler], bool)
+        secili = np.array([int(e) in self.esleme for e in etiketler], bool)
         dets, etiketler = dets[secili], etiketler[secili]
         if len(dets) == 0:
             return np.zeros((0, 6))
-        siniflar = np.array([COCO_ESLEME[int(e)] for e in etiketler], np.float64)
+        siniflar = np.array([self.esleme[int(e)] for e in etiketler], np.float64)
         kutular = dets[:, :4] / oran
         kutular[:, [0, 2]] = kutular[:, [0, 2]].clip(0, sekil[1])
         kutular[:, [1, 3]] = kutular[:, [1, 3]].clip(0, sekil[0])
         cikti = []
-        # Eşleme sonrası aynı nesne car+truck gibi iki kez gelebilir: sınıf bazında NMS.
+        # COCO eşlemesi sonrası aynı nesne car+truck gibi iki kez gelebilir: sınıf bazında NMS.
         for c in np.unique(siniflar):
             m = siniflar == c
             k, s = kutular[m], dets[m, 4]

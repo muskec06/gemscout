@@ -16,6 +16,7 @@ SINIFLAR = ("insan", "arac")
 
 # COCO (0-79) sınıf numarası → gemscout sınıfı; listede olmayanlar atılır (veri-ve-model.md).
 COCO_ESLEME = {0: 0, 2: 1, 3: 1, 5: 1, 7: 1}  # person; car, motorcycle, bus, truck
+KIMLIK_ESLEME = {0: 0, 1: 1}  # ince ayarlı 2 sınıflı model: insan, arac
 
 GORUNTU_UZANTILARI = (".jpg", ".jpeg", ".png", ".bmp")
 

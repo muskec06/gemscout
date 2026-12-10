@@ -73,6 +73,14 @@ def test_son_isleme_eslemesi_ve_cift_kutu():
     assert t[0].tolist() == pytest.approx([20, 20, 100, 100, 0.9, 1])
 
 
+def test_kimlik_eslemesi_gemscout_modeli():
+    d = Dedektor("model/yolox_tiny_lite_gemscout.onnx", oturum=_SahteOturum())
+    dets = np.array([[[10, 10, 50, 50, 0.9], [0, 0, 5, 5, 0.8]]], np.float32)  # [1, N, 5]
+    t = d.son_isle(dets, np.array([[1, 0]]), 1.0, (200, 200, 3))
+    assert t[:, 5].tolist() == [1, 0]
+    assert Dedektor(oturum=_SahteOturum()).esleme[2] == 1  # varsayılan model COCO
+
+
 def test_letterbox_ve_etiket(tmp_path):
     g = np.zeros((100, 200, 3), np.uint8)
     tensor, oran = letterbox(g, 416)
