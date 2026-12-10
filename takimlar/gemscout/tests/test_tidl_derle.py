@@ -1,0 +1,29 @@
+"""TIDL derleme betiğinin TIDL araçları gerektirmeyen kısımları."""
+
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "training"))
+
+import tidl_derle as td  # noqa: E402
+
+
+def test_secenekler_yolox_meta(monkeypatch, tmp_path):
+    monkeypatch.setenv("TIDL_TOOLS_PATH", "/araclar")
+    s = td.secenekler(tmp_path, tmp_path / "m.prototxt", 20, 5, 8)
+    assert s["tidl_tools_path"] == "/araclar"
+    assert s["object_detection:meta_arch_type"] == 6
+    assert s["advanced_options:calibration_frames"] == 20
+    assert "object_detection:meta_arch_type" not in td.secenekler(tmp_path, None, 2, 1, 16)
+
+
+def test_kalibrasyon_esit_aralikli(tmp_path):
+    for i in range(10):
+        (tmp_path / f"{i:02d}.jpg").write_bytes(b"")
+    (tmp_path / "not.txt").write_text("")
+    secilen = td.kalibrasyon_listesi(tmp_path, 3)
+    assert [p.name for p in secilen] == ["00.jpg", "03.jpg", "06.jpg"]
+    with pytest.raises(SystemExit):
+        td.kalibrasyon_listesi(tmp_path / "yok", 3) if (tmp_path / "yok").mkdir() is None else None

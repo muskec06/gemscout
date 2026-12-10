@@ -59,7 +59,7 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Karar: K-027, K-028, K-029
 - Açık/sorun: insan AP düşük (yaya ~7 px); test seti 1280 px'e alındı (K-030): 2×1 mAP@0.5 0.520, 3×2 insan 0.163; Roboflow ek verisi denenmedi
 
-### faz-1/05 — bitti (faz 1 kapısı)
+### faz-1/05 — bitti (12f8f01)
 - Ne var: kontrol.py uygun; README model/eğitim/test/lisans maddeleri dolu (faz 2–4 hariç); faz 2 adımları (adimlar/faz-2/); gecmis/faz-1.md
 - Sıradaki adım kullanacak: model/yolox_tiny_lite_gemscout.{onnx,prototxt}, cikarim.GEMSCOUT_TIDL_ARTIFACTS, degerlendir --parcalar
 - Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh` (mAP@0.5 0.5202, x86 CPU)

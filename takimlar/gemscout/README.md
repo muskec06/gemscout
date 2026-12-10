@@ -85,6 +85,7 @@ Claude Code: kod, test, belge yazımı ve geliştirme planının yürütülmesi.
 - **Üçüncü taraf model, veri seti ve kütüphaneler:**
   - TI edgeai-modelzoo YOLOX-tiny-lite ağırlıkları — BSD-3-Clause (Texas Instruments); YOLOX ve MMDetection kodu — Apache-2.0.
   - Eğitimde (repoda değil, betik indirir): TI edgeai-tensorlab — edgeai-mmdetection ve edgeai-mmdeploy (BSD-3-Clause TI + Apache-2.0 OpenMMLab), edgeai-modeloptimization/torchmodelopt (BSD-3-Clause TI); PyTorch (BSD-3-Clause), MMCV/MMEngine (Apache-2.0); VisDrone2019-DET (lisans belirtilmemiş; yalnız eğitim, yayımlanmaz).
-  - Test seti: Kömürcü, Kürşat (2024), "Drone Imagery Object Detection - YOLO", Mendeley Data, V1, doi: 10.17632/2x835nv2nh.1 — CC BY 4.0; değişiklikler: kare seçimi, sınıf birleştirme, 640 piksele küçültme ([test-seti/atif.md](test-seti/atif.md)).
+  - Test seti: Kömürcü, Kürşat (2024), "Drone Imagery Object Detection - YOLO", Mendeley Data, V1, doi: 10.17632/2x835nv2nh.1 — CC BY 4.0; değişiklikler: kare seçimi, sınıf birleştirme, özgün 1280×720 çözünürlük (K-030) ([test-seti/atif.md](test-seti/atif.md)).
   - Open Images V7 (faz 0 test seti, artık repoda değil; betik `training/test_seti_hazirla.py`) — etiketler CC BY 4.0, görüntüler CC BY 2.0.
+  - Hızlandırıcı derlemesi (repoda değil, `training/tidl_kur.sh` indirir): TI edgeai-tidl-tools 11_00_06_00 — tidl_tools ve onnxruntime_tidl tekerleği, "Texas Instruments Text File License" (yeniden dağıtımda telif ve lisans metni korunur; ikili biçim yalnız TI cihazlarıyla kullanılır). Derlenen artefaktlar AM67A içindir.
   - onnxruntime (MIT), NumPy (BSD-3-Clause), OpenCV (Apache-2.0).

@@ -8,7 +8,7 @@
 | 03b kuru koşu + ipynb + egit.sh | bitti | 7cceb74 |
 | [04-model-entegrasyonu](../adimlar/faz-1/04-model-entegrasyonu.md) | bitti | b3aff0f |
 | 04b parçalı tarama + parçalı eğitim (K-027) | bitti | ef6b9ce |
-| [05-faz1-kapisi](../adimlar/faz-1/05-faz1-kapisi.md) | bitti | (kapı commit'i) |
+| [05-faz1-kapisi](../adimlar/faz-1/05-faz1-kapisi.md) | bitti | 12f8f01 |
 
 ## Taşınan devir notları
 
