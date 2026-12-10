@@ -3,7 +3,7 @@
 Her oturum aşağıdaki tabloda ilk "bekliyor" ya da "kısmi" adımı yapar.
 Kurallar: ../CLAUDE.md → "Oturum düzeni".
 
-**Sıradaki adım:** [faz-2/01-tidl-arac-zinciri](adimlar/faz-2/01-tidl-arac-zinciri.md)
+**Sıradaki adım:** [faz-2/02-tidl-derleme](adimlar/faz-2/02-tidl-derleme.md)
 **Son teslim:** 20 Aralık 2026 23.59 TSİ (değişmez)
 
 ## Fazlar
@@ -20,7 +20,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 
 | Adım | Durum | Commit |
 | --- | --- | --- |
-| [01-tidl-arac-zinciri](adimlar/faz-2/01-tidl-arac-zinciri.md) | bekliyor | |
+| [01-tidl-arac-zinciri](adimlar/faz-2/01-tidl-arac-zinciri.md) | bitti | (bu commit) |
 | [02-tidl-derleme](adimlar/faz-2/02-tidl-derleme.md) | bekliyor | |
 | [03-katman-dokumu](adimlar/faz-2/03-katman-dokumu.md) | bekliyor | |
 | [04-kartta-olcum](adimlar/faz-2/04-kartta-olcum.md) | bekliyor (SAHIP #3/#6 ya da #7) | |
@@ -33,7 +33,7 @@ Faz 0: [gecmis/faz-0.md](gecmis/faz-0.md) · Faz 1: [gecmis/faz-1.md](gecmis/faz
 
 - Sahibin işleri: [SAHIP.md](SAHIP.md). Actions etkin (#1 bitti); kart, kamera, uzaktan erişim, forum (#2–#4) bekliyor.
 - Forumda sor: takım klasörü dışındaki CI iş akışı dosyası kabul edilir mi (K-003)?
-- PC'de TIDL derleme/emülasyonun 11.0 ile uyumu doğrulanmadı (faz 2'nin ilk adımı).
+- TIDL araç sürümü (11_00_06_00) kartın paket kaynağından çıkarıldı; kartta ilk çalıştırmada artefakt uyumu doğrulanmalı (faz-2/04).
 
 Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 
@@ -44,13 +44,6 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Kaggle: doğrulanmamış hesapta internet yok; uv sistem Python'una (3.13) kurdu; Kaggle VisDrone kopyasında val yok, train iç içe (hepsi düzeltildi).
 
 ## Devir notları (son 3)
-
-### faz-1/04 — bitti (b3aff0f)
-- Ne var: model/yolox_tiny_lite_gemscout.{onnx,prototxt} (Kaggle T4, 30 epoch, 2 sa 23 dk), tespit.VARSAYILAN_MODEL / HAZIR_MODEL, kimlik eşlemesi
-- Sıradaki adım kullanacak: 05 kapısı → faz 2: model/yolox_tiny_lite_gemscout.{onnx,prototxt} TIDL derlemesi
-- Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh` (mAP@0.5 0.388)
-- Karar: K-026
-- Açık/sorun: insan AP 0.04 (küçük yayalar); Kaggle çıktısı www.kaggleusercontent.com'dan iner (ortama eklendi)
 
 ### faz-1/04b — bitti (ef6b9ce)
 - Ne var: model v2 (parçalı eğitim, Kaggle sürüm 6, 8 epoch 2 sa 5 dk) varsayılan; 2×1 tarama (mAP@0.5 0.506, insan 0.077); ayrim_denetle iki aşamalı (K-028)
@@ -65,3 +58,10 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh` (mAP@0.5 0.5202, x86 CPU)
 - Karar: yok
 - Açık/sorun: SAHIP #2–#4 (kart, uzaktan erişim, forum) bekliyor; faz 2/04 bunlara bağlı
+
+### faz-2/01 — bitti (bu commit)
+- Ne var: training/tidl_kur.sh (TIDL 11_00_06_00 AM67A, ~/.cache/gemscout-tidl), training/tidl_derle.py (INT8, YOLOX meta 6)
+- Sıradaki adım kullanacak: `source ~/.cache/gemscout-tidl/ortam.sh`; `tidl_derle.py --model --kalibrasyon --cikti`; `GEMSCOUT_TIDL_ARTIFACTS=<cikti>` ile degerlendir.py (aynı venv)
+- Çalıştır: `bash takimlar/gemscout/training/tidl_kur.sh` (~2 dk), derleme ~30 sn, emülasyon 193 kare 2×1 ~13 dk
+- Karar: K-031
+- Açık/sorun: hazır model INT8 emülasyon mAP@0.5 0.075 (CPU float 0.162) — 2 kalibrasyon karesi; 02'de hava görüntüsü kalibrasyonu + gerekirse 16 bit/karma hassasiyet

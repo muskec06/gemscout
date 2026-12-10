@@ -39,3 +39,10 @@
 - Çalıştır: `python3 takimlar/gemscout/training/test_seti_mendeley.py --zip frames_for_label.zip --hedef takimlar/gemscout/test-seti`
 - Karar: K-024 (Mendeley + atıfta ad), K-025 (Kaggle eğitimi)
 - Açık/sorun: COCO modeli yeni sette mAP@0.5 0.052 (insan AP≈0; yayalar ~7 px); 04'te girdi boyutu/döşeme düşünülmeli. Kaggle çekirdeği internetsiz → SAHIP #5
+
+### faz-1/04 — bitti (b3aff0f)
+- Ne var: model/yolox_tiny_lite_gemscout.{onnx,prototxt} (Kaggle T4, 30 epoch, 2 sa 23 dk), tespit.VARSAYILAN_MODEL / HAZIR_MODEL, kimlik eşlemesi
+- Sıradaki adım kullanacak: 05 kapısı → faz 2: model/yolox_tiny_lite_gemscout.{onnx,prototxt} TIDL derlemesi
+- Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh` (mAP@0.5 0.388)
+- Karar: K-026
+- Açık/sorun: insan AP 0.04 (küçük yayalar); Kaggle çıktısı www.kaggleusercontent.com'dan iner (ortama eklendi)
