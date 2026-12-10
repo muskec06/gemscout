@@ -37,6 +37,9 @@ def saglayici_sec(
         return [CPU_SAGLAYICI], "tidl_artifact_tanimsiz"
     if not os.path.isdir(tidl_artifact_dizini):
         return [CPU_SAGLAYICI], "tidl_artifact_dizini_yok"
+    if not any(ad.endswith("_tidl_net.bin") for ad in os.listdir(tidl_artifact_dizini)):
+        # Boş/yarım dizinde TIDL sağlayıcısı açılır ama hiçbir katman hızlandırıcıya gitmez.
+        return [CPU_SAGLAYICI], "tidl_artifact_bos"
     return [TIDL_SAGLAYICI, CPU_SAGLAYICI], ""
 
 

@@ -17,6 +17,7 @@ import os
 import re
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[1]
@@ -97,8 +98,8 @@ def main() -> None:
     if g.cikti.exists():
         shutil.rmtree(g.cikti)
     g.cikti.mkdir(parents=True)
-    if prototxt.exists():
-        esit = g.cikti / "meta.prototxt"
+    if prototxt.exists():  # TIDL artefakt dizininin boş olmasını ister; prototxt geçici dizine
+        esit = Path(tempfile.mkdtemp(prefix="gemscout-tidl-")) / "meta.prototxt"
         esit.write_text(prototxt_esitle(prototxt.read_text(), g.skor_esigi, g.nms_esigi))
         prototxt = esit
     else:

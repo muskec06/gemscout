@@ -27,7 +27,14 @@ def test_artifact_dizini_yoksa_cpu(tmp_path):
     assert neden == "tidl_artifact_dizini_yok"
 
 
+def test_bos_artifact_dizini_cpu(tmp_path):
+    secilen, neden = saglayici_sec([TIDL_SAGLAYICI, CPU_SAGLAYICI], str(tmp_path))
+    assert secilen == [CPU_SAGLAYICI]
+    assert neden == "tidl_artifact_bos"
+
+
 def test_tidl_secilir(tmp_path):
+    (tmp_path / "subgraph_0_tidl_net.bin").write_bytes(b"")
     secilen, neden = saglayici_sec([TIDL_SAGLAYICI, CPU_SAGLAYICI], str(tmp_path))
     assert secilen == [TIDL_SAGLAYICI, CPU_SAGLAYICI]
     assert neden == ""
