@@ -60,7 +60,7 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Karar: yok (artefaktlar 6.9 MB, repoda; indir.txt gerekmedi)
 - Açık/sorun: kartta opencv-python-headless tekerleğinin kurulumu ve TIDL sağlayıcısı 04'te doğrulanacak
 
-### faz-2/06 — bitti (kapı commit'i)
+### faz-2/06 — bitti (083f6fe)
 - Ne var: faz 2 kontrol listesi tamam (CI x86+arm64 yeşil, emülasyon 2×1 0.541, katman dökümü, kurulum.sh); faz 3 adımları; gecmis/faz-2.md
 - Sıradaki adım kullanacak: tespit.Dedektor(parcalar=(2,1)), cikarim (varsayılan model/tidl/, `GEMSCOUT_TIDL_ARTIFACTS=cpu` ile CPU), takip.py (boş iskelet)
 - Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh`

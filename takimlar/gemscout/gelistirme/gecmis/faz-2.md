@@ -7,7 +7,7 @@
 | [03-katman-dokumu](../adimlar/faz-2/03-katman-dokumu.md) | bitti | 25b1202 |
 | [04-kartta-olcum](../adimlar/faz-2/04-kartta-olcum.md) | ertelendi → faz 3 tablosunda | |
 | [05-kurulum](../adimlar/faz-2/05-kurulum.md) | bitti | 8e89f76 |
-| [06-faz2-kapisi](../adimlar/faz-2/06-faz2-kapisi.md) | bitti | (kapı commit'i) |
+| [06-faz2-kapisi](../adimlar/faz-2/06-faz2-kapisi.md) | bitti | 083f6fe |
 
 ## Taşınan devir notları
 
