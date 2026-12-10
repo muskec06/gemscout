@@ -29,15 +29,19 @@ UZANTILAR = {".jpg", ".jpeg", ".png", ".bmp"}
 YOLOX_META_ARCH = 6  # TI: 6 = YOLOX/YOLOv5 baş yapısı (prototxt ile)
 
 
-def prototxt_esitle(metin: str, skor: float, nms: float) -> str:
+def prototxt_esitle(metin: str, skor: float, nms: float, on_k: int = 1000) -> str:
     """TIDL sonrası işleme eşiklerini ONNX grafiğindekilerle aynı yapar.
 
     mmdeploy dışa aktarımı prototxt'e skor 0.3 / NMS 0.45 yazar; ONNX grafiği 0.01 / 0.65
     kullanır. Eşitlenmezse TIDL düşük skorlu tespitleri keser (mAP düşer) ve CPU ile TIDL
-    sonuçları karşılaştırılamaz.
+    sonuçları karşılaştırılamaz. NMS öncesi aday sınırı (top_k) da 200'den on_k'ya çıkar:
+    kalabalık sahnede (karede 150 araç) her nesneye birkaç aday düştüğünden 200 adayda recall
+    kesiliyor; ONNX grafiği 3549 çapanın hepsini NMS'e verir. NMS sonrası sınır (keep_top_k)
+    ONNX'teki gibi 200 kalır.
     """
     metin = re.sub(r"confidence_threshold:\s*[0-9.eE+-]+", f"confidence_threshold: {skor}", metin)
-    return re.sub(r"nms_threshold:\s*[0-9.eE+-]+", f"nms_threshold: {nms}", metin)
+    metin = re.sub(r"nms_threshold:\s*[0-9.eE+-]+", f"nms_threshold: {nms}", metin)
+    return re.sub(r"(?<!keep_)top_k:\s*\d+", f"top_k: {on_k}", metin)
 
 
 def secenekler(
@@ -90,6 +94,7 @@ def main() -> None:
     a.add_argument("--bit16", default="", help="16 bit çıktılı katmanlar (virgülle)")
     a.add_argument("--skor-esigi", type=float, default=0.01, help="ONNX grafiğiyle aynı")
     a.add_argument("--nms-esigi", type=float, default=0.65, help="ONNX grafiğiyle aynı")
+    a.add_argument("--on-k", type=int, default=1000, help="NMS öncesi aday sınırı (top_k)")
     g = a.parse_args()
 
     import onnxruntime as ort
@@ -100,7 +105,7 @@ def main() -> None:
     g.cikti.mkdir(parents=True)
     if prototxt.exists():  # TIDL artefakt dizininin boş olmasını ister; prototxt geçici dizine
         esit = Path(tempfile.mkdtemp(prefix="gemscout-tidl-")) / "meta.prototxt"
-        esit.write_text(prototxt_esitle(prototxt.read_text(), g.skor_esigi, g.nms_esigi))
+        esit.write_text(prototxt_esitle(prototxt.read_text(), g.skor_esigi, g.nms_esigi, g.on_k))
         prototxt = esit
     else:
         prototxt = None

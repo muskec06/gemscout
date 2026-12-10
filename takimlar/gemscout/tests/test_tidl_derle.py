@@ -40,6 +40,10 @@ def test_kalibrasyon_secimi_belirlenimci():
 
 
 def test_prototxt_esikleri_onnx_ile_esitlenir():
-    metin = "nms_param {\n  nms_threshold: 0.45\n}\nconfidence_threshold: 0.3\n"
+    metin = (
+        "nms_param {\n  nms_threshold: 0.45\n  top_k: 200\n}\n"
+        "keep_top_k: 200\nconfidence_threshold: 0.3\n"
+    )
     yeni = td.prototxt_esitle(metin, 0.01, 0.65)
     assert "nms_threshold: 0.65" in yeni and "confidence_threshold: 0.01" in yeni
+    assert "  top_k: 1000" in yeni and "keep_top_k: 200" in yeni
