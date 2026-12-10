@@ -21,7 +21,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | Adım | Durum | Commit |
 | --- | --- | --- |
 | [01-readme-tamami](adimlar/faz-4/01-readme-tamami.md) | bitti | 38031d5 |
-| [03-demo-senaryosu](adimlar/faz-4/03-demo-senaryosu.md) | bitti | (bu commit) |
+| [03-demo-senaryosu](adimlar/faz-4/03-demo-senaryosu.md) | bitti | 59ae299 |
 | [05-k003-durumu](adimlar/faz-4/05-k003-durumu.md) | bekliyor (forum yanıtı ya da 19 Ara) | |
 | [faz-2/04-kartta-olcum](adimlar/faz-2/04-kartta-olcum.md) (faz 2'den) | ertelendi (kart: SAHIP #6/#7) | |
 | [faz-3/05-kartta-uygulama](adimlar/faz-3/05-kartta-uygulama.md) (faz 3'ten) | ertelendi (kart + kamera) | |
@@ -61,7 +61,7 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Karar: yok
 - Açık/sorun: kart sütunları ve düzenek fotoğrafı yok (kart bekleniyor); README bunu açıkça yazıyor
 
-### faz-4/03 — bitti (bu commit)
+### faz-4/03 — bitti (59ae299)
 - Ne var: gelistirme/demo-senaryosu.md (60 sn tek plan: düzenek → komut → MJPEG'de kutu/iz/TIDL/FPS → özet), README ve SAHIP #9 bağlantısı
 - Sıradaki adım kullanacak: sahip videoyu çekince README "Demo videosu"na YouTube bağlantısı
 - Çalıştır: —
