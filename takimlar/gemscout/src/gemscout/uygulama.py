@@ -86,10 +86,13 @@ def calistir(
     iz_yolu: Path | None = None,
     video_yolu: Path | None = None,
     mjpeg_portu: int | None = None,
+    udp_hedefi: str | None = None,
 ) -> dict:
     """iz_yolu: iz satırları CSV (kare,iz_no,sinif,x1,y1,x2,y2,skor); video_yolu: bindirmeli MP4;
-    mjpeg_portu: yerel ağda MJPEG yayını. Çizim süresi ayrı ölçülür (cizim_ms)."""
+    mjpeg_portu: yerel ağda MJPEG yayını; udp_hedefi: "adres:port" UDP-JSON sonuç akışı.
+    Çizim süresi ayrı ölçülür (cizim_ms)."""
     from .cizim import MjpegSunucu, VideoYazici, ciz
+    from .yayin import UdpYayin, mesaj
 
     nx, ny = dedektor.parcalar
     ozet = Ozet(saglayici=dedektor.oturum.saglayici, parcalar=f"{nx}x{ny}")
@@ -103,6 +106,7 @@ def calistir(
     mjpeg = MjpegSunucu(mjpeg_portu) if mjpeg_portu is not None else None
     if mjpeg is not None and not sessiz:
         print(f"MJPEG yayını: http://<kart-adresi>:{mjpeg.port}/")
+    udp = UdpYayin(udp_hedefi) if udp_hedefi is not None else None
     son_fps, onceki = 0.0, None
     for s in isle(kareler(tanim, en_cok=kare_sayisi), dedektor):
         if video is not None or mjpeg is not None:
@@ -116,6 +120,9 @@ def calistir(
             if mjpeg is not None:
                 mjpeg.guncelle(g)
             ozet.ekle("cizim", (time.perf_counter() - t0) * 1000.0)
+        if udp is not None:
+            udp.gonder(mesaj(s.kare.no, s.kare.zaman, s.izler, s.kare.goruntu.shape,
+                             ozet.saglayici))
         ozet.ekle("yakalama", s.kare.yakalama_ms)
         ozet.ekle("model", s.model_ms)
         ozet.ekle("takip", s.takip_ms)
@@ -137,6 +144,8 @@ def calistir(
         video.kapat()
     if mjpeg is not None:
         mjpeg.kapat()
+    if udp is not None:
+        udp.kapat()
     d = ozet.sozluk()
     if ozet_yolu is not None:
         ozet_yolu.parent.mkdir(parents=True, exist_ok=True)

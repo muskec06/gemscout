@@ -3,7 +3,7 @@
 Her oturum aşağıdaki tabloda ilk "bekliyor" ya da "kısmi" adımı yapar.
 Kurallar: ../CLAUDE.md → "Oturum düzeni".
 
-**Sıradaki adım:** [faz-3/04-mavlink-cikisi](adimlar/faz-3/04-mavlink-cikisi.md) (faz-2/04 kart bekliyor)
+**Sıradaki adım:** [faz-3/06-faz3-kapisi](adimlar/faz-3/06-faz3-kapisi.md) (05 kart + kamera bekliyor) (faz-2/04 kart bekliyor)
 **Son teslim:** 20 Aralık 2026 23.59 TSİ (değişmez)
 
 ## Fazlar
@@ -24,7 +24,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | [01-kamera-hatti](adimlar/faz-3/01-kamera-hatti.md) | bitti | 53759c3 |
 | [02-takip](adimlar/faz-3/02-takip.md) | bitti | 64ee8a4 |
 | [03-goruntu-cikti](adimlar/faz-3/03-goruntu-cikti.md) | bitti | 274c3f7 |
-| [04-mavlink-cikisi](adimlar/faz-3/04-mavlink-cikisi.md) | bekliyor | |
+| [04-mavlink-cikisi](adimlar/faz-3/04-mavlink-cikisi.md) | bitti | (bu commit) |
 | [05-kartta-uygulama](adimlar/faz-3/05-kartta-uygulama.md) | bekliyor (kart + kamera) | |
 | [06-faz3-kapisi](adimlar/faz-3/06-faz3-kapisi.md) | bekliyor | |
 
@@ -46,13 +46,6 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 
 ## Devir notları (son 3)
 
-### faz-3/01 — bitti (53759c3)
-- Ne var: src/gemscout/kaynak.py (kareler(): kamera V4L2 MJPG 1280×720, gst:, klasör, video), uygulama.py (isle() üreteci, Ozet adım süreleri), `python3 -m gemscout calistir`
-- Sıradaki adım kullanacak: uygulama.isle() → Sonuc(kare, tespitler (n,6), model_ms, toplam_ms); takip ve çizim bu döngüye eklenir
-- Çalıştır: `PYTHONPATH=takimlar/gemscout/src python3 -m gemscout calistir --kaynak takimlar/gemscout/test-seti/goruntuler --kare-sayisi 40` (x86 CPU 26.9 FPS uçtan uca)
-- Karar: yok
-- Açık/sorun: pip opencv-python-headless GStreamer'sız: MIPI CSI (gst:) için kartın sistem cv2'si gerekir; USB V4L2 yeterli
-
 ### faz-3/02 — bitti (64ee8a4)
 - Ne var: src/gemscout/takip.py (Takipci: ByteTrack benzeri iki aşamalı IoU eşleme + Kalman, NumPy), uygulama.Sonuc.izler (m,7), `calistir --izler iz.csv`
 - Sıradaki adım kullanacak: Sonuc.izler (x1,y1,x2,y2,skor,sınıf,iz_no) çizim için; Ozet takip_ms, iz_sayisi
@@ -66,3 +59,10 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Çalıştır: `python3 -m gemscout calistir --kaynak /tmp/kayan --video /tmp/demo.mp4` (kayan pencere: 19 FPS, çizim 4.9 ms, x86)
 - Karar: ekran çıktısı yerine MJPEG (pip opencv headless, GUI yok)
 - Açık/sorun: yayalar küçük ölçekte hâlâ kaçıyor (insan AP 0.13)
+
+### faz-3/04 — bitti (bu commit)
+- Ne var: src/gemscout/yayin.py (mesaj(): kare başına JSON, UdpYayin), `calistir --udp adres:port`
+- Sıradaki adım kullanacak: README'de çıkış biçimi; kartta yer istasyonuna yayın denemesi (05)
+- Çalıştır: `python3 -m gemscout calistir --kaynak <klasör> --udp 127.0.0.1:14560`
+- Karar: K-034 (MAVLink kütüphanesi yok, UDP-JSON)
+- Açık/sorun: yok

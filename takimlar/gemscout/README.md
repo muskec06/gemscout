@@ -29,7 +29,8 @@ PYTHONPATH=takimlar/gemscout/src python3 -m gemscout
 # Canlı tespit: USB kamera (/dev/video0), video dosyası ya da görüntü klasörü
 PYTHONPATH=takimlar/gemscout/src python3 -m gemscout calistir --kaynak /dev/video0 --sure 60 --ozet ozet.json
 #   ek çıktılar: --video demo.mp4 (kutu/iz/FPS bindirmeli), --mjpeg 8080 (tarayıcıda http://<kart>:8080/),
-#   --izler iz.csv (kare, iz no, sınıf, kutu, skor); --parcalar 1x1|2x1|3x2
+#   --izler iz.csv (kare, iz no, sınıf, kutu, skor); --udp adres:port (kare başına JSON, K-034);
+#   --parcalar 1x1|2x1|3x2
 
 # test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
 sudo python3 olcum/calistir.py --takim gemscout
