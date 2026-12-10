@@ -1,15 +1,18 @@
-"""`python -m gemscout`: sürüm ve kullanılabilir çıkarım sağlayıcılarını basar."""
+"""`python -m gemscout`: sürüm/sağlayıcı bilgisi; `python -m gemscout calistir`: canlı çıkarım."""
 
 from __future__ import annotations
 
+import argparse
+import json
 import os
+from pathlib import Path
 
 from . import __version__
 from .cikarim import ARTIFACT_DEGISKENI, saglayici_sec, varsayilan_artifact_dizini
 from .tespit import VARSAYILAN_MODEL
 
 
-def main() -> int:
+def bilgi() -> int:
     try:
         import onnxruntime as ort
 
@@ -22,6 +25,33 @@ def main() -> int:
     print(f"mevcut sağlayıcılar: {', '.join(mevcut) or 'yok (onnxruntime kurulu değil)'}")
     print(f"seçilecek: {secilen[0]}" + (f" (neden: {neden})" if neden else ""))
     return 0
+
+
+def calistir(a: argparse.Namespace) -> int:
+    from .tespit import Dedektor
+    from .uygulama import calistir as dongu
+
+    nx, ny = (int(v) for v in a.parcalar.lower().split("x"))
+    dedektor = Dedektor(a.model, parcalar=(nx, ny))
+    ozet = dongu(a.kaynak, dedektor, a.kare_sayisi, a.sure, a.ozet)
+    print(json.dumps(ozet, ensure_ascii=False))
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ayr = argparse.ArgumentParser(prog="gemscout", description="İHA/İKA araç ve insan tespiti")
+    alt = ayr.add_subparsers(dest="komut")
+    c = alt.add_parser("calistir", help="kamera/video/klasörden canlı tespit")
+    c.add_argument("--kaynak", required=True, help="0, /dev/video0, gst:<boru>, klasör ya da video")
+    c.add_argument("--model", type=Path, default=VARSAYILAN_MODEL)
+    c.add_argument("--parcalar", default="2x1", help="parçalı tarama, ör. 1x1, 2x1, 3x2")
+    c.add_argument("--kare-sayisi", type=int, help="bu kadar kareden sonra dur")
+    c.add_argument("--sure", type=float, help="bu kadar saniyeden sonra dur")
+    c.add_argument("--ozet", type=Path, help="süre/FPS özetinin yazılacağı JSON")
+    a = ayr.parse_args(argv)
+    if a.komut == "calistir":
+        return calistir(a)
+    return bilgi()
 
 
 if __name__ == "__main__":

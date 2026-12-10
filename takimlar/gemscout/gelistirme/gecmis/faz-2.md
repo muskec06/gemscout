@@ -24,3 +24,10 @@
 - Çalıştır: model/README.md'deki derleme komutu (~25 dk); emülasyon 2×1 ~13 dk, 3×2 ~45 dk
 - Karar: K-032 (IR 8), K-033 (derleme ayarları)
 - Açık/sorun: emülasyon 2×1 0.541 / 3×2 0.554 / tüm kare 0.418 (CPU tüm kare 0.352: ONNX grafiğindeki aday sınırı incelenmeli); kartta artefakt uyumu 04'te
+
+### faz-2/03 — bitti (25b1202)
+- Ne var: training/katman_dokumu.py (allowedNode + onnxrtMetaData + TIDL netLog → Markdown), gelistirme/katman-dokumu.md
+- Sıradaki adım kullanacak: 269/269 düğüm TIDL'de; ARM'de yalnız ön işleme + parça birleştirme (kartta ölçülecek süre payı)
+- Çalıştır: model/README.md derleme komutu, sonra katman_dokumu.py (netLog derlemenin tempDir'inde)
+- Karar: yok (CPU'ya düşen düğüm yok; mimari değişikliği gerekmedi)
+- Açık/sorun: PC'de hız tahmini (ti_cnnperfsim) metin rapor vermedi; kart FPS'i 04'te

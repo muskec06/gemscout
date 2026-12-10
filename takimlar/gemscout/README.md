@@ -26,6 +26,9 @@ bash takimlar/gemscout/kurulum.sh   # SHA256 ve modül denetimi; TIDL sağlayıc
 # Uygulama bilgisi ve kullanılacak çıkarım sağlayıcısı
 PYTHONPATH=takimlar/gemscout/src python3 -m gemscout
 
+# Canlı tespit: USB kamera (/dev/video0), video dosyası ya da görüntü klasörü
+PYTHONPATH=takimlar/gemscout/src python3 -m gemscout calistir --kaynak /dev/video0 --sure 60 --ozet ozet.json
+
 # test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
 sudo python3 olcum/calistir.py --takim gemscout
 ```
