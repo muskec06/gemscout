@@ -29,9 +29,13 @@ cd "$IS"
 echo "== 1/6 uv ve Python 3.10 sanal ortamı"
 command -v uv >/dev/null || python3 -m pip install -q uv==0.11.32
 export PATH="$HOME/.local/bin:$PATH"
-[ -d venv ] || uv venv -q -p 3.10 venv
+# Barındırıcının uv ayarları (ör. Kaggle'da sistem Python'u) sanal ortamı geçersiz kılmasın
+unset UV_SYSTEM_PYTHON UV_PYTHON UV_PROJECT_ENVIRONMENT UV_PYTHON_PREFERENCE
+[ -d venv ] || uv venv -q --python-preference only-managed -p 3.10 venv
 export VIRTUAL_ENV="$IS/venv"
 PY="$IS/venv/bin/python"
+"$PY" -c 'import sys; assert sys.version_info[:2] == (3, 10), sys.version'
+upi() { uv pip install -q --python "$PY" "$@"; }
 
 echo "== 2/6 edgeai-tensorlab ($TENSORLAB_COMMIT)"
 if [ ! -d edgeai-tensorlab ]; then
@@ -43,16 +47,16 @@ git -C edgeai-tensorlab -c advice.detachedHead=false checkout -q "$TENSORLAB_COM
 
 echo "== 3/6 paketler (torch 2.4.0/$CIHAZ, mmcv 2.2.0, mmdet, torchmodelopt, mmdeploy)"
 if ! "$PY" -c "import mmdeploy, mmdet, edgeai_torchmodelopt" 2>/dev/null; then
-  uv pip install -q torch==2.4.0 torchvision==0.19.0 \
+  upi torch==2.4.0 torchvision==0.19.0 \
     --index-url "https://download.pytorch.org/whl/$CIHAZ"
-  uv pip install -q numpy==1.23.5 setuptools==73.0.0 wheel ninja cython mmengine==0.10.7
-  uv pip install -q mmcv==2.2.0 \
+  upi numpy==1.23.5 setuptools==73.0.0 wheel ninja cython mmengine==0.10.7
+  upi mmcv==2.2.0 \
     -f "https://download.openmmlab.com/mmcv/dist/$CIHAZ/torch2.4.0/index.html"
-  uv pip install -q --no-build-isolation -e edgeai-tensorlab/edgeai-mmdetection
-  uv pip install -q --no-build-isolation -e edgeai-tensorlab/edgeai-modeloptimization/torchmodelopt
-  uv pip install -q onnx==1.17.0 onnxsim==0.7.3 onnxruntime==1.23.2 onnxscript==0.7.2 gdown==5.2.0
-  uv pip install -q --no-build-isolation -e edgeai-tensorlab/edgeai-mmdeploy
-  uv pip install -q numpy==1.23.5 protobuf==3.20.2
+  upi --no-build-isolation -e edgeai-tensorlab/edgeai-mmdetection
+  upi --no-build-isolation -e edgeai-tensorlab/edgeai-modeloptimization/torchmodelopt
+  upi onnx==1.17.0 onnxsim==0.7.3 onnxruntime==1.23.2 onnxscript==0.7.2 gdown==5.2.0
+  upi --no-build-isolation -e edgeai-tensorlab/edgeai-mmdeploy
+  upi numpy==1.23.5 protobuf==3.20.2
 fi
 # TI'nin tidl_meta_arch pb2 dosyası eski protobuf ister; saf Python uygulaması iki tarafı da çalıştırır
 export PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python
