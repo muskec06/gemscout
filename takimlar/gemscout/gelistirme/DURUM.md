@@ -21,7 +21,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | Adım | Durum | Commit |
 | --- | --- | --- |
 | [01-tidl-arac-zinciri](adimlar/faz-2/01-tidl-arac-zinciri.md) | bitti | 440369c |
-| [02-tidl-derleme](adimlar/faz-2/02-tidl-derleme.md) | bitti | (bu commit) |
+| [02-tidl-derleme](adimlar/faz-2/02-tidl-derleme.md) | bitti | e604261 |
 | [03-katman-dokumu](adimlar/faz-2/03-katman-dokumu.md) | bekliyor | |
 | [04-kartta-olcum](adimlar/faz-2/04-kartta-olcum.md) | bekliyor (SAHIP #3/#6 ya da #7) | |
 | [05-kurulum](adimlar/faz-2/05-kurulum.md) | bekliyor | |
@@ -59,7 +59,7 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Karar: K-031
 - Açık/sorun: hazır model INT8 emülasyon mAP@0.5 0.075 (CPU float 0.162) — 2 kalibrasyon karesi; 02'de hava görüntüsü kalibrasyonu + gerekirse 16 bit/karma hassasiyet
 
-### faz-2/02 — bitti (bu commit)
+### faz-2/02 — bitti e604261
 - Ne var: model/tidl/yolox_tiny_lite_gemscout/ (INT8, tek alt-graf, 6.9 MB); training/kalibrasyon_sec.py; cikarim varsayılan artefakt yolu + boş dizinde CPU'ya düşüş
 - Sıradaki adım kullanacak: tidl_derle.py seçenekleri (--asimetrik --bit16 --on-k), emülasyon `source ~/.cache/gemscout-tidl/ortam.sh` + degerlendir.py
 - Çalıştır: model/README.md'deki derleme komutu (~25 dk); emülasyon 2×1 ~13 dk, 3×2 ~45 dk
