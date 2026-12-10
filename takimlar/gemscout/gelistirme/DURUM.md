@@ -22,8 +22,8 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | --- | --- | --- |
 | [01-asil-test-seti](adimlar/faz-1/01-asil-test-seti.md) | ertelendi (SAHIP #8 / Mendeley) | |
 | [02-egitim-verisi](adimlar/faz-1/02-egitim-verisi.md) | bitti | 5f7f6c1 |
-| [03-egitim-not-defteri](adimlar/faz-1/03-egitim-not-defteri.md) — 03a araştırma | bitti | (bu commit) |
-| 03b kuru koşu + ipynb + egit.sh | bekliyor (github.com erişimi) | |
+| [03-egitim-not-defteri](adimlar/faz-1/03-egitim-not-defteri.md) — 03a araştırma | bitti | d5ff00e |
+| 03b kuru koşu + ipynb + egit.sh | bitti | (bu commit) |
 | [04-model-entegrasyonu](adimlar/faz-1/04-model-entegrasyonu.md) | bekliyor (SAHIP #5) | |
 | [05-faz1-kapisi](adimlar/faz-1/05-faz1-kapisi.md) | bekliyor | |
 
@@ -39,17 +39,9 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 
 ## Denendi, olmadı (en çok 5 satır)
 - Test seti: yalnız yazar takma adı + küçük kutu filtresiyle araç görüntüsü çok az (2); araç kutusu sınırı %10'a, en az kutu 1'e çekildi.
-- Mendeley Data API sorgusu oturumda izin almadı (sahibe soruldu).
 - Open Images 'Aerial photography'/'Bird's-eye view' etiketli + hedefli 23 görüntü; kurallardan 0'ı geçiyor (K-020).
 
 ## Devir notları (son 3)
-
-### 04-faz0-kapisi — bitti
-- Ne var: kontrol listesi tamam — CI x86+arm64 yeşil (c55665b, calistir.py basarili), kontrol.py 0 hata/0 uyarı, degerlendir.sh internetsiz (unshare) basarili, kişisel veri taraması temiz; faz 1 adımları (adimlar/faz-1/), gecmis/faz-0.md
-- Sıradaki adım kullanacak: training/test_seti_hazirla.py, test-seti/ biçimi, Dedektor
-- Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh`
-- Karar: yok; CI sonuc.json'u ::notice olarak basar (artefakt indirme oturumdan kapalı; check-run annotations API'sinden okunur)
-- Açık/sorun: SAHIP #2–#4 (10 Ara) bekliyor; arm64 sayıları sonraki CI koşusunun notunda
 
 ### faz-1/01 ve 02 — 01 ertelendi, 02 bitti (5f7f6c1)
 - Ne var: training/visdrone_donustur.py (VisDrone → YOLO + COCO JSON, maskeleme), training/ayrim_denetle.py (aHash yakın kopya denetimi), tests/test_egitim_verisi.py
@@ -64,3 +56,10 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Çalıştır: —
 - Karar: 03 → 03a/03b (03b kuru koşu ister; github.com bu oturumda kapalıydı)
 - Açık/sorun: 03b için oturumda github.com ya da codeload.github.com erişimi; Colab Python 3.12 ↔ çerçeve 3.10
+
+### faz-1/03b — bitti (kuru koşu CPU'da)
+- Ne var: training/egit.sh (kurulum + VisDrone + eğitim + ONNX/prototxt + SHA256), training/gemscout_egitim.ipynb (Colab T4, egit.sh'i çağırır), training/yolox_tiny_lite_gemscout.py (mmdet yapılandırması)
+- Sıradaki adım kullanacak: sahibin verdiği gemscout_model.zip → model.onnx (dets [1,N,5], labels [1,N], 2 sınıf) → 04'te COCO_ESLEME yerine birim eşleme
+- Çalıştır: `IS=/tmp/e CIHAZ=cpu KURU=1 bash takimlar/gemscout/training/egit.sh` (VisDrone indirir; drive.google.com gerekir)
+- Karar: K-022 (ortam/sürümler, protobuf geçici çözümü), K-023 (eğitim yapılandırması)
+- Açık/sorun: egit.sh sıfırdan CPU kuru koşusu geçti, sentetik 4 görüntüyle (oturumda Drive kapalı); gdown indirmesi ve GPU tekerlekleri (cu121) Colab'da ilk kez denenecek. Mendeley adayı CC BY 4.0 (atıf ad soyad ister ↔ md. 8; sahibe soruldu)
