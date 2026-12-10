@@ -1,4 +1,4 @@
-"""Canlı çıkarım döngüsü: kaynak → tespit → takip (→ çizim, faz-3/03) (faz-3/01, 02).
+"""Canlı çıkarım döngüsü: kaynak → tespit → takip → çizim/çıktı (faz-3/01–03).
 
 `python3 -m gemscout calistir --kaynak /dev/video0` ile çalışır. Her kare için adım süreleri
 ayrı ölçülür (yakalama, model, toplam); özet JSON kart ölçümlerinde README'ye kaynak olur.
@@ -84,8 +84,13 @@ def calistir(
     ozet_yolu: Path | None = None,
     sessiz: bool = False,
     iz_yolu: Path | None = None,
+    video_yolu: Path | None = None,
+    mjpeg_portu: int | None = None,
 ) -> dict:
-    """iz_yolu verilirse her iz satırı CSV'ye yazılır: kare,iz_no,sinif,x1,y1,x2,y2,skor."""
+    """iz_yolu: iz satırları CSV (kare,iz_no,sinif,x1,y1,x2,y2,skor); video_yolu: bindirmeli MP4;
+    mjpeg_portu: yerel ağda MJPEG yayını. Çizim süresi ayrı ölçülür (cizim_ms)."""
+    from .cizim import MjpegSunucu, VideoYazici, ciz
+
     nx, ny = dedektor.parcalar
     ozet = Ozet(saglayici=dedektor.oturum.saglayici, parcalar=f"{nx}x{ny}")
     bitis = None if sure_sn is None else time.perf_counter() + sure_sn
@@ -94,7 +99,23 @@ def calistir(
         iz_yolu.parent.mkdir(parents=True, exist_ok=True)
         csv = iz_yolu.open("w")
         csv.write("kare,iz_no,sinif,x1,y1,x2,y2,skor\n")
+    video = VideoYazici(video_yolu) if video_yolu is not None else None
+    mjpeg = MjpegSunucu(mjpeg_portu) if mjpeg_portu is not None else None
+    if mjpeg is not None and not sessiz:
+        print(f"MJPEG yayını: http://<kart-adresi>:{mjpeg.port}/")
+    son_fps, onceki = 0.0, None
     for s in isle(kareler(tanim, en_cok=kare_sayisi), dedektor):
+        if video is not None or mjpeg is not None:
+            t0 = time.perf_counter()
+            if onceki is not None:
+                son_fps = 0.9 * son_fps + 0.1 * (1.0 / max(s.kare.zaman - onceki, 1e-6))
+            onceki = s.kare.zaman
+            g = ciz(s.kare.goruntu, s.izler, son_fps, ozet.saglayici)
+            if video is not None:
+                video.yaz(g)
+            if mjpeg is not None:
+                mjpeg.guncelle(g)
+            ozet.ekle("cizim", (time.perf_counter() - t0) * 1000.0)
         ozet.ekle("yakalama", s.kare.yakalama_ms)
         ozet.ekle("model", s.model_ms)
         ozet.ekle("takip", s.takip_ms)
@@ -112,6 +133,10 @@ def calistir(
             break
     if csv is not None:
         csv.close()
+    if video is not None:
+        video.kapat()
+    if mjpeg is not None:
+        mjpeg.kapat()
     d = ozet.sozluk()
     if ozet_yolu is not None:
         ozet_yolu.parent.mkdir(parents=True, exist_ok=True)

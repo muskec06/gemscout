@@ -3,7 +3,7 @@
 Her oturum aşağıdaki tabloda ilk "bekliyor" ya da "kısmi" adımı yapar.
 Kurallar: ../CLAUDE.md → "Oturum düzeni".
 
-**Sıradaki adım:** [faz-3/03-goruntu-cikti](adimlar/faz-3/03-goruntu-cikti.md) (faz-2/04 kart bekliyor)
+**Sıradaki adım:** [faz-3/04-mavlink-cikisi](adimlar/faz-3/04-mavlink-cikisi.md) (faz-2/04 kart bekliyor)
 **Son teslim:** 20 Aralık 2026 23.59 TSİ (değişmez)
 
 ## Fazlar
@@ -23,7 +23,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | [faz-2/04-kartta-olcum](adimlar/faz-2/04-kartta-olcum.md) (faz 2'den) | ertelendi (SAHIP #3/#6 ya da #7) | |
 | [01-kamera-hatti](adimlar/faz-3/01-kamera-hatti.md) | bitti | 53759c3 |
 | [02-takip](adimlar/faz-3/02-takip.md) | bitti | 64ee8a4 |
-| [03-goruntu-cikti](adimlar/faz-3/03-goruntu-cikti.md) | bekliyor | |
+| [03-goruntu-cikti](adimlar/faz-3/03-goruntu-cikti.md) | bitti | (bu commit) |
 | [04-mavlink-cikisi](adimlar/faz-3/04-mavlink-cikisi.md) | bekliyor | |
 | [05-kartta-uygulama](adimlar/faz-3/05-kartta-uygulama.md) | bekliyor (kart + kamera) | |
 | [06-faz3-kapisi](adimlar/faz-3/06-faz3-kapisi.md) | bekliyor | |
@@ -46,13 +46,6 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 
 ## Devir notları (son 3)
 
-### faz-2/06 — bitti (083f6fe)
-- Ne var: faz 2 kontrol listesi tamam (CI x86+arm64 yeşil, emülasyon 2×1 0.541, katman dökümü, kurulum.sh); faz 3 adımları; gecmis/faz-2.md
-- Sıradaki adım kullanacak: tespit.Dedektor(parcalar=(2,1)), cikarim (varsayılan model/tidl/, `GEMSCOUT_TIDL_ARTIFACTS=cpu` ile CPU), takip.py (boş iskelet)
-- Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh`
-- Karar: yok
-- Açık/sorun: kart sonucu yok (SAHIP #2–#4, #6/#7 bekliyor) → faz-2/04 faz 3 tablosunda ertelendi
-
 ### faz-3/01 — bitti (53759c3)
 - Ne var: src/gemscout/kaynak.py (kareler(): kamera V4L2 MJPG 1280×720, gst:, klasör, video), uygulama.py (isle() üreteci, Ozet adım süreleri), `python3 -m gemscout calistir`
 - Sıradaki adım kullanacak: uygulama.isle() → Sonuc(kare, tespitler (n,6), model_ms, toplam_ms); takip ve çizim bu döngüye eklenir
@@ -66,3 +59,10 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Çalıştır: `python3 -m gemscout calistir --kaynak <klasör> --izler /tmp/iz.csv`
 - Karar: yok (eşikler ByteTrack varsayılanları: 0.5/0.1, yeni iz 0.6, 30 kare kayıp)
 - Açık/sorun: etiketli takip verisi yok; kayan pencere benzetiminde (60 kare, ~124 nesne) 112 iz ≥55 kare kesintisiz, takip 4.5 ms/kare (x86)
+
+### faz-3/03 — bitti (bu commit)
+- Ne var: src/gemscout/cizim.py (ciz(): kutu/iz no/FPS/sağlayıcı bindirmesi, VideoYazici MP4, MjpegSunucu), `calistir --video --mjpeg`
+- Sıradaki adım kullanacak: uygulama.calistir döngüsü (çıkış kanalları buraya eklenir), Sonuc.izler
+- Çalıştır: `python3 -m gemscout calistir --kaynak /tmp/kayan --video /tmp/demo.mp4` (kayan pencere: 19 FPS, çizim 4.9 ms, x86)
+- Karar: ekran çıktısı yerine MJPEG (pip opencv headless, GUI yok)
+- Açık/sorun: yayalar küçük ölçekte hâlâ kaçıyor (insan AP 0.13)

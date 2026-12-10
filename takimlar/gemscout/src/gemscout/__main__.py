@@ -33,7 +33,8 @@ def calistir(a: argparse.Namespace) -> int:
 
     nx, ny = (int(v) for v in a.parcalar.lower().split("x"))
     dedektor = Dedektor(a.model, parcalar=(nx, ny))
-    ozet = dongu(a.kaynak, dedektor, a.kare_sayisi, a.sure, a.ozet, iz_yolu=a.izler)
+    ozet = dongu(a.kaynak, dedektor, a.kare_sayisi, a.sure, a.ozet, iz_yolu=a.izler,
+                 video_yolu=a.video, mjpeg_portu=a.mjpeg)
     print(json.dumps(ozet, ensure_ascii=False))
     return 0
 
@@ -49,6 +50,8 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--sure", type=float, help="bu kadar saniyeden sonra dur")
     c.add_argument("--ozet", type=Path, help="süre/FPS özetinin yazılacağı JSON")
     c.add_argument("--izler", type=Path, help="iz satırları CSV (kare,iz_no,sinif,kutu,skor)")
+    c.add_argument("--video", type=Path, help="kutu/iz/FPS bindirmeli MP4 çıktısı")
+    c.add_argument("--mjpeg", type=int, help="yerel ağda MJPEG yayını portu (ör. 8080)")
     a = ayr.parse_args(argv)
     if a.komut == "calistir":
         return calistir(a)
