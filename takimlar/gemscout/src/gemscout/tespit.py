@@ -10,9 +10,10 @@ import numpy as np
 from .cikarim import Oturum, oturum_ac
 from .veri import COCO_ESLEME, KIMLIK_ESLEME, letterbox
 
-VARSAYILAN_MODEL = (
-    Path(__file__).resolve().parents[2] / "model" / "yolox_tiny_lite_416x416_20220217.onnx"
-)
+MODEL_DIZINI = Path(__file__).resolve().parents[2] / "model"
+# İnce ayarlı 2 sınıflı model (K-026); hazır COCO modeli karşılaştırma için repoda kalır
+VARSAYILAN_MODEL = MODEL_DIZINI / "yolox_tiny_lite_gemscout.onnx"
+HAZIR_MODEL = MODEL_DIZINI / "yolox_tiny_lite_416x416_20220217.onnx"
 
 
 def esleme_sec(model_yolu: str | Path) -> dict[int, int]:

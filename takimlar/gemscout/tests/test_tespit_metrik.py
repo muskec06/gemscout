@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from gemscout.metrik import tespit_metrikleri
-from gemscout.tespit import Dedektor, iou_matrisi, nms
+from gemscout.tespit import HAZIR_MODEL, Dedektor, iou_matrisi, nms
 from gemscout.veri import letterbox, yolo_etiket_oku
 
 G = np.array([[0, 10, 10, 50, 50]], float)  # sinif, x1, y1, x2, y2
@@ -65,7 +65,7 @@ class _SahteOturum:
 
 
 def test_son_isleme_eslemesi_ve_cift_kutu():
-    d = Dedektor(oturum=_SahteOturum())
+    d = Dedektor(HAZIR_MODEL, oturum=_SahteOturum())
     dets = np.array([[10, 10, 50, 50, 0.9], [11, 11, 50, 50, 0.6], [0, 0, 5, 5, 0.8]], np.float32)
     etiket = np.array([2, 7, 16])  # car, truck (aynı nesne), dog (atılır)
     t = d.son_isle(dets, etiket, 0.5, (200, 200, 3))
@@ -78,7 +78,8 @@ def test_kimlik_eslemesi_gemscout_modeli():
     dets = np.array([[[10, 10, 50, 50, 0.9], [0, 0, 5, 5, 0.8]]], np.float32)  # [1, N, 5]
     t = d.son_isle(dets, np.array([[1, 0]]), 1.0, (200, 200, 3))
     assert t[:, 5].tolist() == [1, 0]
-    assert Dedektor(oturum=_SahteOturum()).esleme[2] == 1  # varsayılan model COCO
+    assert Dedektor(oturum=_SahteOturum()).esleme == {0: 0, 1: 1}  # varsayılan: ince ayarlı
+    assert Dedektor(HAZIR_MODEL, oturum=_SahteOturum()).esleme[2] == 1  # hazır model: COCO
 
 
 def test_letterbox_ve_etiket(tmp_path):

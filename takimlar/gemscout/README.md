@@ -35,31 +35,31 @@ Geliştirme ortamı (PC/CI): `bash takimlar/gemscout/gelistirme/kur.sh` ve `bash
 
 - **Mimari:** YOLOX-tiny-lite, giriş 416×416 (TI model zoo, TIDL uyumlu "lite" varyantı; NMS grafikte). Yedek: YOLOX-nano-lite.
 - **Model biçimi:** ONNX; hızlandırıcı için TIDL 11.0 artefaktları.
-- **Model dosyaları:** `model/yolox_tiny_lite_416x416_20220217.onnx` (20 MB) ve TIDL için `.prototxt`; kaynak ve SHA256: [model/README.md](model/README.md).
+- **Model dosyaları:** `model/yolox_tiny_lite_gemscout.onnx` (20 MB, ince ayarlı, varsayılan) ve TIDL için `.prototxt`; karşılaştırma için hazır COCO modeli `model/yolox_tiny_lite_416x416_20220217.onnx`. Kaynak ve SHA256: [model/README.md](model/README.md).
 - **Görev türü:** Nesne tespiti (sınıflar: insan, araç) + takip.
 - **Başarım metriği ve gerekçesi:** mAP@0.5 (COCO tarzı 101 noktalı AP, sınıf ortalaması). Uçuş/sürüş görevinde önemli olan nesnenin bulunması ve kabaca konumlanmasıdır; 0.5 IoU eşiği küçük ve uzak nesnelerde kutu sınırı belirsizliğini cezalandırmadan tespit kalitesini ölçer. Ek metrikler: mAP@0.5:0.95, precision, recall, FPS, gecikme.
 - **Eğitim verisi:** VisDrone2019-DET train (doğrulama: val) — İHA'dan çekilmiş kentsel görüntüler; 10 sınıf insan (pedestrian, people) ve araç (car, van, truck, bus, motor) olarak birleştirilir, yok sayılan bölgeler maskelenir (`training/visdrone_donustur.py`, YOLO + COCO JSON). Lisansı belirsiz olduğu için yalnız eğitimde kullanılır, repoda yayımlanmaz; not defteri kendisi indirir. Test setiyle yakın kopya olmadığı `training/ayrim_denetle.py` (algısal özet) ile denetlenir.
 - **Test verisi:** `test-seti/`: Mendeley Data "Drone Imagery Object Detection - YOLO" (Litvanya, 13 drone videosu, 45–90 m) kümesinden 193 kare (640×360), sınıflar insan (pedestrian) / araç (car, bus, truck), YOLO etiketleri ([Test Seti Biçimleri](https://docs.t3gemstone.org/tr/competitions/t3-gemstone-challenge/edge-ai/test-set-formats)). `training/test_seti_mendeley.py` ile belirlenimci seçilir: her videodan eşit aralıklı kareler, yaya içeren videolarda yaya içeren karelerden iki kat (kutular: 491 insan, 6019 araç). Görüntüler gözle denetlendi; yüksekten çekim olduğundan yüz ve plaka okunmaz. Eğitim verisi (VisDrone, Çin) farklı kaynaktır; `egit.sh` eğitimden önce `training/ayrim_denetle.py` ile yakın kopya denetler. Atıf: [test-seti/atif.md](test-seti/atif.md). Faz 0'daki 40 görüntülük sokak seviyesi küme (`training/test_seti_hazirla.py`, Open Images) yerini buna bıraktı.
-- **Eğitim süreci:** `training/egit.sh` (yerel GPU) ve onu çağıran `training/gemscout_egitim.ipynb` (Colab, T4): TI edgeai-mmdetection (sabit commit), Python 3.10 sanal ortamı, torch 2.4.0, mmcv 2.2.0; `training/yolox_tiny_lite_gemscout.py` yapılandırmasıyla TI COCO ağırlıklarından 2 sınıfa ince ayar (416×416, 30 epoch, en iyi doğrulama mAP'li checkpoint), `torch2onnx` ile ONNX + TIDL prototxt. Eğitim kartta yapılmaz; internet gerektirir. CPU kuru koşusu oturumda doğrulandı (sentetik 4 görüntü, 1 epoch); asıl eğitim sonucu henüz yok.
+- **Eğitim süreci:** `training/egit.sh` (yerel GPU), onu çağıran `training/gemscout_egitim.ipynb` (Colab) ve `training/kaggle_egitim.py` (Kaggle Notebooks): TI edgeai-mmdetection (sabit commit), Python 3.10 sanal ortamı, torch 2.4.0, mmcv 2.2.0; `training/yolox_tiny_lite_gemscout.py` yapılandırmasıyla TI COCO ağırlıklarından 2 sınıfa ince ayar (416×416, çok ölçekli 320–512, 30 epoch, lr 0.002, EMA), `torch2onnx` ile ONNX + TIDL prototxt. Varsayılan model Kaggle T4 GPU'da eğitildi: kurulum ~25 dk, 30 epoch 2 sa 23 dk; doğrulama (VisDrone test-dev, 1.610 görüntü, mmdet CocoMetric, 10 sınıflı özgün etiketten eşlenmiş 2 sınıf) bbox mAP@0.5 0.379. Eğitim kartta yapılmaz; internet gerektirir.
 - **Hızlandırıcıya derleme:** Faz 2'de (TI edgeai araçları, TIDL 11.0).
 - **Hızlandırıcıda / CPU'da çalışan kısım:** Faz 2'de ölçülüp yazılacak. Kod, TIDL sağlayıcısı yoksa CPU'ya düşer ve bunu `sonuc.json` → `ek_metrikler.tidl_kullanildi` ile bildirir.
-- **Hazır model kullanıldıysa:** TI edgeai-modelzoo `yolox_tiny_lite_416x416_20220217` (COCO ön-eğitimli; BSD-3-Clause, Texas Instruments; mimari YOLOX/MMDetection, Apache-2.0). Faz 1'de insan/araç için ince ayar yapılacak.
+- **Hazır model kullanıldıysa:** Başlangıç ağırlıkları TI edgeai-modelzoo `yolox_tiny_lite_416x416_20220217` (COCO ön-eğitimli; BSD-3-Clause, Texas Instruments; mimari YOLOX/MMDetection, Apache-2.0). Üzerine VisDrone ile kendi ince ayarımız yapıldı; değerlendirmede ince ayarlı model kullanılır.
 
 ## Sonuçlar
 
 Ölçüm: `python3 olcum/calistir.py --takim gemscout` → `sonuc.json`. Ortam yanında yazılıdır; kart ölçümleri faz 2–4'te eklenecek.
 
-| | x86 CPU — geliştirme konteyneri (4 çekirdek Xeon) |
-|---|---|
-| mAP@0.5 | 0.0519 |
-| mAP@0.5:0.95 | 0.027 |
-| AP@0.5 insan / araç | 0.0003 / 0.1035 |
-| Precision / recall (skor ≥ 0.3, IoU 0.5) | 0.8482 / 0.0395 |
-| FPS | 55.0 |
-| Gecikme ortalama / p95 (ms) | 18.2 / 23.0 |
-| Hızlandırıcı | yok (`tidl_kullanildi` = 0) |
+| x86 CPU — geliştirme konteyneri (4 çekirdek Xeon) | Hazır COCO modeli | İnce ayarlı model (varsayılan) |
+|---|---|---|
+| mAP@0.5 | 0.0519 | **0.388** |
+| mAP@0.5:0.95 | 0.027 | 0.2307 |
+| AP@0.5 insan / araç | 0.0003 / 0.1035 | 0.0395 / 0.7366 |
+| Precision / recall (skor ≥ 0.3, IoU 0.5) | 0.8482 / 0.0395 | 0.8708 / 0.6997 |
+| FPS | 55.0 | 63.6 |
+| Gecikme ortalama / p95 (ms) | 18.2 / 23.0 | 15.7 / 16.8 |
+| Hızlandırıcı | yok (`tidl_kullanildi` = 0) | yok |
 
-Model: ince ayarsız COCO ön-eğitimli YOLOX-tiny-lite; onnxruntime CPU. Test seti: 193 karelik hava kümesi. COCO modeli yukarıdan görülen küçük nesnelerde zayıf; ince ayarlı model (VisDrone) faz 1/04'te bu tabloya eklenecek. Gecikme yalnız model çağrısını ölçer (ön/son işleme hariç).
+Test seti: 193 karelik hava kümesi; onnxruntime CPU. İnce ayar araç tespitini büyük ölçüde iyileştirdi; yayalar 416 piksellik girdide 4–5 piksele düştüğü için insan AP'si düşük kalıyor (faz 2–3'te girdi boyutu ya da parçalı tarama denenecek). FPS farkı ölçüm gürültüsü düzeyinde; iki model aynı mimaride. Gecikme yalnız model çağrısını ölçer (ön/son işleme hariç). GitHub Actions x86/arm64 sonuçları sonraki koşunun notundan eklenecek.
 
 Önceki ölçüm (faz 0, 40 görüntülük sokak seviyesi küme, aynı model): mAP@0.5 0.4145 — x86 geliştirme konteyneri, GitHub Actions x86 ve arm64'te aynı; FPS 63.2 / 24.1 / 23.5 (4018a70).
 
