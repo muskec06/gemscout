@@ -25,7 +25,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | [03-egitim-not-defteri](adimlar/faz-1/03-egitim-not-defteri.md) — 03a araştırma | bitti | d5ff00e |
 | 03b kuru koşu + ipynb + egit.sh | bitti | 7cceb74 |
 | [04-model-entegrasyonu](adimlar/faz-1/04-model-entegrasyonu.md) | bitti | b3aff0f |
-| 04b parçalı tarama + parçalı eğitim (K-027) | bitti | (bu commit) |
+| 04b parçalı tarama + parçalı eğitim (K-027) | bitti | ef6b9ce |
 | [05-faz1-kapisi](adimlar/faz-1/05-faz1-kapisi.md) | bekliyor | |
 
 Faz 0: [gecmis/faz-0.md](gecmis/faz-0.md).
@@ -60,7 +60,7 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Karar: K-026
 - Açık/sorun: insan AP 0.04 (küçük yayalar); Kaggle çıktısı www.kaggleusercontent.com'dan iner (ortama eklendi)
 
-### faz-1/04b — bitti (bu commit)
+### faz-1/04b — bitti (ef6b9ce)
 - Ne var: model v2 (parçalı eğitim, Kaggle sürüm 6, 8 epoch 2 sa 5 dk) varsayılan; 2×1 tarama (mAP@0.5 0.506, insan 0.077); ayrim_denetle iki aşamalı (K-028)
 - Sıradaki adım kullanacak: 05 kapısı; faz 2'de model/yolox_tiny_lite_gemscout.{onnx,prototxt} TIDL derlemesi, 3×2 tarama hız/doğruluk dengesi
 - Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh`
