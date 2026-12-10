@@ -3,7 +3,7 @@
 Her oturum aşağıdaki tabloda ilk "bekliyor" ya da "kısmi" adımı yapar.
 Kurallar: ../CLAUDE.md → "Oturum düzeni".
 
-**Sıradaki adım:** [faz-3/02-takip](adimlar/faz-3/02-takip.md) (faz-2/04 kart bekliyor)
+**Sıradaki adım:** [faz-3/03-goruntu-cikti](adimlar/faz-3/03-goruntu-cikti.md) (faz-2/04 kart bekliyor)
 **Son teslim:** 20 Aralık 2026 23.59 TSİ (değişmez)
 
 ## Fazlar
@@ -22,7 +22,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | --- | --- | --- |
 | [faz-2/04-kartta-olcum](adimlar/faz-2/04-kartta-olcum.md) (faz 2'den) | ertelendi (SAHIP #3/#6 ya da #7) | |
 | [01-kamera-hatti](adimlar/faz-3/01-kamera-hatti.md) | bitti | 53759c3 |
-| [02-takip](adimlar/faz-3/02-takip.md) | bekliyor | |
+| [02-takip](adimlar/faz-3/02-takip.md) | bitti | (bu commit) |
 | [03-goruntu-cikti](adimlar/faz-3/03-goruntu-cikti.md) | bekliyor | |
 | [04-mavlink-cikisi](adimlar/faz-3/04-mavlink-cikisi.md) | bekliyor | |
 | [05-kartta-uygulama](adimlar/faz-3/05-kartta-uygulama.md) | bekliyor (kart + kamera) | |
@@ -46,13 +46,6 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 
 ## Devir notları (son 3)
 
-### faz-2/05 — bitti (8e89f76)
-- Ne var: kurulum.sh (model/SHA256SUMS denetimi, cv2/numpy/onnxruntime ve TIDL sağlayıcısı bildirimi), README kurulum bölümü
-- Sıradaki adım kullanacak: calistir.py → requirements.txt → kurulum.sh → degerlendir.sh (internetsiz); indirme yok
-- Çalıştır: `bash takimlar/gemscout/kurulum.sh` (calistir.py kendisi çağırır)
-- Karar: yok (artefaktlar 6.9 MB, repoda; indir.txt gerekmedi)
-- Açık/sorun: kartta opencv-python-headless tekerleğinin kurulumu ve TIDL sağlayıcısı 04'te doğrulanacak
-
 ### faz-2/06 — bitti (083f6fe)
 - Ne var: faz 2 kontrol listesi tamam (CI x86+arm64 yeşil, emülasyon 2×1 0.541, katman dökümü, kurulum.sh); faz 3 adımları; gecmis/faz-2.md
 - Sıradaki adım kullanacak: tespit.Dedektor(parcalar=(2,1)), cikarim (varsayılan model/tidl/, `GEMSCOUT_TIDL_ARTIFACTS=cpu` ile CPU), takip.py (boş iskelet)
@@ -66,3 +59,10 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Çalıştır: `PYTHONPATH=takimlar/gemscout/src python3 -m gemscout calistir --kaynak takimlar/gemscout/test-seti/goruntuler --kare-sayisi 40` (x86 CPU 26.9 FPS uçtan uca)
 - Karar: yok
 - Açık/sorun: pip opencv-python-headless GStreamer'sız: MIPI CSI (gst:) için kartın sistem cv2'si gerekir; USB V4L2 yeterli
+
+### faz-3/02 — bitti (bu commit)
+- Ne var: src/gemscout/takip.py (Takipci: ByteTrack benzeri iki aşamalı IoU eşleme + Kalman, NumPy), uygulama.Sonuc.izler (m,7), `calistir --izler iz.csv`
+- Sıradaki adım kullanacak: Sonuc.izler (x1,y1,x2,y2,skor,sınıf,iz_no) çizim için; Ozet takip_ms, iz_sayisi
+- Çalıştır: `python3 -m gemscout calistir --kaynak <klasör> --izler /tmp/iz.csv`
+- Karar: yok (eşikler ByteTrack varsayılanları: 0.5/0.1, yeni iz 0.6, 30 kare kayıp)
+- Açık/sorun: etiketli takip verisi yok; kayan pencere benzetiminde (60 kare, ~124 nesne) 112 iz ≥55 kare kesintisiz, takip 4.5 ms/kare (x86)

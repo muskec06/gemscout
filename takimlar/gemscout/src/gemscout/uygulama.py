@@ -1,4 +1,4 @@
-"""Canlı çıkarım döngüsü: kaynak → tespit → (takip, çizim sonraki adımlarda) (faz-3/01).
+"""Canlı çıkarım döngüsü: kaynak → tespit → takip (→ çizim, faz-3/03) (faz-3/01, 02).
 
 `python3 -m gemscout calistir --kaynak /dev/video0` ile çalışır. Her kare için adım süreleri
 ayrı ölçülür (yakalama, model, toplam); özet JSON kart ölçümlerinde README'ye kaynak olur.
@@ -15,6 +15,7 @@ from pathlib import Path
 import numpy as np
 
 from .kaynak import Kare, kareler
+from .takip import Takipci
 from .tespit import Dedektor
 
 
@@ -23,6 +24,8 @@ class Sonuc:
     kare: Kare
     tespitler: np.ndarray  # (n, 6): x1, y1, x2, y2, skor, sınıf
     model_ms: float
+    izler: np.ndarray  # (m, 7): x1, y1, x2, y2, skor, sınıf, iz_no
+    takip_ms: float
     toplam_ms: float  # yakalama dahil kare başına süre
 
 
@@ -32,6 +35,7 @@ class Ozet:
     parcalar: str
     sureler: dict[str, list[float]] = field(default_factory=dict)
     tespit_sayisi: int = 0
+    iz_kareleri: dict[int, int] = field(default_factory=dict)  # iz_no → görüldüğü kare sayısı
     baslangic: float = field(default_factory=time.perf_counter)
 
     def ekle(self, ad: str, ms: float) -> None:
@@ -46,6 +50,9 @@ class Ozet:
             "kare_sayisi": kare,
             "tespit_sayisi": self.tespit_sayisi,
             "fps_uctan_uca": round(kare / gecen, 3) if gecen > 0 else 0.0,
+            "iz_sayisi": len(self.iz_kareleri),
+            "iz_ort_uzunluk": round(float(np.mean(list(self.iz_kareleri.values()))), 2)
+            if self.iz_kareleri else 0.0,
         }
         for ad, v in self.sureler.items():
             a = np.asarray(v)
@@ -54,12 +61,19 @@ class Ozet:
         return d
 
 
-def isle(kaynak: Iterator[Kare], dedektor: Dedektor) -> Iterator[Sonuc]:
+def isle(
+    kaynak: Iterator[Kare], dedektor: Dedektor, takipci: Takipci | None = None
+) -> Iterator[Sonuc]:
+    takipci = takipci or Takipci()
     for kare in kaynak:
         t0 = time.perf_counter()
         tespitler, model_ms = dedektor.tespit_et(kare.goruntu)
-        toplam = kare.yakalama_ms + (time.perf_counter() - t0) * 1000.0
-        yield Sonuc(kare=kare, tespitler=tespitler, model_ms=model_ms, toplam_ms=toplam)
+        t1 = time.perf_counter()
+        izler = takipci.guncelle(tespitler)
+        t2 = time.perf_counter()
+        yield Sonuc(kare=kare, tespitler=tespitler, model_ms=model_ms, izler=izler,
+                    takip_ms=(t2 - t1) * 1000.0,
+                    toplam_ms=kare.yakalama_ms + (t2 - t0) * 1000.0)
 
 
 def calistir(
@@ -69,19 +83,35 @@ def calistir(
     sure_sn: float | None = None,
     ozet_yolu: Path | None = None,
     sessiz: bool = False,
+    iz_yolu: Path | None = None,
 ) -> dict:
+    """iz_yolu verilirse her iz satırı CSV'ye yazılır: kare,iz_no,sinif,x1,y1,x2,y2,skor."""
     nx, ny = dedektor.parcalar
     ozet = Ozet(saglayici=dedektor.oturum.saglayici, parcalar=f"{nx}x{ny}")
     bitis = None if sure_sn is None else time.perf_counter() + sure_sn
+    csv = None
+    if iz_yolu is not None:
+        iz_yolu.parent.mkdir(parents=True, exist_ok=True)
+        csv = iz_yolu.open("w")
+        csv.write("kare,iz_no,sinif,x1,y1,x2,y2,skor\n")
     for s in isle(kareler(tanim, en_cok=kare_sayisi), dedektor):
         ozet.ekle("yakalama", s.kare.yakalama_ms)
         ozet.ekle("model", s.model_ms)
+        ozet.ekle("takip", s.takip_ms)
         ozet.ekle("toplam", s.toplam_ms)
         ozet.tespit_sayisi += len(s.tespitler)
+        for r in s.izler:
+            no = int(r[6])
+            ozet.iz_kareleri[no] = ozet.iz_kareleri.get(no, 0) + 1
+            if csv is not None:
+                csv.write(f"{s.kare.no},{no},{int(r[5])},{r[0]:.1f},{r[1]:.1f},"
+                          f"{r[2]:.1f},{r[3]:.1f},{r[4]:.3f}\n")
         if not sessiz and s.kare.no % 30 == 0:
             print(f"kare {s.kare.no}: {len(s.tespitler)} tespit, {s.toplam_ms:.1f} ms")
         if bitis is not None and time.perf_counter() >= bitis:
             break
+    if csv is not None:
+        csv.close()
     d = ozet.sozluk()
     if ozet_yolu is not None:
         ozet_yolu.parent.mkdir(parents=True, exist_ok=True)

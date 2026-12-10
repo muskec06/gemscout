@@ -31,3 +31,10 @@
 - Çalıştır: model/README.md derleme komutu, sonra katman_dokumu.py (netLog derlemenin tempDir'inde)
 - Karar: yok (CPU'ya düşen düğüm yok; mimari değişikliği gerekmedi)
 - Açık/sorun: PC'de hız tahmini (ti_cnnperfsim) metin rapor vermedi; kart FPS'i 04'te
+
+### faz-2/05 — bitti (8e89f76)
+- Ne var: kurulum.sh (model/SHA256SUMS denetimi, cv2/numpy/onnxruntime ve TIDL sağlayıcısı bildirimi), README kurulum bölümü
+- Sıradaki adım kullanacak: calistir.py → requirements.txt → kurulum.sh → degerlendir.sh (internetsiz); indirme yok
+- Çalıştır: `bash takimlar/gemscout/kurulum.sh` (calistir.py kendisi çağırır)
+- Karar: yok (artefaktlar 6.9 MB, repoda; indir.txt gerekmedi)
+- Açık/sorun: kartta opencv-python-headless tekerleğinin kurulumu ve TIDL sağlayıcısı 04'te doğrulanacak

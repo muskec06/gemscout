@@ -33,7 +33,7 @@ def calistir(a: argparse.Namespace) -> int:
 
     nx, ny = (int(v) for v in a.parcalar.lower().split("x"))
     dedektor = Dedektor(a.model, parcalar=(nx, ny))
-    ozet = dongu(a.kaynak, dedektor, a.kare_sayisi, a.sure, a.ozet)
+    ozet = dongu(a.kaynak, dedektor, a.kare_sayisi, a.sure, a.ozet, iz_yolu=a.izler)
     print(json.dumps(ozet, ensure_ascii=False))
     return 0
 
@@ -48,6 +48,7 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--kare-sayisi", type=int, help="bu kadar kareden sonra dur")
     c.add_argument("--sure", type=float, help="bu kadar saniyeden sonra dur")
     c.add_argument("--ozet", type=Path, help="süre/FPS özetinin yazılacağı JSON")
+    c.add_argument("--izler", type=Path, help="iz satırları CSV (kare,iz_no,sinif,kutu,skor)")
     a = ayr.parse_args(argv)
     if a.komut == "calistir":
         return calistir(a)

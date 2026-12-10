@@ -58,8 +58,10 @@ def test_ozet_istatistikleri():
 
 def test_uctan_uca_klasor(tmp_path):
     d = calistir(str(GORUNTULER), Dedektor(parcalar=(2, 1)), kare_sayisi=3,
-                 ozet_yolu=tmp_path / "ozet.json", sessiz=True)
-    assert d["kare_sayisi"] == 3 and d["tespit_sayisi"] > 0
+                 ozet_yolu=tmp_path / "ozet.json", sessiz=True, iz_yolu=tmp_path / "iz.csv")
+    assert d["kare_sayisi"] == 3 and d["tespit_sayisi"] > 0 and d["iz_sayisi"] > 0
+    satirlar = (tmp_path / "iz.csv").read_text().splitlines()
+    assert satirlar[0] == "kare,iz_no,sinif,x1,y1,x2,y2,skor" and len(satirlar) > 1
     assert d["parcalar"] == "2x1" and d["model_ort_ms"] > 0
     assert json.loads((tmp_path / "ozet.json").read_text())["kare_sayisi"] == 3
 
