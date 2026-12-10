@@ -27,3 +27,13 @@ def test_kalibrasyon_esit_aralikli(tmp_path):
     assert [p.name for p in secilen] == ["00.jpg", "03.jpg", "06.jpg"]
     with pytest.raises(SystemExit):
         td.kalibrasyon_listesi(tmp_path / "yok", 3) if (tmp_path / "yok").mkdir() is None else None
+
+
+def test_kalibrasyon_secimi_belirlenimci():
+    import kalibrasyon_sec as ks
+
+    adlar = [f"g{i:02d}.jpg" for i in range(10)][::-1]
+    assert ks.esit_aralikli(adlar, 4) == ["g00.jpg", "g02.jpg", "g05.jpg", "g07.jpg"]
+    assert ks.parca_konumu(0, 1920, 1080) == (0, 0, 640, 640)
+    assert ks.parca_konumu(3, 1920, 1080) == (1280, 440, 1920, 1080)
+    assert ks.parca_konumu(4, 500, 300) == (0, 0, 500, 300)
