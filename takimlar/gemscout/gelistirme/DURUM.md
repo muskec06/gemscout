@@ -21,7 +21,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | Adım | Durum | Commit |
 | --- | --- | --- |
 | [faz-2/04-kartta-olcum](adimlar/faz-2/04-kartta-olcum.md) (faz 2'den) | ertelendi (SAHIP #3/#6 ya da #7) | |
-| [01-kamera-hatti](adimlar/faz-3/01-kamera-hatti.md) | bitti | (bu commit) |
+| [01-kamera-hatti](adimlar/faz-3/01-kamera-hatti.md) | bitti | 53759c3 |
 | [02-takip](adimlar/faz-3/02-takip.md) | bekliyor | |
 | [03-goruntu-cikti](adimlar/faz-3/03-goruntu-cikti.md) | bekliyor | |
 | [04-mavlink-cikisi](adimlar/faz-3/04-mavlink-cikisi.md) | bekliyor | |
@@ -60,7 +60,7 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Karar: yok
 - Açık/sorun: kart sonucu yok (SAHIP #2–#4, #6/#7 bekliyor) → faz-2/04 faz 3 tablosunda ertelendi
 
-### faz-3/01 — bitti (bu commit)
+### faz-3/01 — bitti (53759c3)
 - Ne var: src/gemscout/kaynak.py (kareler(): kamera V4L2 MJPG 1280×720, gst:, klasör, video), uygulama.py (isle() üreteci, Ozet adım süreleri), `python3 -m gemscout calistir`
 - Sıradaki adım kullanacak: uygulama.isle() → Sonuc(kare, tespitler (n,6), model_ms, toplam_ms); takip ve çizim bu döngüye eklenir
 - Çalıştır: `PYTHONPATH=takimlar/gemscout/src python3 -m gemscout calistir --kaynak takimlar/gemscout/test-seti/goruntuler --kare-sayisi 40` (x86 CPU 26.9 FPS uçtan uca)
