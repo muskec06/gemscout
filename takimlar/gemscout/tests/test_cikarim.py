@@ -74,3 +74,9 @@ def test_gercek_cpu_oturumu(tmp_path):
 
 def test_varsayilan_artifact_dizini_modele_ozgu():
     assert varsayilan_artifact_dizini("model/yolox_a.onnx") == "model/tidl/yolox_a"
+
+
+def test_cpu_zorlanabilir():
+    secilen, neden = saglayici_sec([TIDL_SAGLAYICI, CPU_SAGLAYICI], "cpu")
+    assert secilen == [CPU_SAGLAYICI]
+    assert neden == "cpu_zorlandi"

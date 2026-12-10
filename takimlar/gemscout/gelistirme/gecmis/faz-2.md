@@ -1,10 +1,26 @@
-# Faz 2 — Hızlandırıcı
+# Faz 2 — Hızlandırıcı (bitti, 2026-12-10; 04 ertelendi)
+
+| Adım | Durum | Commit |
+| --- | --- | --- |
+| [01-tidl-arac-zinciri](../adimlar/faz-2/01-tidl-arac-zinciri.md) | bitti | 440369c |
+| [02-tidl-derleme](../adimlar/faz-2/02-tidl-derleme.md) | bitti | e604261 |
+| [03-katman-dokumu](../adimlar/faz-2/03-katman-dokumu.md) | bitti | 25b1202 |
+| [04-kartta-olcum](../adimlar/faz-2/04-kartta-olcum.md) | ertelendi → faz 3 tablosunda | |
+| [05-kurulum](../adimlar/faz-2/05-kurulum.md) | bitti | 8e89f76 |
+| [06-faz2-kapisi](../adimlar/faz-2/06-faz2-kapisi.md) | bitti | (kapı commit'i) |
 
 ## Taşınan devir notları
 
-### faz-2/01 — bitti 440369c
+### faz-2/01 — bitti (440369c)
 - Ne var: training/tidl_kur.sh (TIDL 11_00_06_00 AM67A, ~/.cache/gemscout-tidl), training/tidl_derle.py (INT8, YOLOX meta 6)
 - Sıradaki adım kullanacak: `source ~/.cache/gemscout-tidl/ortam.sh`; `tidl_derle.py --model --kalibrasyon --cikti`; `GEMSCOUT_TIDL_ARTIFACTS=<cikti>` ile degerlendir.py (aynı venv)
 - Çalıştır: `bash takimlar/gemscout/training/tidl_kur.sh` (~2 dk), derleme ~30 sn, emülasyon 193 kare 2×1 ~13 dk
 - Karar: K-031
 - Açık/sorun: hazır model INT8 emülasyon mAP@0.5 0.075 (CPU float 0.162) — 2 kalibrasyon karesi; 02'de hava görüntüsü kalibrasyonu + gerekirse 16 bit/karma hassasiyet
+
+### faz-2/02 — bitti (e604261)
+- Ne var: model/tidl/yolox_tiny_lite_gemscout/ (INT8, tek alt-graf, 6.9 MB); training/kalibrasyon_sec.py; cikarim varsayılan artefakt yolu + boş dizinde CPU'ya düşüş
+- Sıradaki adım kullanacak: tidl_derle.py seçenekleri (--asimetrik --bit16 --on-k), emülasyon `source ~/.cache/gemscout-tidl/ortam.sh` + degerlendir.py
+- Çalıştır: model/README.md'deki derleme komutu (~25 dk); emülasyon 2×1 ~13 dk, 3×2 ~45 dk
+- Karar: K-032 (IR 8), K-033 (derleme ayarları)
+- Açık/sorun: emülasyon 2×1 0.541 / 3×2 0.554 / tüm kare 0.418 (CPU tüm kare 0.352: ONNX grafiğindeki aday sınırı incelenmeli); kartta artefakt uyumu 04'te

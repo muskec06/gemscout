@@ -15,6 +15,7 @@ CPU_SAGLAYICI = "CPUExecutionProvider"
 # TIDL derlenmiş model dizini bu değişkenle verilir; yoksa modelin yanındaki
 # tidl/<model adı>/ kullanılır (faz-2/02). İkisi de yoksa TIDL denenmez.
 ARTIFACT_DEGISKENI = "GEMSCOUT_TIDL_ARTIFACTS"
+CPU_ZORLA = "cpu"  # GEMSCOUT_TIDL_ARTIFACTS=cpu: karşılaştırma için TIDL'i kapatır
 
 
 def varsayilan_artifact_dizini(model_yolu: str) -> str:
@@ -35,6 +36,8 @@ def saglayici_sec(
         return [CPU_SAGLAYICI], "tidl_saglayici_yok"
     if not tidl_artifact_dizini:
         return [CPU_SAGLAYICI], "tidl_artifact_tanimsiz"
+    if tidl_artifact_dizini == CPU_ZORLA:
+        return [CPU_SAGLAYICI], "cpu_zorlandi"
     if not os.path.isdir(tidl_artifact_dizini):
         return [CPU_SAGLAYICI], "tidl_artifact_dizini_yok"
     if not any(ad.endswith("_tidl_net.bin") for ad in os.listdir(tidl_artifact_dizini)):
