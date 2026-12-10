@@ -24,7 +24,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | [01-kamera-hatti](adimlar/faz-3/01-kamera-hatti.md) | bitti | 53759c3 |
 | [02-takip](adimlar/faz-3/02-takip.md) | bitti | 64ee8a4 |
 | [03-goruntu-cikti](adimlar/faz-3/03-goruntu-cikti.md) | bitti | 274c3f7 |
-| [04-mavlink-cikisi](adimlar/faz-3/04-mavlink-cikisi.md) | bitti | (bu commit) |
+| [04-mavlink-cikisi](adimlar/faz-3/04-mavlink-cikisi.md) | bitti | f944d62 |
 | [05-kartta-uygulama](adimlar/faz-3/05-kartta-uygulama.md) | bekliyor (kart + kamera) | |
 | [06-faz3-kapisi](adimlar/faz-3/06-faz3-kapisi.md) | bekliyor | |
 
@@ -60,7 +60,7 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Karar: ekran çıktısı yerine MJPEG (pip opencv headless, GUI yok)
 - Açık/sorun: yayalar küçük ölçekte hâlâ kaçıyor (insan AP 0.13)
 
-### faz-3/04 — bitti (bu commit)
+### faz-3/04 — bitti (f944d62)
 - Ne var: src/gemscout/yayin.py (mesaj(): kare başına JSON, UdpYayin), `calistir --udp adres:port`
 - Sıradaki adım kullanacak: README'de çıkış biçimi; kartta yer istasyonuna yayın denemesi (05)
 - Çalıştır: `python3 -m gemscout calistir --kaynak <klasör> --udp 127.0.0.1:14560`
