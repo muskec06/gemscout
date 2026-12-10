@@ -12,8 +12,15 @@ from typing import Any
 
 TIDL_SAGLAYICI = "TIDLExecutionProvider"
 CPU_SAGLAYICI = "CPUExecutionProvider"
-# TIDL derlenmiş model ve araç yolu bu değişkenle verilir; boşsa TIDL denenmez.
+# TIDL derlenmiş model dizini bu değişkenle verilir; yoksa modelin yanındaki
+# tidl/<model adı>/ kullanılır (faz-2/02). İkisi de yoksa TIDL denenmez.
 ARTIFACT_DEGISKENI = "GEMSCOUT_TIDL_ARTIFACTS"
+
+
+def varsayilan_artifact_dizini(model_yolu: str) -> str:
+    """model/x.onnx → model/tidl/x (derlenmiş artefaktlar modele özgüdür)."""
+    ad = os.path.splitext(os.path.basename(model_yolu))[0]
+    return os.path.join(os.path.dirname(model_yolu), "tidl", ad)
 
 
 def saglayici_sec(
@@ -56,7 +63,9 @@ def oturum_ac(model_yolu: str, tidl_artifact_dizini: str | None = None) -> Oturu
     import onnxruntime as ort
 
     if tidl_artifact_dizini is None:
-        tidl_artifact_dizini = os.environ.get(ARTIFACT_DEGISKENI)
+        tidl_artifact_dizini = os.environ.get(ARTIFACT_DEGISKENI) or varsayilan_artifact_dizini(
+            model_yolu
+        )
     saglayicilar, neden = saglayici_sec(ort.get_available_providers(), tidl_artifact_dizini)
 
     secenekler: list[dict[str, str]] = []

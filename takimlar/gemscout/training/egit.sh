@@ -121,6 +121,8 @@ rm -rf "$IS/cikti"
 cd "$IS/cikti"
 mv "$YAPI.onnx" model.onnx
 mv "$YAPI.prototxt" model.prototxt
+# Kartın onnxruntime'ı (TIDL, 1.15) en çok IR 9 okur; opset 17 için IR 8 yeter (K-032).
+"$PY" -c "import onnx; m = onnx.load('model.onnx'); m.ir_version = 8; onnx.checker.check_model(m); onnx.save(m, 'model.onnx')"
 cp "$CKPT" model.pth  # sonraki ince ayarlar için başlangıç ağırlığı
 grep -h "coco/bbox_mAP_50:" "$IS"/work/*/*.log 2>/dev/null | tail -1 > dogrulama.txt || true
 sha256sum model.onnx model.prototxt | tee SHA256SUMS

@@ -1,6 +1,12 @@
 """Sağlayıcı seçimi (K-004): TIDL yoksa CPU'ya düşülür."""
 
-from gemscout.cikarim import CPU_SAGLAYICI, TIDL_SAGLAYICI, Oturum, saglayici_sec
+from gemscout.cikarim import (
+    CPU_SAGLAYICI,
+    TIDL_SAGLAYICI,
+    Oturum,
+    saglayici_sec,
+    varsayilan_artifact_dizini,
+)
 
 
 def test_tidl_yoksa_cpu():
@@ -57,3 +63,7 @@ def test_gercek_cpu_oturumu(tmp_path):
     assert o.saglayici == CPU_SAGLAYICI
     y = o.calistir(np.array([[-1.0, 0.0, 2.0]], dtype=np.float32))[0]
     assert y.tolist() == [[0.0, 0.0, 2.0]]
+
+
+def test_varsayilan_artifact_dizini_modele_ozgu():
+    assert varsayilan_artifact_dizini("model/yolox_a.onnx") == "model/tidl/yolox_a"
