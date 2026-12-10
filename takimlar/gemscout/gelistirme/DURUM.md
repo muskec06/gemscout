@@ -20,7 +20,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 
 | Adım | Durum | Commit |
 | --- | --- | --- |
-| [01-readme-tamami](adimlar/faz-4/01-readme-tamami.md) | bitti | (bu commit) |
+| [01-readme-tamami](adimlar/faz-4/01-readme-tamami.md) | bitti | 38031d5 |
 | [03-demo-senaryosu](adimlar/faz-4/03-demo-senaryosu.md) | bekliyor | |
 | [05-k003-durumu](adimlar/faz-4/05-k003-durumu.md) | bekliyor (forum yanıtı ya da 19 Ara) | |
 | [faz-2/04-kartta-olcum](adimlar/faz-2/04-kartta-olcum.md) (faz 2'den) | ertelendi (kart: SAHIP #6/#7) | |
@@ -61,7 +61,7 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Karar: yok
 - Açık/sorun: kart/kamera adımları (faz-2/04, faz-3/05, faz-4/02, 04) SAHIP #2–#4, #6/#7 bekliyor
 
-### faz-4/01 — bitti (bu commit)
+### faz-4/01 — bitti (38031d5)
 - Ne var: README tüm bölümler (durum, düzenek planı, metrik gerekçesi, katkı, YZ araçları, CI ve uygulama hattı sayıları)
 - Sıradaki adım kullanacak: README "Demo videosu" bölümü (03), "Donanım düzeneği" fotoğraf yeri (04)
 - Çalıştır: `python3 olcum/kontrol.py --takim gemscout` (uygun)
