@@ -15,7 +15,8 @@ nesneler eğitimde çıkarımdaki parçalı taramayla benzer ölçekte görülü
 kısmı %40'ın altında kalan kutu etiketlenmez, görünen kısmı maskelenir; etiketsiz parça atılır.
 
 Kullanım:
-  python3 training/visdrone_donustur.py --kaynak VisDrone2019-DET-train --hedef veri/train [--parca 640]
+  python3 training/visdrone_donustur.py --kaynak VisDrone2019-DET-train --hedef veri/train
+  (parçalı: sonuna --parca 640)
 Çıktı: hedef/images/*.jpg (maskeli), hedef/labels/*.txt (YOLO), hedef/coco.json.
 """
 
@@ -167,7 +168,8 @@ def main(argv: list[str] | None = None) -> int:
     ayr = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ayr.add_argument("--kaynak", type=Path, required=True, help="VisDrone2019-DET-<bölüm> klasörü")
     ayr.add_argument("--hedef", type=Path, required=True)
-    ayr.add_argument("--parca", type=int, default=0, help="parça boyutu (piksel); 0 = parçalama yok")
+    ayr.add_argument("--parca", type=int, default=0,
+                     help="parça boyutu (piksel); 0 = parçalama yok")
     a = ayr.parse_args(argv)
     print(json.dumps(donustur(a.kaynak, a.hedef, a.parca), ensure_ascii=False))
     return 0
