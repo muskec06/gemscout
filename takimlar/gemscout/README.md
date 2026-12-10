@@ -39,7 +39,7 @@ Geliştirme ortamı (PC/CI): `bash takimlar/gemscout/gelistirme/kur.sh` ve `bash
 - **Görev türü:** Nesne tespiti (sınıflar: insan, araç) + takip.
 - **Başarım metriği ve gerekçesi:** mAP@0.5 (COCO tarzı 101 noktalı AP, sınıf ortalaması). Uçuş/sürüş görevinde önemli olan nesnenin bulunması ve kabaca konumlanmasıdır; 0.5 IoU eşiği küçük ve uzak nesnelerde kutu sınırı belirsizliğini cezalandırmadan tespit kalitesini ölçer. Ek metrikler: mAP@0.5:0.95, precision, recall, FPS, gecikme.
 - **Eğitim verisi:** VisDrone2019-DET train (doğrulama: val) — İHA'dan çekilmiş kentsel görüntüler; 10 sınıf insan (pedestrian, people) ve araç (car, van, truck, bus, motor) olarak birleştirilir, yok sayılan bölgeler maskelenir (`training/visdrone_donustur.py`, YOLO + COCO JSON). Lisansı belirsiz olduğu için yalnız eğitimde kullanılır, repoda yayımlanmaz; not defteri kendisi indirir. Test setiyle yakın kopya olmadığı `training/ayrim_denetle.py` (algısal özet) ile denetlenir.
-- **Test verisi:** `test-seti/`: Mendeley Data "Drone Imagery Object Detection - YOLO" (Litvanya, 13 drone videosu, 45–90 m) kümesinden 193 kare (640×360), sınıflar insan (pedestrian) / araç (car, bus, truck), YOLO etiketleri ([Test Seti Biçimleri](https://docs.t3gemstone.org/tr/competitions/t3-gemstone-challenge/edge-ai/test-set-formats)). `training/test_seti_mendeley.py` ile belirlenimci seçilir: her videodan eşit aralıklı kareler, yaya içeren videolarda yaya içeren karelerden iki kat (kutular: 491 insan, 6019 araç). Görüntüler gözle denetlendi; yüksekten çekim olduğundan yüz ve plaka okunmaz. Eğitim verisi (VisDrone, Çin) farklı kaynaktır; `egit.sh` eğitimden önce `training/ayrim_denetle.py` ile yakın kopya denetler. Atıf: [test-seti/atif.md](test-seti/atif.md). Faz 0'daki 40 görüntülük sokak seviyesi küme (`training/test_seti_hazirla.py`, Open Images) yerini buna bıraktı.
+- **Test verisi:** `test-seti/`: Mendeley Data "Drone Imagery Object Detection - YOLO" (Litvanya, 13 drone videosu, 45–90 m) kümesinden 193 kare (özgün 1280×720, K-030), sınıflar insan (pedestrian) / araç (car, bus, truck), YOLO etiketleri ([Test Seti Biçimleri](https://docs.t3gemstone.org/tr/competitions/t3-gemstone-challenge/edge-ai/test-set-formats)). `training/test_seti_mendeley.py` ile belirlenimci seçilir: her videodan eşit aralıklı kareler, yaya içeren videolarda yaya içeren karelerden iki kat (kutular: 491 insan, 6019 araç). Görüntüler gözle denetlendi: 45–90 m'den tepeden çekim, en büyük yaya ~35 px'lik silüet; yüz ve plaka okunmaz. Eğitim verisi (VisDrone, Çin) farklı kaynaktır; `egit.sh` eğitimden önce `training/ayrim_denetle.py` ile yakın kopya denetler. Atıf: [test-seti/atif.md](test-seti/atif.md). Faz 0'daki 40 görüntülük sokak seviyesi küme (`training/test_seti_hazirla.py`, Open Images) yerini buna bıraktı.
 - **Eğitim süreci:** `training/egit.sh` (yerel GPU), onu çağıran `training/gemscout_egitim.ipynb` (Colab) ve `training/kaggle_egitim.py` (Kaggle Notebooks): TI edgeai-mmdetection (sabit commit), Python 3.10 sanal ortamı, torch 2.4.0, mmcv 2.2.0; `training/yolox_tiny_lite_gemscout.py` yapılandırmasıyla TI COCO ağırlıklarından 2 sınıfa ince ayar (416×416, çok ölçekli 320–512, 30 epoch, lr 0.002, EMA), `torch2onnx` ile ONNX + TIDL prototxt. Modeller Kaggle T4 GPU'da eğitildi (kurulum ~25 dk). v1: tüm kare (416'ya küçültülmüş), 30 epoch, 2 sa 23 dk; VisDrone test-dev doğrulaması bbox mAP@0.5 0.379. v2 (varsayılan, K-027): VisDrone küçültülmeden 640 px parçalara bölündü (39.581 parça, `PARCA=640`), 8 epoch, 2 sa 5 dk; parçalı test-dev doğrulaması bbox mAP@0.5 0.612, küçük nesne mAP 0.216 (v1: 0.085; doğrulama kümeleri farklı olduğundan doğrudan kıyaslanmaz). Eğitim kartta yapılmaz; internet gerektirir.
 - **Hızlandırıcıya derleme:** Faz 2'de (TI edgeai araçları, TIDL 11.0).
 - **Hızlandırıcıda / CPU'da çalışan kısım:** Faz 2'de ölçülüp yazılacak. Kod, TIDL sağlayıcısı yoksa CPU'ya düşer ve bunu `sonuc.json` → `ek_metrikler.tidl_kullanildi` ile bildirir.
@@ -49,17 +49,17 @@ Geliştirme ortamı (PC/CI): `bash takimlar/gemscout/gelistirme/kur.sh` ve `bash
 
 Ölçüm: `python3 olcum/calistir.py --takim gemscout` → `sonuc.json`. Ortam yanında yazılıdır; kart ölçümleri faz 2–4'te eklenecek.
 
-| x86 CPU — geliştirme konteyneri (4 çekirdek Xeon) | Hazır COCO modeli | İnce ayar v1 (tüm kare eğitim), tüm kare | İnce ayar v1, 2×1 parçalı | **İnce ayar v2 (parçalı eğitim), 2×1 parçalı — varsayılan** | İnce ayar v2, 3×2 parçalı |
-|---|---|---|---|---|---|
-| mAP@0.5 | 0.0519 | 0.388 | 0.4895 | **0.506** | 0.5312 |
-| mAP@0.5:0.95 | 0.027 | 0.2307 | 0.3164 | 0.3218 | 0.3244 |
-| AP@0.5 insan / araç | 0.0003 / 0.1035 | 0.0395 / 0.7366 | 0.0469 / 0.932 | 0.0766 / 0.9355 | 0.1052 / 0.9572 |
-| Precision / recall (skor ≥ 0.3, IoU 0.5) | 0.8482 / 0.0395 | 0.8708 / 0.6997 | 0.8538 / 0.8882 | 0.8604 / 0.8853 | 0.7825 / 0.9054 |
-| FPS | 55.0 | 63.6 | 30.5 | 29.9 | 10.2 |
-| Gecikme ortalama / p95 (ms) | 18.2 / 23.0 | 15.7 / 16.8 | 32.7 / 35.9 | 33.4 / 40.2 | 98.3 / 110.4 |
-| Hızlandırıcı | yok (`tidl_kullanildi` = 0) | yok | yok | yok | yok |
+| x86 CPU — geliştirme konteyneri (4 çekirdek Xeon) | Hazır COCO modeli, tüm kare | İnce ayarlı (v2), tüm kare | **İnce ayarlı (v2), 2×1 parçalı — varsayılan** | İnce ayarlı (v2), 3×2 parçalı |
+|---|---|---|---|---|
+| mAP@0.5 | 0.0627 | 0.3523 | **0.5202** | 0.5632 |
+| mAP@0.5:0.95 | 0.0315 | 0.195 | 0.3323 | 0.3417 |
+| AP@0.5 insan / araç | 0.0002 / 0.1253 | 0.0243 / 0.6802 | 0.095 / 0.9454 | 0.1631 / 0.9633 |
+| Precision / recall (skor ≥ 0.3, IoU 0.5) | 0.8483 / 0.0464 | 0.7893 / 0.6564 | 0.858 / 0.8972 | 0.7872 / 0.9204 |
+| FPS | 64.2 | 70.6 | 33.5 | 10.2 |
+| Gecikme ortalama / p95 (ms) | 15.6 / 17.9 | 14.2 / 16.2 | 29.9 / 33.0 | 98.4 / 110.8 |
+| Hızlandırıcı | yok (`tidl_kullanildi` = 0) | yok | yok | yok |
 
-Test seti: 193 karelik hava kümesi; onnxruntime CPU. İnce ayar araç tespitini büyük ölçüde iyileştirdi; yayalar 416 piksellik girdide 4–5 piksele düştüğü için insan AP'si düşük kalıyor (v2 parçalı eğitimle 0.047 → 0.077; 3×2 taramada 0.105). Parçalı tarama (K-027) kareyi %20 örtüşen iki parçaya bölüp her birini ayrı tarar: araç AP 0.74 → 0.93, bedeli kare başına iki model çağrısı (gecikme iki parçanın toplamı). İlk iki sütun arasındaki FPS farkı ölçüm gürültüsü düzeyinde. Gecikme yalnız model çağrılarını ölçer (ön/son işleme hariç). GitHub Actions x86/arm64 sonuçları sonraki koşunun notundan eklenecek.
+Test seti: 193 karelik hava kümesi (1280×720); onnxruntime CPU. İnce ayar (v2: VisDrone 640 px parçalarıyla, K-027) ve parçalı tarama birlikte mAP@0.5'i 0.063'ten 0.520'ye çıkardı; araç AP 0.95. Yayalar küçük (çoğu 15 px civarı) olduğundan insan AP düşük kalıyor; 3×2 tarama onu 0.163'e çıkarıyor ama kare başına 6 model çağrısı gerektiriyor (faz 2'de TIDL hızına göre seçilecek, K-029). Parçalı taramada gecikme parçaların toplamıdır; yalnız model çağrılarını ölçer (ön/son işleme hariç). Önceki ölçümler (640 px test seti, v1 modeli) git geçmişinde.
 
 Önceki ölçüm (faz 0, 40 görüntülük sokak seviyesi küme, aynı model): mAP@0.5 0.4145 — x86 geliştirme konteyneri, GitHub Actions x86 ve arm64'te aynı; FPS 63.2 / 24.1 / 23.5 (4018a70).
 

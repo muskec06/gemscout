@@ -6,7 +6,7 @@ Küme Litvanya'da 13 drone videosundan alınmış 3717 kare (1280×720) ve YOLO 
 sınıflar 0 car, 1 bus, 2 truck, 3 pedestrian. Eğitim verisi (VisDrone) farklı kaynaktır.
 
 Seçim belirlenimcidir: her videodan eşit aralıklı kareler; yaya içeren videolarda yalnız yaya
-içeren karelerden ve iki kat sayıda. Görüntüler en büyük kenarı 640 piksele küçültülür (K-015).
+içeren karelerden ve iki kat sayıda. Görüntüler özgün 1280×720 çözünürlükte kalır (K-030).
 
 Kullanım:
   python3 training/test_seti_mendeley.py --zip frames_for_label.zip --hedef test-seti
@@ -28,7 +28,7 @@ import numpy as np
 
 ZIP_SHA256 = "1b98b49b1e49660264b737727a56d028d4c5ecdb56fde5a62b96492829da4f54"
 ESLEME = {3: 0, 0: 1, 1: 1, 2: 1}  # pedestrian → insan; car, bus, truck → arac
-EN_BUYUK_KENAR = 640
+EN_BUYUK_KENAR = 1280  # özgün 1280×720 korunur (K-030); 45–90 m: yüz/plaka okunmaz
 KARE_SAYISI = 12  # yaya içermeyen video başına
 KARE_SAYISI_YAYA = 24  # yaya içeren video başına
 AD = re.compile(r"^(L\d+)_frame_(\d+)$")

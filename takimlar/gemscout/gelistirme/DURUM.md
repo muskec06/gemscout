@@ -65,4 +65,4 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Sıradaki adım kullanacak: 05 kapısı; faz 2'de model/yolox_tiny_lite_gemscout.{onnx,prototxt} TIDL derlemesi, 3×2 tarama hız/doğruluk dengesi
 - Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh`
 - Karar: K-027, K-028, K-029
-- Açık/sorun: insan AP düşük (yaya ~7 px); test seti 1280 px'te 3×2 ile 0.163 (K-015 değişikliği sahibe soruldu); Roboflow ek verisi denenmedi
+- Açık/sorun: insan AP düşük (yaya ~7 px); test seti 1280 px'e alındı (K-030): 2×1 mAP@0.5 0.520, 3×2 insan 0.163; Roboflow ek verisi denenmedi
