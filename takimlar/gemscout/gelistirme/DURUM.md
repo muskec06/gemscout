@@ -20,7 +20,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 
 | Adım | Durum | Commit |
 | --- | --- | --- |
-| [01-tidl-arac-zinciri](adimlar/faz-2/01-tidl-arac-zinciri.md) | bitti | (bu commit) |
+| [01-tidl-arac-zinciri](adimlar/faz-2/01-tidl-arac-zinciri.md) | bitti | 440369c |
 | [02-tidl-derleme](adimlar/faz-2/02-tidl-derleme.md) | bekliyor | |
 | [03-katman-dokumu](adimlar/faz-2/03-katman-dokumu.md) | bekliyor | |
 | [04-kartta-olcum](adimlar/faz-2/04-kartta-olcum.md) | bekliyor (SAHIP #3/#6 ya da #7) | |
@@ -59,7 +59,7 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Karar: yok
 - Açık/sorun: SAHIP #2–#4 (kart, uzaktan erişim, forum) bekliyor; faz 2/04 bunlara bağlı
 
-### faz-2/01 — bitti (bu commit)
+### faz-2/01 — bitti 440369c
 - Ne var: training/tidl_kur.sh (TIDL 11_00_06_00 AM67A, ~/.cache/gemscout-tidl), training/tidl_derle.py (INT8, YOLOX meta 6)
 - Sıradaki adım kullanacak: `source ~/.cache/gemscout-tidl/ortam.sh`; `tidl_derle.py --model --kalibrasyon --cikti`; `GEMSCOUT_TIDL_ARTIFACTS=<cikti>` ile degerlendir.py (aynı venv)
 - Çalıştır: `bash takimlar/gemscout/training/tidl_kur.sh` (~2 dk), derleme ~30 sn, emülasyon 193 kare 2×1 ~13 dk
