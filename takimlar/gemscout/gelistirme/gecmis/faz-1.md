@@ -46,3 +46,10 @@
 - Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh` (mAP@0.5 0.388)
 - Karar: K-026
 - Açık/sorun: insan AP 0.04 (küçük yayalar); Kaggle çıktısı www.kaggleusercontent.com'dan iner (ortama eklendi)
+
+### faz-1/04b — bitti (ef6b9ce)
+- Ne var: model v2 (parçalı eğitim, Kaggle sürüm 6, 8 epoch 2 sa 5 dk) varsayılan; 2×1 tarama (mAP@0.5 0.506, insan 0.077); ayrim_denetle iki aşamalı (K-028)
+- Sıradaki adım kullanacak: 05 kapısı; faz 2'de model/yolox_tiny_lite_gemscout.{onnx,prototxt} TIDL derlemesi, 3×2 tarama hız/doğruluk dengesi
+- Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh`
+- Karar: K-027, K-028, K-029
+- Açık/sorun: insan AP düşük (yaya ~7 px); test seti 1280 px'e alındı (K-030): 2×1 mAP@0.5 0.520, 3×2 insan 0.163; Roboflow ek verisi denenmedi

@@ -3,7 +3,7 @@
 Her oturum aşağıdaki tabloda ilk "bekliyor" ya da "kısmi" adımı yapar.
 Kurallar: ../CLAUDE.md → "Oturum düzeni".
 
-**Sıradaki adım:** [faz-2/02-tidl-derleme](adimlar/faz-2/02-tidl-derleme.md)
+**Sıradaki adım:** [faz-2/03-katman-dokumu](adimlar/faz-2/03-katman-dokumu.md)
 **Son teslim:** 20 Aralık 2026 23.59 TSİ (değişmez)
 
 ## Fazlar
@@ -21,7 +21,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | Adım | Durum | Commit |
 | --- | --- | --- |
 | [01-tidl-arac-zinciri](adimlar/faz-2/01-tidl-arac-zinciri.md) | bitti | 440369c |
-| [02-tidl-derleme](adimlar/faz-2/02-tidl-derleme.md) | bekliyor | |
+| [02-tidl-derleme](adimlar/faz-2/02-tidl-derleme.md) | bitti | (bu commit) |
 | [03-katman-dokumu](adimlar/faz-2/03-katman-dokumu.md) | bekliyor | |
 | [04-kartta-olcum](adimlar/faz-2/04-kartta-olcum.md) | bekliyor (SAHIP #3/#6 ya da #7) | |
 | [05-kurulum](adimlar/faz-2/05-kurulum.md) | bekliyor | |
@@ -45,13 +45,6 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 
 ## Devir notları (son 3)
 
-### faz-1/04b — bitti (ef6b9ce)
-- Ne var: model v2 (parçalı eğitim, Kaggle sürüm 6, 8 epoch 2 sa 5 dk) varsayılan; 2×1 tarama (mAP@0.5 0.506, insan 0.077); ayrim_denetle iki aşamalı (K-028)
-- Sıradaki adım kullanacak: 05 kapısı; faz 2'de model/yolox_tiny_lite_gemscout.{onnx,prototxt} TIDL derlemesi, 3×2 tarama hız/doğruluk dengesi
-- Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh`
-- Karar: K-027, K-028, K-029
-- Açık/sorun: insan AP düşük (yaya ~7 px); test seti 1280 px'e alındı (K-030): 2×1 mAP@0.5 0.520, 3×2 insan 0.163; Roboflow ek verisi denenmedi
-
 ### faz-1/05 — bitti (12f8f01)
 - Ne var: kontrol.py uygun; README model/eğitim/test/lisans maddeleri dolu (faz 2–4 hariç); faz 2 adımları (adimlar/faz-2/); gecmis/faz-1.md
 - Sıradaki adım kullanacak: model/yolox_tiny_lite_gemscout.{onnx,prototxt}, cikarim.GEMSCOUT_TIDL_ARTIFACTS, degerlendir --parcalar
@@ -65,3 +58,10 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Çalıştır: `bash takimlar/gemscout/training/tidl_kur.sh` (~2 dk), derleme ~30 sn, emülasyon 193 kare 2×1 ~13 dk
 - Karar: K-031
 - Açık/sorun: hazır model INT8 emülasyon mAP@0.5 0.075 (CPU float 0.162) — 2 kalibrasyon karesi; 02'de hava görüntüsü kalibrasyonu + gerekirse 16 bit/karma hassasiyet
+
+### faz-2/02 — bitti (bu commit)
+- Ne var: model/tidl/yolox_tiny_lite_gemscout/ (INT8, tek alt-graf, 6.9 MB); training/kalibrasyon_sec.py; cikarim varsayılan artefakt yolu + boş dizinde CPU'ya düşüş
+- Sıradaki adım kullanacak: tidl_derle.py seçenekleri (--asimetrik --bit16 --on-k), emülasyon `source ~/.cache/gemscout-tidl/ortam.sh` + degerlendir.py
+- Çalıştır: model/README.md'deki derleme komutu (~25 dk); emülasyon 2×1 ~13 dk, 3×2 ~45 dk
+- Karar: K-032 (IR 8), K-033 (derleme ayarları)
+- Açık/sorun: emülasyon 2×1 0.541 / 3×2 0.554 / tüm kare 0.418 (CPU tüm kare 0.352: ONNX grafiğindeki aday sınırı incelenmeli); kartta artefakt uyumu 04'te
