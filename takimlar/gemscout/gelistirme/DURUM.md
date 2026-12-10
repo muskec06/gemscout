@@ -20,7 +20,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 
 | Adım | Durum | Commit |
 | --- | --- | --- |
-| [01-asil-test-seti](adimlar/faz-1/01-asil-test-seti.md) | bitti | (bu commit) |
+| [01-asil-test-seti](adimlar/faz-1/01-asil-test-seti.md) | bitti | 3011165 |
 | [02-egitim-verisi](adimlar/faz-1/02-egitim-verisi.md) | bitti | 5f7f6c1 |
 | [03-egitim-not-defteri](adimlar/faz-1/03-egitim-not-defteri.md) — 03a araştırma | bitti | d5ff00e |
 | 03b kuru koşu + ipynb + egit.sh | bitti | 7cceb74 |
@@ -58,7 +58,7 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Karar: K-022 (ortam/sürümler, protobuf geçici çözümü), K-023 (eğitim yapılandırması)
 - Açık/sorun: egit.sh sıfırdan CPU kuru koşusu geçti, sentetik 4 görüntüyle (oturumda Drive kapalı); gdown indirmesi ve GPU tekerlekleri (cu121) Colab'da ilk kez denenecek. Mendeley adayı CC BY 4.0 (atıf ad soyad ister ↔ md. 8; sahibe soruldu)
 
-### faz-1/01 — bitti (Mendeley hava test seti)
+### faz-1/01 — bitti (3011165)
 - Ne var: training/test_seti_mendeley.py (SHA256 denetimli zip → 193 kare, 640×360, insan/arac), test-seti/ (yeni), atif.md, tests/test_test_seti_mendeley.py; training/kaggle_egitim.py (Kaggle GPU çekirdeği)
 - Sıradaki adım kullanacak: Kaggle çıktısı model.onnx (`/api/v1/kernels/output`), test-seti/ (kutular 491 insan / 6019 araç)
 - Çalıştır: `python3 takimlar/gemscout/training/test_seti_mendeley.py --zip frames_for_label.zip --hedef takimlar/gemscout/test-seti`
