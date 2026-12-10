@@ -25,6 +25,8 @@ def main(argv: list[str] | None = None) -> int:
     ayr.add_argument("--test-seti", required=True, type=Path, help="test-seti/ klasörü")
     ayr.add_argument("--sonuc", required=True, type=Path, help="yazılacak sonuc.json yolu")
     ayr.add_argument("--model", type=Path, default=VARSAYILAN_MODEL)
+    ayr.add_argument("--parcalar", default="2x1",
+                     help="yatayxdikey parça sayısı; 1x1 = tüm kare (K-027)")
     a = ayr.parse_args(argv)
 
     siniflar = siniflari_oku(a.test_seti)
@@ -36,7 +38,8 @@ def main(argv: list[str] | None = None) -> int:
         print("degerlendir: test setinde görüntü yok", file=sys.stderr)
         return 1
 
-    dedektor = Dedektor(a.model)
+    nx, ny = (int(v) for v in a.parcalar.lower().split("x"))
+    dedektor = Dedektor(a.model, parcalar=(nx, ny))
     oturum = dedektor.oturum
     print(f"degerlendir: {len(ornekler)} örnek, sağlayıcı {oturum.saglayici}"
           + (f" (CPU'ya düşüldü: {oturum.dusus_nedeni})" if oturum.dusus_nedeni else ""),
@@ -55,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
 
     m = tespit_metrikleri(tahminler, gercekler, len(SINIFLAR))
     ek = {"map_50_95": round(m["map_50_95"], 4), "precision": round(m["precision"], 4),
-          "recall": round(m["recall"], 4)}
+          "recall": round(m["recall"], 4), "parca_sayisi": float(nx * ny)}
     for ad, ap in zip(SINIFLAR, m["ap_50_sinif"], strict=True):
         if ap is not None:
             ek[f"ap_50_{ad}"] = round(ap, 4)

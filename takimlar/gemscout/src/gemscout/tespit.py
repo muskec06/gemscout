@@ -21,6 +21,21 @@ def esleme_sec(model_yolu: str | Path) -> dict[int, int]:
     return KIMLIK_ESLEME if "gemscout" in Path(model_yolu).stem else COCO_ESLEME
 
 
+def parca_kutulari(sekil, parcalar: tuple[int, int], ortusme: float) -> list[tuple[int, ...]]:
+    """Kareyi nx×ny örtüşen parçaya böler; (x0, y0, x1, y1) listesi, satır satır."""
+    yuk, gen = sekil[:2]
+    nx, ny = parcalar
+    pg = int(round(gen / (nx - (nx - 1) * ortusme)))
+    py = int(round(yuk / (ny - (ny - 1) * ortusme)))
+    kutular = []
+    for iy in range(ny):
+        for ix in range(nx):
+            x0 = round(ix * (gen - pg) / (nx - 1)) if nx > 1 else 0
+            y0 = round(iy * (yuk - py) / (ny - 1)) if ny > 1 else 0
+            kutular.append((x0, y0, min(x0 + pg, gen), min(y0 + py, yuk)))
+    return kutular
+
+
 def iou_matrisi(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     """(n,4) ve (m,4) x1,y1,x2,y2 kutular için (n,m) IoU."""
     if len(a) == 0 or len(b) == 0:
@@ -59,19 +74,51 @@ class Dedektor:
         nms_esigi: float = 0.65,
         oturum: Oturum | None = None,
         esleme: dict[int, int] | None = None,
+        parcalar: tuple[int, int] = (1, 1),
+        ortusme: float = 0.2,
     ):
         self.oturum = oturum or oturum_ac(str(model_yolu))
         self.esleme = esleme if esleme is not None else esleme_sec(model_yolu)
+        self.parcalar = parcalar  # (yatay, dikey) parça sayısı; (1, 1) = tüm kare
+        self.ortusme = ortusme
         self.girdi_boyutu = girdi_boyutu
         self.nms_esigi = nms_esigi
 
     def tespit_et(self, goruntu: np.ndarray) -> tuple[np.ndarray, float]:
-        """Tahminleri ve yalnız çıkarımın süresini (ms) döndürür."""
+        """Tahminleri ve yalnız model çağrılarının toplam süresini (ms) döndürür.
+
+        parcalar (1, 1) değilse kare örtüşen parçalara bölünür, her parça ayrı taranır ve
+        sonuçlar sınıf bazında NMS ile birleştirilir (küçük nesneler için, K-027).
+        """
+        if self.parcalar == (1, 1):
+            return self._tek(goruntu)
+        sonuclar, toplam = [], 0.0
+        for x0, y0, x1, y1 in parca_kutulari(goruntu.shape, self.parcalar, self.ortusme):
+            t, ms = self._tek(goruntu[y0:y1, x0:x1])
+            t[:, [0, 2]] += x0
+            t[:, [1, 3]] += y0
+            sonuclar.append(t)
+            toplam += ms
+        return self._birlestir(np.concatenate(sonuclar)), toplam
+
+    def _tek(self, goruntu: np.ndarray) -> tuple[np.ndarray, float]:
         tensor, oran = letterbox(goruntu, self.girdi_boyutu)
         t0 = time.perf_counter()
         dets, etiketler = self.oturum.calistir(tensor)[:2]
         sure_ms = (time.perf_counter() - t0) * 1000.0
         return self.son_isle(np.asarray(dets), np.asarray(etiketler), oran, goruntu.shape), sure_ms
+
+    @staticmethod
+    def _birlestir(t: np.ndarray, esik: float = 0.5) -> np.ndarray:
+        """Parça sınırlarında iki kez gelen kutuları sınıf bazında NMS ile tekler."""
+        if len(t) == 0:
+            return np.zeros((0, 6))
+        cikti = []
+        for c in np.unique(t[:, 5]):
+            k = t[t[:, 5] == c]
+            cikti.append(k[nms(k[:, :4], k[:, 4], esik)])
+        sonuc = np.concatenate(cikti)
+        return sonuc[np.argsort(-sonuc[:, 4], kind="stable")]
 
     def son_isle(self, dets, etiketler, oran, sekil) -> np.ndarray:
         dets = dets.reshape(-1, 5).astype(np.float64)

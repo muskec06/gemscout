@@ -12,7 +12,7 @@ import subprocess
 from pathlib import Path
 
 REPO = "https://github.com/muskec06/gemscout.git"
-EPOCH = os.environ.get("EPOCH", "30")
+PARCA = "640"  # parçalı eğitim (K-027); "0" = tüm kare
 
 
 def bolum_bul(adlar: tuple[str, ...], kok: Path = Path("/kaggle/input")) -> Path:
@@ -32,7 +32,7 @@ def main() -> None:
     ortam = dict(
         os.environ,
         IS=str(is_dizini),
-        EPOCH=EPOCH,
+        PARCA=PARCA,
         CIHAZ="cu121",
         VISDRONE_TRAIN=str(bolum_bul(("VisDrone2019-DET-train",))),
         # Kaggle kopyasında val yoksa test-dev (etiketli) doğrulama için kullanılır
@@ -44,7 +44,7 @@ def main() -> None:
             ["bash", "/tmp/gemscout/takimlar/gemscout/training/egit.sh"],
             env=ortam, stdout=f, stderr=subprocess.STDOUT,
         ).returncode
-    for ad in ("model.onnx", "model.prototxt", "SHA256SUMS", "dogrulama.txt"):
+    for ad in ("model.onnx", "model.prototxt", "model.pth", "SHA256SUMS", "dogrulama.txt"):
         if (is_dizini / "cikti" / ad).exists():
             shutil.copy(is_dizini / "cikti" / ad, cikti / ad)
     print(log.read_text()[-3000:])

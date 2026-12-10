@@ -48,6 +48,28 @@ def test_donustur_uctan_uca(tmp_path):
     assert int(g[90, 150, 0]) > 240  # dokunulmamış
 
 
+def test_parca_baslangiclari_ve_kesik_kutu():
+    assert vd.baslangiclar(100, 640) == [0]
+    assert vd.baslangiclar(1360, 640) == [0, 512, 720]
+    icerde, kesik = vd.parca_kutulari(
+        [(0, 10, 10, 20, 20), (1, 95, 10, 20, 20), (1, 85, 50, 20, 20)], 0, 0, 100, 100)
+    assert icerde == [(0, 10, 10, 20, 20), (1, 85, 50, 15, 20)]  # %75 görünür kalır
+    assert kesik == [(95, 10, 5, 20)]  # %25 görünür → maskelenir
+
+
+def test_donustur_parcali(tmp_path):
+    cv2 = pytest.importorskip("cv2")
+    k = tmp_path / "VisDrone2019-DET-train"
+    (k / "images").mkdir(parents=True)
+    (k / "annotations").mkdir()
+    cv2.imwrite(str(k / "images" / "a.jpg"), np.full((100, 200, 3), 255, np.uint8))
+    (k / "annotations" / "a.txt").write_text("\n".join(SATIRLAR))
+    sayac = vd.donustur(k, tmp_path / "out", parca=100)
+    adlar = sorted(p.name for p in (tmp_path / "out" / "images").iterdir())
+    assert adlar == ["a_0_0.jpg", "a_100_0.jpg", "a_80_0.jpg"]  # başlangıçlar 0, 80, 100
+    assert sayac["goruntu"] == 3
+
+
 def test_ayrim_yakin_kopya_bulur(tmp_path):
     cv2 = pytest.importorskip("cv2")
     rng = np.random.default_rng(0)

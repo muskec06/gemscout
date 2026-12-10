@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from gemscout.metrik import tespit_metrikleri
-from gemscout.tespit import HAZIR_MODEL, Dedektor, iou_matrisi, nms
+from gemscout.tespit import HAZIR_MODEL, Dedektor, iou_matrisi, nms, parca_kutulari
 from gemscout.veri import letterbox, yolo_etiket_oku
 
 G = np.array([[0, 10, 10, 50, 50]], float)  # sinif, x1, y1, x2, y2
@@ -91,3 +91,28 @@ def test_letterbox_ve_etiket(tmp_path):
     yol = tmp_path / "e.txt"
     yol.write_text("1 0.5 0.5 0.2 0.4\n")
     assert yolo_etiket_oku(yol, 200, 100).tolist() == [[1, 80, 30, 120, 70]]
+
+
+def test_parca_kutulari():
+    assert parca_kutulari((360, 640, 3), (1, 1), 0.2) == [(0, 0, 640, 360)]
+    k = parca_kutulari((360, 640, 3), (2, 1), 0.2)
+    assert k == [(0, 0, 356, 360), (284, 0, 640, 360)]  # ~%20 örtüşme, kenarlar tam
+    assert len(parca_kutulari((360, 640, 3), (3, 2), 0.2)) == 6
+
+
+class _ParcaOturum:
+    """Her parçada parçanın sol üstünde 10×10 araç kutusu döndürür."""
+
+    def ek_metrikler(self):
+        return {}
+
+    def calistir(self, tensor):
+        return np.array([[[0, 0, 10, 10, 0.9]]], np.float32), np.array([[1]])
+
+
+def test_parcali_tespit_koordinat_ve_birlestirme():
+    d = Dedektor(oturum=_ParcaOturum(), parcalar=(2, 1))
+    t, _ = d.tespit_et(np.zeros((360, 640, 3), np.uint8))
+    # oran = 416/360; kutu 10/oran ≈ 8.65 px; ikinci parça x0 = 284'e kaydırılır
+    assert t.shape == (2, 6)
+    assert sorted(t[:, 0].round(1).tolist()) == [0.0, 284.0]
