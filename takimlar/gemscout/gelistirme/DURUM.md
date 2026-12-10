@@ -24,7 +24,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | [02-tidl-derleme](adimlar/faz-2/02-tidl-derleme.md) | bitti | e604261 |
 | [03-katman-dokumu](adimlar/faz-2/03-katman-dokumu.md) | bitti | 25b1202 |
 | [04-kartta-olcum](adimlar/faz-2/04-kartta-olcum.md) | bekliyor (SAHIP #3/#6 ya da #7) | |
-| [05-kurulum](adimlar/faz-2/05-kurulum.md) | bitti | (bu commit) |
+| [05-kurulum](adimlar/faz-2/05-kurulum.md) | bitti | 8e89f76 |
 | [06-faz2-kapisi](adimlar/faz-2/06-faz2-kapisi.md) | bekliyor | |
 
 Faz 0: [gecmis/faz-0.md](gecmis/faz-0.md) · Faz 1: [gecmis/faz-1.md](gecmis/faz-1.md) · Faz 2 notları: [gecmis/faz-2.md](gecmis/faz-2.md).
@@ -59,7 +59,7 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Karar: yok (CPU'ya düşen düğüm yok; mimari değişikliği gerekmedi)
 - Açık/sorun: PC'de hız tahmini (ti_cnnperfsim) metin rapor vermedi; kart FPS'i 04'te
 
-### faz-2/05 — bitti (bu commit)
+### faz-2/05 — bitti 8e89f76
 - Ne var: kurulum.sh (model/SHA256SUMS denetimi, cv2/numpy/onnxruntime ve TIDL sağlayıcısı bildirimi), README kurulum bölümü
 - Sıradaki adım kullanacak: calistir.py → requirements.txt → kurulum.sh → degerlendir.sh (internetsiz); indirme yok
 - Çalıştır: `bash takimlar/gemscout/kurulum.sh` (calistir.py kendisi çağırır)
