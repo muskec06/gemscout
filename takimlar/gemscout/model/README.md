@@ -11,7 +11,7 @@
 TIDL artefaktları PC'de derlendi (K-031, K-033): `bash training/tidl_kur.sh`, `source ~/.cache/gemscout-tidl/ortam.sh`,
 `python training/kalibrasyon_sec.py --dizin <VisDrone2019-DET-train/images> --cikti /tmp/kal --sayi 64`, ardından
 `python training/tidl_derle.py --model model/yolox_tiny_lite_gemscout.onnx --kalibrasyon /tmp/kal --cikti model/tidl/yolox_tiny_lite_gemscout --kare 64 --yineleme 20 --asimetrik --bit16 1,164,165,166,178,179,180,191,192,193`
-(`tempDir/` hata ayıklama çıktısıdır, repoya alınmaz). `cikarim.oturum_ac` bu dizini kendiliğinden bulur; `GEMSCOUT_TIDL_ARTIFACTS` önceliklidir.
+(`tempDir/` hata ayıklama çıktısıdır, repoya alınmaz). Tüm özetler `SHA256SUMS`'ta; `kurulum.sh` denetler (yeniden derlemeden sonra güncelleyin). `cikarim.oturum_ac` bu dizini kendiliğinden bulur; `GEMSCOUT_TIDL_ARTIFACTS` önceliklidir.
 
 İnce ayarlı model: `training/egit.sh` ile Kaggle Notebooks T4 GPU'da (`training/kaggle_egitim.py`), 2026-12-10;
 TI COCO ağırlıklarından VisDrone2019-DET eğitim bölümünün 640 px parçalarıyla 8 epoch (v2, `PARCA=640`; K-023, K-025, K-027). v1 (tüm kare, 30 epoch) git geçmişinde. Eğitim kodu

@@ -19,8 +19,9 @@ Referans ortam: T3 Gemstone OS Minimal v2026.1 (Ubuntu 22.04) + t3-gem-o1-edgeai
 Kurulum tamamlandıktan sonra uygulama internet bağlantısı olmadan çalışmalıdır.
 
 ```bash
-# Kurulum (repo kök dizininden). Model dosyası repodadır (model/), indirme gerekmez.
+# Kurulum (repo kök dizininden). Model ve TIDL artefaktları repodadır (model/), indirme gerekmez.
 pip install -r takimlar/gemscout/requirements.txt
+bash takimlar/gemscout/kurulum.sh   # SHA256 ve modül denetimi; TIDL sağlayıcısını bildirir
 
 # Uygulama bilgisi ve kullanılacak çıkarım sağlayıcısı
 PYTHONPATH=takimlar/gemscout/src python3 -m gemscout
@@ -28,6 +29,8 @@ PYTHONPATH=takimlar/gemscout/src python3 -m gemscout
 # test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
 sudo python3 olcum/calistir.py --takim gemscout
 ```
+
+`calistir.py` bu iki adımı kendisi yapar (`requirements.txt`, sonra `kurulum.sh`). Kartta TIDL sağlayıcılı onnxruntime referans imajdan gelir; `model/tidl/yolox_tiny_lite_gemscout/` artefaktları kendiliğinden kullanılır (`GEMSCOUT_TIDL_ARTIFACTS` ile değiştirilebilir). Sağlayıcı yoksa ya da artefakt açılamazsa CPU'ya düşülür ve `sonuc.json` → `ek_metrikler.tidl_kullanildi` = 0 olur.
 
 Geliştirme ortamı (PC/CI): `bash takimlar/gemscout/gelistirme/kur.sh` ve `bash takimlar/gemscout/gelistirme/denetle.sh`.
 
