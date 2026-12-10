@@ -1,4 +1,14 @@
-# Faz 3 — Uygulama
+# Faz 3 — Uygulama (bitti, 2026-12-10; 05 ertelendi)
+
+| Adım | Durum | Commit |
+| --- | --- | --- |
+| [faz-2/04-kartta-olcum](../adimlar/faz-2/04-kartta-olcum.md) (faz 2'den) | ertelendi → faz 4 tablosunda | |
+| [01-kamera-hatti](../adimlar/faz-3/01-kamera-hatti.md) | bitti | 53759c3 |
+| [02-takip](../adimlar/faz-3/02-takip.md) | bitti | 64ee8a4 |
+| [03-goruntu-cikti](../adimlar/faz-3/03-goruntu-cikti.md) | bitti | 274c3f7 |
+| [04-mavlink-cikisi](../adimlar/faz-3/04-mavlink-cikisi.md) | bitti | f944d62 |
+| [05-kartta-uygulama](../adimlar/faz-3/05-kartta-uygulama.md) | ertelendi → faz 4 tablosunda | |
+| [06-faz3-kapisi](../adimlar/faz-3/06-faz3-kapisi.md) | bitti | (kapı commit'i) |
 
 ## Taşınan devir notları
 
@@ -8,3 +18,10 @@
 - Çalıştır: `PYTHONPATH=takimlar/gemscout/src python3 -m gemscout calistir --kaynak takimlar/gemscout/test-seti/goruntuler --kare-sayisi 40` (x86 CPU 26.9 FPS uçtan uca)
 - Karar: yok
 - Açık/sorun: pip opencv-python-headless GStreamer'sız: MIPI CSI (gst:) için kartın sistem cv2'si gerekir; USB V4L2 yeterli
+
+### faz-3/02 — bitti (64ee8a4)
+- Ne var: src/gemscout/takip.py (Takipci: ByteTrack benzeri iki aşamalı IoU eşleme + Kalman, NumPy), uygulama.Sonuc.izler (m,7), `calistir --izler iz.csv`
+- Sıradaki adım kullanacak: Sonuc.izler (x1,y1,x2,y2,skor,sınıf,iz_no) çizim için; Ozet takip_ms, iz_sayisi
+- Çalıştır: `python3 -m gemscout calistir --kaynak <klasör> --izler /tmp/iz.csv`
+- Karar: yok (eşikler ByteTrack varsayılanları: 0.5/0.1, yeni iz 0.6, 30 kare kayıp)
+- Açık/sorun: etiketli takip verisi yok; kayan pencere benzetiminde (60 kare, ~124 nesne) 112 iz ≥55 kare kesintisiz, takip 4.5 ms/kare (x86)

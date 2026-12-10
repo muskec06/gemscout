@@ -90,4 +90,4 @@ Repoyu baştan sona tarama. `olcum/calistir.py`'yi okuma; `olcum/README.md` yete
   Kod tanımlayıcıları İngilizce olabilir. Kullanıcıya Türkçe yanıt ver.
 
 ## Etkin faz
-Faz 3 — Uygulama.
+Faz 4 — Teslim.

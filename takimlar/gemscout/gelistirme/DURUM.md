@@ -3,7 +3,7 @@
 Her oturum aşağıdaki tabloda ilk "bekliyor" ya da "kısmi" adımı yapar.
 Kurallar: ../CLAUDE.md → "Oturum düzeni".
 
-**Sıradaki adım:** [faz-3/06-faz3-kapisi](adimlar/faz-3/06-faz3-kapisi.md) (05 kart + kamera bekliyor) (faz-2/04 kart bekliyor)
+**Sıradaki adım:** [faz-4/01-readme-tamami](adimlar/faz-4/01-readme-tamami.md) (kart adımları ertelendi) (faz-2/04 kart bekliyor)
 **Son teslim:** 20 Aralık 2026 23.59 TSİ (değişmez)
 
 ## Fazlar
@@ -13,22 +13,23 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | 0 | Temel | 10 Ara | bitti |
 | 1 | Model | 13 Ara | bitti |
 | 2 | Hızlandırıcı | 16 Ara | bitti (04 ertelendi) |
-| 3 | Uygulama | 18 Ara | etkin |
-| 4 | Teslim | 20 Ara | bekliyor |
+| 3 | Uygulama | 18 Ara | bitti (05 ertelendi) |
+| 4 | Teslim | 20 Ara | etkin |
 
-## Faz 3 — Uygulama
+## Faz 4 — Teslim
 
 | Adım | Durum | Commit |
 | --- | --- | --- |
-| [faz-2/04-kartta-olcum](adimlar/faz-2/04-kartta-olcum.md) (faz 2'den) | ertelendi (SAHIP #3/#6 ya da #7) | |
-| [01-kamera-hatti](adimlar/faz-3/01-kamera-hatti.md) | bitti | 53759c3 |
-| [02-takip](adimlar/faz-3/02-takip.md) | bitti | 64ee8a4 |
-| [03-goruntu-cikti](adimlar/faz-3/03-goruntu-cikti.md) | bitti | 274c3f7 |
-| [04-mavlink-cikisi](adimlar/faz-3/04-mavlink-cikisi.md) | bitti | f944d62 |
-| [05-kartta-uygulama](adimlar/faz-3/05-kartta-uygulama.md) | bekliyor (kart + kamera) | |
-| [06-faz3-kapisi](adimlar/faz-3/06-faz3-kapisi.md) | bekliyor | |
+| [01-readme-tamami](adimlar/faz-4/01-readme-tamami.md) | bekliyor | |
+| [03-demo-senaryosu](adimlar/faz-4/03-demo-senaryosu.md) | bekliyor | |
+| [05-k003-durumu](adimlar/faz-4/05-k003-durumu.md) | bekliyor (forum yanıtı ya da 19 Ara) | |
+| [faz-2/04-kartta-olcum](adimlar/faz-2/04-kartta-olcum.md) (faz 2'den) | ertelendi (kart: SAHIP #6/#7) | |
+| [faz-3/05-kartta-uygulama](adimlar/faz-3/05-kartta-uygulama.md) (faz 3'ten) | ertelendi (kart + kamera) | |
+| [02-referans-imajda-kurulum](adimlar/faz-4/02-referans-imajda-kurulum.md) | ertelendi (kart) | |
+| [04-duzenek-fotografi](adimlar/faz-4/04-duzenek-fotografi.md) | ertelendi (kart + kamera) | |
+| [06-teslim-kapisi](adimlar/faz-4/06-teslim-kapisi.md) | bekliyor | |
 
-Faz 0: [gecmis/faz-0.md](gecmis/faz-0.md) · Faz 1: [gecmis/faz-1.md](gecmis/faz-1.md) · Faz 2: [gecmis/faz-2.md](gecmis/faz-2.md).
+Faz 0: [gecmis/faz-0.md](gecmis/faz-0.md) · Faz 1: [gecmis/faz-1.md](gecmis/faz-1.md) · Faz 2: [gecmis/faz-2.md](gecmis/faz-2.md) · Faz 3: [gecmis/faz-3.md](gecmis/faz-3.md).
 
 ## Açık konular
 
@@ -46,13 +47,6 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 
 ## Devir notları (son 3)
 
-### faz-3/02 — bitti (64ee8a4)
-- Ne var: src/gemscout/takip.py (Takipci: ByteTrack benzeri iki aşamalı IoU eşleme + Kalman, NumPy), uygulama.Sonuc.izler (m,7), `calistir --izler iz.csv`
-- Sıradaki adım kullanacak: Sonuc.izler (x1,y1,x2,y2,skor,sınıf,iz_no) çizim için; Ozet takip_ms, iz_sayisi
-- Çalıştır: `python3 -m gemscout calistir --kaynak <klasör> --izler /tmp/iz.csv`
-- Karar: yok (eşikler ByteTrack varsayılanları: 0.5/0.1, yeni iz 0.6, 30 kare kayıp)
-- Açık/sorun: etiketli takip verisi yok; kayan pencere benzetiminde (60 kare, ~124 nesne) 112 iz ≥55 kare kesintisiz, takip 4.5 ms/kare (x86)
-
 ### faz-3/03 — bitti (274c3f7)
 - Ne var: src/gemscout/cizim.py (ciz(): kutu/iz no/FPS/sağlayıcı bindirmesi, VideoYazici MP4, MjpegSunucu), `calistir --video --mjpeg`
 - Sıradaki adım kullanacak: uygulama.calistir döngüsü (çıkış kanalları buraya eklenir), Sonuc.izler
@@ -66,3 +60,10 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Çalıştır: `python3 -m gemscout calistir --kaynak <klasör> --udp 127.0.0.1:14560`
 - Karar: K-034 (MAVLink kütüphanesi yok, UDP-JSON)
 - Açık/sorun: yok
+
+### faz-3/06 — bitti (kapı commit'i)
+- Ne var: faz 3 kontrol listesi tamam (CI x86+arm64 yeşil; calistir: kaynak → tespit → takip → MP4/MJPEG/UDP; 70 test); faz 4 adımları; gecmis/faz-3.md
+- Sıradaki adım kullanacak: README bölümleri, gelistirme/katman-dokumu.md, emülasyon/CPU tabloları
+- Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh`
+- Karar: yok
+- Açık/sorun: kart/kamera adımları (faz-2/04, faz-3/05, faz-4/02, 04) SAHIP #2–#4, #6/#7 bekliyor
