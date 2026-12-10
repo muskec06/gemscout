@@ -37,3 +37,9 @@ def test_kalibrasyon_secimi_belirlenimci():
     assert ks.parca_konumu(0, 1920, 1080) == (0, 0, 640, 640)
     assert ks.parca_konumu(3, 1920, 1080) == (1280, 440, 1920, 1080)
     assert ks.parca_konumu(4, 500, 300) == (0, 0, 500, 300)
+
+
+def test_prototxt_esikleri_onnx_ile_esitlenir():
+    metin = "nms_param {\n  nms_threshold: 0.45\n}\nconfidence_threshold: 0.3\n"
+    yeni = td.prototxt_esitle(metin, 0.01, 0.65)
+    assert "nms_threshold: 0.65" in yeni and "confidence_threshold: 0.01" in yeni

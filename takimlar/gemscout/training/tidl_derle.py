@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import os
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -27,7 +28,26 @@ UZANTILAR = {".jpg", ".jpeg", ".png", ".bmp"}
 YOLOX_META_ARCH = 6  # TI: 6 = YOLOX/YOLOv5 baş yapısı (prototxt ile)
 
 
-def secenekler(cikti: Path, prototxt: Path | None, kare: int, yineleme: int, bit: int) -> dict:
+def prototxt_esitle(metin: str, skor: float, nms: float) -> str:
+    """TIDL sonrası işleme eşiklerini ONNX grafiğindekilerle aynı yapar.
+
+    mmdeploy dışa aktarımı prototxt'e skor 0.3 / NMS 0.45 yazar; ONNX grafiği 0.01 / 0.65
+    kullanır. Eşitlenmezse TIDL düşük skorlu tespitleri keser (mAP düşer) ve CPU ile TIDL
+    sonuçları karşılaştırılamaz.
+    """
+    metin = re.sub(r"confidence_threshold:\s*[0-9.eE+-]+", f"confidence_threshold: {skor}", metin)
+    return re.sub(r"nms_threshold:\s*[0-9.eE+-]+", f"nms_threshold: {nms}", metin)
+
+
+def secenekler(
+    cikti: Path,
+    prototxt: Path | None,
+    kare: int,
+    yineleme: int,
+    bit: int,
+    asimetrik: bool = False,
+    bit16: str = "",
+) -> dict:
     s = {
         "tidl_tools_path": os.environ["TIDL_TOOLS_PATH"],
         "artifacts_folder": str(cikti),
@@ -37,6 +57,10 @@ def secenekler(cikti: Path, prototxt: Path | None, kare: int, yineleme: int, bit
         "advanced_options:calibration_frames": kare,
         "advanced_options:calibration_iterations": yineleme,
     }
+    if asimetrik:  # TI önerisi: AM67A asimetrik, kanal başına nicemlemeyi destekler
+        s["advanced_options:quantization_scale_type"] = 4
+    if bit16:  # ilk/son konvolüsyonlar 16 bit (TI: algılama modellerinde önerilir)
+        s["advanced_options:output_feature_16bit_names_list"] = bit16
     if prototxt is not None:
         s["object_detection:meta_arch_type"] = YOLOX_META_ARCH
         s["object_detection:meta_layers_names_list"] = str(prototxt)
@@ -61,19 +85,27 @@ def main() -> None:
     a.add_argument("--yineleme", type=int, default=5)
     a.add_argument("--bit", type=int, default=8, choices=(8, 16))
     a.add_argument("--girdi-boyutu", type=int, default=416)
+    a.add_argument("--asimetrik", action="store_true", help="quantization_scale_type 4")
+    a.add_argument("--bit16", default="", help="16 bit çıktılı katmanlar (virgülle)")
+    a.add_argument("--skor-esigi", type=float, default=0.01, help="ONNX grafiğiyle aynı")
+    a.add_argument("--nms-esigi", type=float, default=0.65, help="ONNX grafiğiyle aynı")
     g = a.parse_args()
 
     import onnxruntime as ort
 
     prototxt = g.prototxt or g.model.with_suffix(".prototxt")
-    if not prototxt.exists():
-        prototxt = None
     if g.cikti.exists():
         shutil.rmtree(g.cikti)
     g.cikti.mkdir(parents=True)
+    if prototxt.exists():
+        esit = g.cikti / "meta.prototxt"
+        esit.write_text(prototxt_esitle(prototxt.read_text(), g.skor_esigi, g.nms_esigi))
+        prototxt = esit
+    else:
+        prototxt = None
 
     yollar = kalibrasyon_listesi(g.kalibrasyon, g.kare)
-    s = secenekler(g.cikti, prototxt, len(yollar), g.yineleme, g.bit)
+    s = secenekler(g.cikti, prototxt, len(yollar), g.yineleme, g.bit, g.asimetrik, g.bit16)
     so = ort.SessionOptions()
     oturum = ort.InferenceSession(
         str(g.model),
