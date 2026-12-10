@@ -15,11 +15,13 @@ REPO = "https://github.com/muskec06/gemscout.git"
 EPOCH = os.environ.get("EPOCH", "30")
 
 
-def visdrone_dizini_bul(kok: Path = Path("/kaggle/input")) -> Path:
-    for yol in sorted(kok.rglob("VisDrone2019-DET-train")):
-        if (yol / "annotations").is_dir():
-            return yol.parent
-    raise SystemExit("VisDrone2019-DET-train bulunamadı (dataset_sources eksik)")
+def bolum_bul(adlar: tuple[str, ...], kok: Path = Path("/kaggle/input")) -> Path:
+    """Verilen bölüm adlarından ilk bulunanın (images/ + annotations/ içeren) klasörü."""
+    for ad in adlar:
+        for yol in sorted(kok.rglob(ad)):
+            if (yol / "annotations").is_dir() and (yol / "images").is_dir():
+                return yol
+    raise SystemExit(f"{adlar} bulunamadı (dataset_sources eksik)")
 
 
 def main() -> None:
@@ -32,7 +34,9 @@ def main() -> None:
         IS=str(is_dizini),
         EPOCH=EPOCH,
         CIHAZ="cu121",
-        VISDRONE_DIZIN=str(visdrone_dizini_bul()),
+        VISDRONE_TRAIN=str(bolum_bul(("VisDrone2019-DET-train",))),
+        # Kaggle kopyasında val yoksa test-dev (etiketli) doğrulama için kullanılır
+        VISDRONE_VAL=str(bolum_bul(("VisDrone2019-DET-val", "VisDrone2019-DET-test-dev"))),
     )
     log = cikti / "egit.log"
     with log.open("w") as f:
