@@ -3,7 +3,7 @@
 Her oturum aşağıdaki tabloda ilk "bekliyor" ya da "kısmi" adımı yapar.
 Kurallar: ../CLAUDE.md → "Oturum düzeni".
 
-**Sıradaki adım:** [faz-4/01-readme-tamami](adimlar/faz-4/01-readme-tamami.md) (kart adımları ertelendi) (faz-2/04 kart bekliyor)
+**Sıradaki adım:** [faz-4/03-demo-senaryosu](adimlar/faz-4/03-demo-senaryosu.md) (kart adımları ertelendi) (faz-2/04 kart bekliyor)
 **Son teslim:** 20 Aralık 2026 23.59 TSİ (değişmez)
 
 ## Fazlar
@@ -20,7 +20,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 
 | Adım | Durum | Commit |
 | --- | --- | --- |
-| [01-readme-tamami](adimlar/faz-4/01-readme-tamami.md) | bekliyor | |
+| [01-readme-tamami](adimlar/faz-4/01-readme-tamami.md) | bitti | (bu commit) |
 | [03-demo-senaryosu](adimlar/faz-4/03-demo-senaryosu.md) | bekliyor | |
 | [05-k003-durumu](adimlar/faz-4/05-k003-durumu.md) | bekliyor (forum yanıtı ya da 19 Ara) | |
 | [faz-2/04-kartta-olcum](adimlar/faz-2/04-kartta-olcum.md) (faz 2'den) | ertelendi (kart: SAHIP #6/#7) | |
@@ -47,13 +47,6 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 
 ## Devir notları (son 3)
 
-### faz-3/03 — bitti (274c3f7)
-- Ne var: src/gemscout/cizim.py (ciz(): kutu/iz no/FPS/sağlayıcı bindirmesi, VideoYazici MP4, MjpegSunucu), `calistir --video --mjpeg`
-- Sıradaki adım kullanacak: uygulama.calistir döngüsü (çıkış kanalları buraya eklenir), Sonuc.izler
-- Çalıştır: `python3 -m gemscout calistir --kaynak /tmp/kayan --video /tmp/demo.mp4` (kayan pencere: 19 FPS, çizim 4.9 ms, x86)
-- Karar: ekran çıktısı yerine MJPEG (pip opencv headless, GUI yok)
-- Açık/sorun: yayalar küçük ölçekte hâlâ kaçıyor (insan AP 0.13)
-
 ### faz-3/04 — bitti (f944d62)
 - Ne var: src/gemscout/yayin.py (mesaj(): kare başına JSON, UdpYayin), `calistir --udp adres:port`
 - Sıradaki adım kullanacak: README'de çıkış biçimi; kartta yer istasyonuna yayın denemesi (05)
@@ -67,3 +60,10 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh`
 - Karar: yok
 - Açık/sorun: kart/kamera adımları (faz-2/04, faz-3/05, faz-4/02, 04) SAHIP #2–#4, #6/#7 bekliyor
+
+### faz-4/01 — bitti (bu commit)
+- Ne var: README tüm bölümler (durum, düzenek planı, metrik gerekçesi, katkı, YZ araçları, CI ve uygulama hattı sayıları)
+- Sıradaki adım kullanacak: README "Demo videosu" bölümü (03), "Donanım düzeneği" fotoğraf yeri (04)
+- Çalıştır: `python3 olcum/kontrol.py --takim gemscout` (uygun)
+- Karar: yok
+- Açık/sorun: kart sütunları ve düzenek fotoğrafı yok (kart bekleniyor); README bunu açıkça yazıyor
