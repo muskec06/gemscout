@@ -41,6 +41,7 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 ## Denendi, olmadı (en çok 5 satır)
 - Test seti: yalnız yazar takma adı + küçük kutu filtresiyle araç görüntüsü çok az (2); araç kutusu sınırı %10'a, en az kutu 1'e çekildi.
 - Open Images 'Aerial photography'/'Bird's-eye view' etiketli + hedefli 23 görüntü; kurallardan 0'ı geçiyor (K-020).
+- Ayrım denetimi yalnız aHash ile 39 bin parçada yanlış alarm verdi (K-028).
 - Kaggle: doğrulanmamış hesapta internet yok; uv sistem Python'una (3.13) kurdu; Kaggle VisDrone kopyasında val yok, train iç içe (hepsi düzeltildi).
 
 ## Devir notları (son 3)

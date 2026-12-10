@@ -84,3 +84,20 @@ def test_ayrim_yakin_kopya_bulur(tmp_path):
     assert ad.main(argv) == 0
     cv2.imwrite(str(tmp_path / "egitim" / "a_kopya.png"), cv2.GaussianBlur(a, (3, 3), 0))
     assert ad.main(argv) == 1
+
+
+def test_ayrim_duz_alan_yanlis_alarmi_elenir(tmp_path):
+    cv2 = pytest.importorskip("cv2")
+    for klasor in ("test", "egitim"):
+        (tmp_path / klasor).mkdir()
+    duz = np.full((160, 170, 3), 50, np.uint8)
+    duz[:, :80] = 200
+    serit = duz.copy()
+    for x in range(0, 80, 20):  # sol yarıda 10 px'lik şeritler: ortalama yine 200
+        serit[:, x : x + 10] = 150
+        serit[:, x + 10 : x + 20] = 250
+    cv2.imwrite(str(tmp_path / "test" / "a.png"), serit)
+    cv2.imwrite(str(tmp_path / "egitim" / "b.png"), duz)
+    assert ad.ahash(tmp_path / "test" / "a.png") == ad.ahash(tmp_path / "egitim" / "b.png")
+    argv = ["--test", str(tmp_path / "test"), "--egitim", str(tmp_path / "egitim")]
+    assert ad.main(argv) == 0  # aHash aynı, dHash farklı → kopya değil

@@ -1,7 +1,9 @@
 """Test seti ile eğitim görüntüleri arasında yakın kopya olmadığını denetler (algısal özet).
 
-Her görüntünün 64 bitlik ortalama özeti (aHash, 8×8 gri) çıkarılır; test ve eğitim kümeleri
-arasındaki en küçük Hamming uzaklığı ESIK'in altındaysa çakışma sayılır ve 1 ile çıkılır.
+İki aşama: 64 bitlik ortalama özette (aHash, 8×8 gri) en yakın eğitim görüntüsü ESIK içindeyse
+aday olur; aday 256 bitlik fark özetiyle (dHash, 17×16 yatay gradyan) de DHASH_ESIK içindeyse
+çakışma sayılır ve 1 ile çıkılır. dHash, düz alanlarda (gökyüzü, yol) aHash'in verdiği yanlış
+alarmları eler; yeniden boyutlanmış ya da sıkıştırılmış gerçek kopyalar iki aşamayı da geçer.
 Kullanım: python3 training/ayrim_denetle.py --test test-seti/goruntuler --egitim veri/train/images
 """
 
@@ -13,7 +15,8 @@ from pathlib import Path
 
 import numpy as np
 
-ESIK = 5  # ≤ 5 bit fark: yakın kopya kabul edilir
+ESIK = 5  # aHash: ≤ 5 bit fark aday
+DHASH_ESIK = 26  # dHash: 256 bitin ≤ %10'u farklıysa kopya
 UZANTILAR = (".jpg", ".jpeg", ".png")
 
 
@@ -26,6 +29,14 @@ def ahash(yol: Path) -> int:
     k = cv2.resize(g, (8, 8), interpolation=cv2.INTER_AREA).astype(np.float64)
     bitler = (k > k.mean()).flatten()
     return int("".join("1" if b else "0" for b in bitler), 2)
+
+
+def dhash(yol: Path) -> np.ndarray:
+    import cv2
+
+    g = cv2.imread(str(yol), cv2.IMREAD_GRAYSCALE)
+    k = cv2.resize(g, (17, 16), interpolation=cv2.INTER_AREA).astype(np.int16)
+    return (k[:, 1:] > k[:, :-1]).flatten()
 
 
 def ozetler(klasor: Path) -> dict[str, int]:
@@ -59,8 +70,19 @@ def main(argv: list[str] | None = None) -> int:
     for k in a.egitim:
         egitim.update({f"{k.name}/{ad}": o for ad, o in ozetler(k).items()})
     eslesme = en_yakin(test, egitim)
-    cakisan = [e for e in eslesme if e[0] <= ESIK]
+    yollar = {f"{k.name}/{y.name}": y for k in a.egitim for y in Path(k).rglob("*")}
+    t_yol = {y.name: y for y in Path(a.test).rglob("*")}
+    cakisan = []
+    for e in eslesme:
+        if e[0] > ESIK:
+            continue
+        fark = int(np.count_nonzero(dhash(t_yol[e[1]]) != dhash(yollar[e[2]])))
+        if fark <= DHASH_ESIK:
+            cakisan.append(e)
+        else:
+            print(json.dumps({"aday_elendi": list(e), "dhash_fark": fark}, ensure_ascii=False))
     print(json.dumps({"test": len(test), "egitim": len(egitim), "esik": ESIK,
+                      "dhash_esik": DHASH_ESIK,
                       "en_kucuk_uzaklik": eslesme[0][0] if eslesme else None,
                       "cakisan": [list(e) for e in cakisan[:10]]}, ensure_ascii=False))
     return 1 if cakisan else 0
