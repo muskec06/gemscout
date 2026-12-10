@@ -39,7 +39,7 @@ Geliştirme ortamı (PC/CI): `bash takimlar/gemscout/gelistirme/kur.sh` ve `bash
 - **Görev türü:** Nesne tespiti (sınıflar: insan, araç) + takip.
 - **Başarım metriği ve gerekçesi:** mAP@0.5 (COCO tarzı 101 noktalı AP, sınıf ortalaması). Uçuş/sürüş görevinde önemli olan nesnenin bulunması ve kabaca konumlanmasıdır; 0.5 IoU eşiği küçük ve uzak nesnelerde kutu sınırı belirsizliğini cezalandırmadan tespit kalitesini ölçer. Ek metrikler: mAP@0.5:0.95, precision, recall, FPS, gecikme.
 - **Eğitim verisi:** VisDrone2019-DET train (doğrulama: val) — İHA'dan çekilmiş kentsel görüntüler; 10 sınıf insan (pedestrian, people) ve araç (car, van, truck, bus, motor) olarak birleştirilir, yok sayılan bölgeler maskelenir (`training/visdrone_donustur.py`, YOLO + COCO JSON). Lisansı belirsiz olduğu için yalnız eğitimde kullanılır, repoda yayımlanmaz; not defteri kendisi indirir. Test setiyle yakın kopya olmadığı `training/ayrim_denetle.py` (algısal özet) ile denetlenir.
-- **Test verisi:** `test-seti/`: Open Images V7 doğrulama ve test bölümlerinden 40 görüntü (640 px), sınıflar insan/araç, YOLO etiketleri ([Test Seti Biçimleri](https://docs.t3gemstone.org/tr/competitions/t3-gemstone-challenge/edge-ai/test-set-formats)). `training/test_seti_hazirla.py` ile belirlenimci olarak seçilir; çocuk, yakın yüz, okunur plaka ve kişi adı içeren görüntüler kuralla ve gözle elenir (`training/test_seti_elenen.txt`). Eğitim verisi (VisDrone) farklı kaynaktır. Atıflar: [test-seti/atif.md](test-seti/atif.md). Bu ilk test seti sokak seviyesindedir; hava görüntülü asıl test seti faz 1'de.
+- **Test verisi:** `test-seti/`: Mendeley Data "Drone Imagery Object Detection - YOLO" (Litvanya, 13 drone videosu, 45–90 m) kümesinden 193 kare (640×360), sınıflar insan (pedestrian) / araç (car, bus, truck), YOLO etiketleri ([Test Seti Biçimleri](https://docs.t3gemstone.org/tr/competitions/t3-gemstone-challenge/edge-ai/test-set-formats)). `training/test_seti_mendeley.py` ile belirlenimci seçilir: her videodan eşit aralıklı kareler, yaya içeren videolarda yaya içeren karelerden iki kat (kutular: 491 insan, 6019 araç). Görüntüler gözle denetlendi; yüksekten çekim olduğundan yüz ve plaka okunmaz. Eğitim verisi (VisDrone, Çin) farklı kaynaktır; `egit.sh` eğitimden önce `training/ayrim_denetle.py` ile yakın kopya denetler. Atıf: [test-seti/atif.md](test-seti/atif.md). Faz 0'daki 40 görüntülük sokak seviyesi küme (`training/test_seti_hazirla.py`, Open Images) yerini buna bıraktı.
 - **Eğitim süreci:** `training/egit.sh` (yerel GPU) ve onu çağıran `training/gemscout_egitim.ipynb` (Colab, T4): TI edgeai-mmdetection (sabit commit), Python 3.10 sanal ortamı, torch 2.4.0, mmcv 2.2.0; `training/yolox_tiny_lite_gemscout.py` yapılandırmasıyla TI COCO ağırlıklarından 2 sınıfa ince ayar (416×416, 30 epoch, en iyi doğrulama mAP'li checkpoint), `torch2onnx` ile ONNX + TIDL prototxt. Eğitim kartta yapılmaz; internet gerektirir. CPU kuru koşusu oturumda doğrulandı (sentetik 4 görüntü, 1 epoch); asıl eğitim sonucu henüz yok.
 - **Hızlandırıcıya derleme:** Faz 2'de (TI edgeai araçları, TIDL 11.0).
 - **Hızlandırıcıda / CPU'da çalışan kısım:** Faz 2'de ölçülüp yazılacak. Kod, TIDL sağlayıcısı yoksa CPU'ya düşer ve bunu `sonuc.json` → `ek_metrikler.tidl_kullanildi` ile bildirir.
@@ -49,19 +49,19 @@ Geliştirme ortamı (PC/CI): `bash takimlar/gemscout/gelistirme/kur.sh` ve `bash
 
 Ölçüm: `python3 olcum/calistir.py --takim gemscout` → `sonuc.json`. Ortam yanında yazılıdır; kart ölçümleri faz 2–4'te eklenecek.
 
-| | x86 CPU — geliştirme konteyneri (4 çekirdek Xeon) | x86 CPU — GitHub Actions ubuntu-22.04 | arm64 CPU — GitHub Actions ubuntu-22.04-arm |
-|---|---|---|---|
-| mAP@0.5 | 0.4145 | 0.4145 | 0.4145 |
-| mAP@0.5:0.95 | 0.273 | 0.273 | 0.273 |
-| AP@0.5 insan / araç | 0.2667 / 0.5623 | 0.2667 / 0.5623 | 0.2667 / 0.5623 |
-| Precision / recall (skor ≥ 0.3, IoU 0.5) | 0.6703 / 0.2596 | 0.6703 / 0.2596 | 0.6703 / 0.2596 |
-| FPS | 63.2 | 24.1 | 23.5 |
-| Gecikme ortalama / p95 (ms) | 15.8 / 18.6 | 41.5 / 42.5 | 42.5 / 43.1 |
-| Hızlandırıcı | yok (`tidl_kullanildi` = 0) | yok | yok |
+| | x86 CPU — geliştirme konteyneri (4 çekirdek Xeon) |
+|---|---|
+| mAP@0.5 | 0.0519 |
+| mAP@0.5:0.95 | 0.027 |
+| AP@0.5 insan / araç | 0.0003 / 0.1035 |
+| Precision / recall (skor ≥ 0.3, IoU 0.5) | 0.8482 / 0.0395 |
+| FPS | 55.0 |
+| Gecikme ortalama / p95 (ms) | 18.2 / 23.0 |
+| Hızlandırıcı | yok (`tidl_kullanildi` = 0) |
 
-Model: ince ayarsız COCO ön-eğitimli YOLOX-tiny-lite; onnxruntime CPU. CI değerleri 4018a70 commit'indeki koşunun `sonuc.json`'undan (iş akışı notu).
+Model: ince ayarsız COCO ön-eğitimli YOLOX-tiny-lite; onnxruntime CPU. Test seti: 193 karelik hava kümesi. COCO modeli yukarıdan görülen küçük nesnelerde zayıf; ince ayarlı model (VisDrone) faz 1/04'te bu tabloya eklenecek. Gecikme yalnız model çağrısını ölçer (ön/son işleme hariç).
 
-Test seti 40 görüntülük ilk (sokak seviyesi) kümedir; gecikme yalnız model çağrısını ölçer (ön/son işleme hariç). Hızlandırıcılı ve yalnız CPU karşılaştırması kart ölçümleriyle eklenecek.
+Önceki ölçüm (faz 0, 40 görüntülük sokak seviyesi küme, aynı model): mAP@0.5 0.4145 — x86 geliştirme konteyneri, GitHub Actions x86 ve arm64'te aynı; FPS 63.2 / 24.1 / 23.5 (4018a70).
 
 ## Demo videosu
 
@@ -85,5 +85,6 @@ Claude Code: kod, test, belge yazımı ve geliştirme planının yürütülmesi.
 - **Üçüncü taraf model, veri seti ve kütüphaneler:**
   - TI edgeai-modelzoo YOLOX-tiny-lite ağırlıkları — BSD-3-Clause (Texas Instruments); YOLOX ve MMDetection kodu — Apache-2.0.
   - Eğitimde (repoda değil, betik indirir): TI edgeai-tensorlab — edgeai-mmdetection ve edgeai-mmdeploy (BSD-3-Clause TI + Apache-2.0 OpenMMLab), edgeai-modeloptimization/torchmodelopt (BSD-3-Clause TI); PyTorch (BSD-3-Clause), MMCV/MMEngine (Apache-2.0); VisDrone2019-DET (lisans belirtilmemiş; yalnız eğitim, yayımlanmaz).
-  - Open Images V7 — etiketler CC BY 4.0 (Google LLC), görüntüler CC BY 2.0 (görüntü başına atıf: [test-seti/atif.md](test-seti/atif.md)).
+  - Test seti: Kömürcü, Kürşat (2024), "Drone Imagery Object Detection - YOLO", Mendeley Data, V1, doi: 10.17632/2x835nv2nh.1 — CC BY 4.0; değişiklikler: kare seçimi, sınıf birleştirme, 640 piksele küçültme ([test-seti/atif.md](test-seti/atif.md)).
+  - Open Images V7 (faz 0 test seti, artık repoda değil; betik `training/test_seti_hazirla.py`) — etiketler CC BY 4.0, görüntüler CC BY 2.0.
   - onnxruntime (MIT), NumPy (BSD-3-Clause), OpenCV (Apache-2.0).
