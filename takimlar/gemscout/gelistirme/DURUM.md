@@ -23,7 +23,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | [faz-2/04-kartta-olcum](adimlar/faz-2/04-kartta-olcum.md) (faz 2'den) | ertelendi (SAHIP #3/#6 ya da #7) | |
 | [01-kamera-hatti](adimlar/faz-3/01-kamera-hatti.md) | bitti | 53759c3 |
 | [02-takip](adimlar/faz-3/02-takip.md) | bitti | 64ee8a4 |
-| [03-goruntu-cikti](adimlar/faz-3/03-goruntu-cikti.md) | bitti | (bu commit) |
+| [03-goruntu-cikti](adimlar/faz-3/03-goruntu-cikti.md) | bitti | 274c3f7 |
 | [04-mavlink-cikisi](adimlar/faz-3/04-mavlink-cikisi.md) | bekliyor | |
 | [05-kartta-uygulama](adimlar/faz-3/05-kartta-uygulama.md) | bekliyor (kart + kamera) | |
 | [06-faz3-kapisi](adimlar/faz-3/06-faz3-kapisi.md) | bekliyor | |
@@ -60,7 +60,7 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Karar: yok (eşikler ByteTrack varsayılanları: 0.5/0.1, yeni iz 0.6, 30 kare kayıp)
 - Açık/sorun: etiketli takip verisi yok; kayan pencere benzetiminde (60 kare, ~124 nesne) 112 iz ≥55 kare kesintisiz, takip 4.5 ms/kare (x86)
 
-### faz-3/03 — bitti (bu commit)
+### faz-3/03 — bitti (274c3f7)
 - Ne var: src/gemscout/cizim.py (ciz(): kutu/iz no/FPS/sağlayıcı bindirmesi, VideoYazici MP4, MjpegSunucu), `calistir --video --mjpeg`
 - Sıradaki adım kullanacak: uygulama.calistir döngüsü (çıkış kanalları buraya eklenir), Sonuc.izler
 - Çalıştır: `python3 -m gemscout calistir --kaynak /tmp/kayan --video /tmp/demo.mp4` (kayan pencere: 19 FPS, çizim 4.9 ms, x86)
