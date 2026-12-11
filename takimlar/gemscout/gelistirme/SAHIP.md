@@ -11,7 +11,7 @@ işlerdir; her faz kapısında durumu sorulur. Abonelik gerekmez.
 | 4 | T3 Gemstone Forum üyeliği; profil bağlantısını DURUM'a yazdır | 12 Ara | bekliyor |
 | 5 | Eğitim: Kaggle telefon doğrulaması (oturum eğitimi Kaggle GPU'sunda yaptı) | 13 Ara | bitti |
 | 6 | Uzaktan kart bağlantı bilgisi geldiğinde oturuma haber ver (bilgiyi repoya yazma) | 15 Ara | bekliyor |
-| 7 | Kart gelince: referans imajı yaz, `sudo python3 olcum/calistir.py --takim gemscout`, çıktıyı oturuma ver | 18 Ara | bekliyor |
+| 7 | Kart gelince: referans imajı (Minimal v2026.1) Gem-Imager ile eMMC'ye yaz (DFU; jüri ortamı da eMMC), t3-gem-o1-edgeai + overlay kur, `sudo python3 olcum/calistir.py --takim gemscout`, çıktıyı oturuma ver | 18 Ara | bekliyor |
 | 8 | Kendi test çekimi (isteğe bağlı ama önerilir): yüksek noktadan araç/yaya, 50–100 kare; yüz ve plaka görünmeyecek uzaklıkta | 18 Ara | bekliyor |
 | 9 | Demo videosu: 30–90 sn kesintisiz çekim, YouTube'a yükle; senaryo: [demo-senaryosu.md](demo-senaryosu.md) | 19 Ara | bekliyor |
 | 10 | Başvuru formu: https://mth.tc/T3GemstoneChallenge | 20 Ara | bekliyor |
