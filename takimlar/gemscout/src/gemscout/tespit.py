@@ -70,7 +70,7 @@ class Dedektor:
     def __init__(
         self,
         model_yolu: str | Path = VARSAYILAN_MODEL,
-        girdi_boyutu: int = 416,
+        girdi_boyutu: int | None = None,
         nms_esigi: float = 0.65,
         oturum: Oturum | None = None,
         esleme: dict[int, int] | None = None,
@@ -81,8 +81,17 @@ class Dedektor:
         self.esleme = esleme if esleme is not None else esleme_sec(model_yolu)
         self.parcalar = parcalar  # (yatay, dikey) parça sayısı; (1, 1) = tüm kare
         self.ortusme = ortusme
-        self.girdi_boyutu = girdi_boyutu
+        # Verilmezse modelin giriş boyutu (416 ya da 640, K-035) ONNX'ten okunur.
+        self.girdi_boyutu = girdi_boyutu or self._model_girdisi(self.oturum)
         self.nms_esigi = nms_esigi
+
+    @staticmethod
+    def _model_girdisi(oturum, varsayilan: int = 416) -> int:
+        try:
+            boyut = oturum.oturum.get_inputs()[0].shape[-1]
+        except AttributeError:  # testlerdeki sahte oturumlar
+            return varsayilan
+        return boyut if isinstance(boyut, int) else varsayilan
 
     def tespit_et(self, goruntu: np.ndarray) -> tuple[np.ndarray, float]:
         """Tahminleri ve yalnız model çağrılarının toplam süresini (ms) döndürür.

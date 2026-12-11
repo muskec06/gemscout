@@ -3,7 +3,7 @@
 Her oturum aşağıdaki tabloda ilk "bekliyor" ya da "kısmi" adımı yapar.
 Kurallar: ../CLAUDE.md → "Oturum düzeni".
 
-**Sıradaki adım:** [faz-4/05-k003-durumu](adimlar/faz-4/05-k003-durumu.md) (19 Ara'da; kart adımları ertelendi) (faz-2/04 kart bekliyor)
+**Sıradaki adım:** [faz-4/01b-insan-640](adimlar/faz-4/01b-insan-640.md) (Kaggle eğitimi sürüyor; 05 19 Ara'da) (faz-2/04 kart bekliyor)
 **Son teslim:** 20 Aralık 2026 23.59 TSİ (değişmez)
 
 ## Fazlar
@@ -21,6 +21,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | Adım | Durum | Commit |
 | --- | --- | --- |
 | [01-readme-tamami](adimlar/faz-4/01-readme-tamami.md) | bitti | 38031d5 |
+| [01b-insan-640](adimlar/faz-4/01b-insan-640.md) | kısmi (Kaggle eğitimi) | |
 | [03-demo-senaryosu](adimlar/faz-4/03-demo-senaryosu.md) | bitti | 59ae299 |
 | [05-k003-durumu](adimlar/faz-4/05-k003-durumu.md) | bekliyor (forum yanıtı ya da 19 Ara) | |
 | [faz-2/04-kartta-olcum](adimlar/faz-2/04-kartta-olcum.md) (faz 2'den) | ertelendi (kart: SAHIP #6/#7) | |

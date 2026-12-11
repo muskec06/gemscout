@@ -7,7 +7,7 @@
 #   CIHAZ=cpu KURU=1 bash takimlar/gemscout/training/egit.sh # CPU kuru koşu: VisDrone'un ilk 4
 #                                                           #   görüntüsü, 1 epoch, batch 2
 # Değişkenler: IS (çalışma dizini, varsayılan ~/gemscout-egitim), EPOCH (yapılandırmadan), BATCH (16),
-#   PARCA (0 | 640: parçalı eğitim),
+#   PARCA (0 | 640: parçalı eğitim), GIRDI (416 | 640: model girişi; 640 yalnız parçalı, K-035),
 #   CIHAZ (cu121 | cpu), KURU (1 → 4 görüntü, 1 epoch, batch 2), VISDRONE_TRAIN/VISDRONE_VAL (indirme yerine).
 # Gereken: git, curl, uv (yoksa pip ile kurulur), ~10 GB disk. İnternet gerekir (yalnız eğitimde;
 # çıkarım ve degerlendir.sh internetsizdir).
@@ -17,7 +17,10 @@ BURASI="$(cd "$(dirname "$0")" && pwd)"
 IS="${IS:-$HOME/gemscout-egitim}"
 EPOCH="${EPOCH:-}"  # boşsa yapılandırmadaki değer
 PARCA="${PARCA:-0}"  # >0: VisDrone parçalı (piksel) ve parçalı yapılandırma (K-027)
-if [ "$PARCA" -gt 0 ]; then YAPI=yolox_tiny_lite_gemscout_parca; else YAPI=yolox_tiny_lite_gemscout; fi
+GIRDI="${GIRDI:-416}"
+if [ "$PARCA" -gt 0 ] && [ "$GIRDI" = 640 ]; then YAPI=yolox_tiny_lite_gemscout_640
+elif [ "$PARCA" -gt 0 ]; then YAPI=yolox_tiny_lite_gemscout_parca
+else YAPI=yolox_tiny_lite_gemscout; fi
 BATCH="${BATCH:-16}"
 CIHAZ="${CIHAZ:-cu121}"
 KURU="${KURU:-0}"

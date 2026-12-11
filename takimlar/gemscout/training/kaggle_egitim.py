@@ -13,6 +13,7 @@ from pathlib import Path
 
 REPO = "https://github.com/muskec06/gemscout.git"
 PARCA = "640"  # parçalı eğitim (K-027); "0" = tüm kare
+GIRDI = "640"  # model girişi (K-035); "416" = v2
 
 
 def bolum_bul(adlar: tuple[str, ...], kok: Path = Path("/kaggle/input")) -> Path:
@@ -33,6 +34,7 @@ def main() -> None:
         os.environ,
         IS=str(is_dizini),
         PARCA=PARCA,
+        GIRDI=GIRDI,
         CIHAZ="cu121",
         VISDRONE_TRAIN=str(bolum_bul(("VisDrone2019-DET-train",))),
         # Kaggle kopyasında val yoksa test-dev (etiketli) doğrulama için kullanılır
