@@ -21,7 +21,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | Adım | Durum | Commit |
 | --- | --- | --- |
 | [01-readme-tamami](adimlar/faz-4/01-readme-tamami.md) | bitti | 38031d5 |
-| [01b-insan-640](adimlar/faz-4/01b-insan-640.md) | bitti | (bu commit) |
+| [01b-insan-640](adimlar/faz-4/01b-insan-640.md) | bitti | dc6c263 |
 | [03-demo-senaryosu](adimlar/faz-4/03-demo-senaryosu.md) | bitti | 59ae299 |
 | [05-k003-durumu](adimlar/faz-4/05-k003-durumu.md) | bekliyor (forum yanıtı ya da 19 Ara) | |
 | [faz-2/04-kartta-olcum](adimlar/faz-2/04-kartta-olcum.md) (faz 2'den) | ertelendi (kart: SAHIP #6/#7) | |
@@ -63,7 +63,7 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Karar: kart yoksa PC çekimi "kartta" gibi gösterilmez (kurgusuz koşulu)
 - Açık/sorun: kart + kamera (SAHIP #2, #7)
 
-### faz-4/01b-insan-640 — bitti ((bu commit))
+### faz-4/01b-insan-640 — bitti ((dc6c263))
 - Ne var: model/yolox_tiny_lite_gemscout_640.onnx (v3, varsayılan) + model/tidl/yolox_tiny_lite_gemscout_640/; katman-dokumu.md v3 (7.6 GMAC); README tabloları
 - Sonuç: 2×1 mAP@0.5 TIDL emülasyonu 0.541→0.583, insan 0.128→0.196; x86 CPU 0.520→0.566 (FPS 33.5→13.8)
 - Sıradaki adım kullanacak: kartta v3 ve v2 2×1 hızı (faz-2/04); yetmezse `--model model/yolox_tiny_lite_gemscout.onnx`
