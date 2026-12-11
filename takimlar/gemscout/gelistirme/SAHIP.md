@@ -6,7 +6,7 @@ işlerdir; her faz kapısında durumu sorulur. Abonelik gerekmez.
 | # | İş | Son tarih | Durum |
 | --- | --- | --- | --- |
 | 1 | Fork'ta GitHub Actions'ı etkinleştir (Actions sekmesi → etkinleştir) | 10 Ara | bitti |
-| 2 | T3 Gemstone O1 kartı + güç adaptörü + kamera (USB UVC kamera en risksiz; MIPI CSI isteğe bağlı) siparişi | 10 Ara | bekliyor |
+| 2 | T3 Gemstone O1 kartı + güç adaptörü + kamera (USB UVC kamera en risksiz; MIPI CSI isteğe bağlı) siparişi | 10 Ara | kart sipariş edildi (11 Ara); kamera ve güç teyit edilecek |
 | 3 | Uzaktan erişim talebi: support@t3gemstone.org, takım adı gemscout | 10 Ara | bekliyor |
 | 4 | T3 Gemstone Forum üyeliği; profil bağlantısını DURUM'a yazdır | 12 Ara | bekliyor |
 | 5 | Eğitim: Kaggle telefon doğrulaması (oturum eğitimi Kaggle GPU'sunda yaptı) | 13 Ara | bitti |
