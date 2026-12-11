@@ -25,4 +25,4 @@ Lisans: Texas Instruments'ın eğittiği edgeai-modelzoo modelleri BSD-3-Clause
 Apache-2.0. BSD-3-Clause bildirimi: [LICENSE-ti-modelzoo.txt](LICENSE-ti-modelzoo.txt) (edgeai-modelzoo `LICENSE.md`).
 Apache-2.0 metni: https://www.apache.org/licenses/LICENSE-2.0
 
-v3 adayı (K-035): `yolox_tiny_lite_gemscout_640.onnx` + `.prototxt` — 640×640 giriş, VisDrone 640 px parçalarıyla TI COCO ağırlıklarından 8 epoch (Kaggle T4, ~3 sa 10 dk). TIDL derlemesi ve emülasyon ölçümü sürüyor; karar verilene kadar varsayılan v2'dir.
+**Varsayılan model v3 (K-035, K-036):** `yolox_tiny_lite_gemscout_640.onnx` + `.prototxt` — 640×640 giriş, VisDrone 640 px parçalarıyla TI COCO ağırlıklarından 8 epoch (Kaggle T4, 2026-12-11, eğitim ~3 sa 10 dk; `GIRDI=640`, `training/yolox_tiny_lite_gemscout_640.py`). TIDL artefaktları `tidl/yolox_tiny_lite_gemscout_640/`, aynı komutlarla `--girdi-boyutu 640` ve kalibrasyon parçaları 640 px. v2 (`yolox_tiny_lite_gemscout.onnx`, 416 giriş) ve artefaktları yedek olarak kalır: kartta hız yetmezse `--model model/yolox_tiny_lite_gemscout.onnx`.

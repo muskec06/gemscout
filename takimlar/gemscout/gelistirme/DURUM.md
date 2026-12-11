@@ -3,7 +3,7 @@
 Her oturum aşağıdaki tabloda ilk "bekliyor" ya da "kısmi" adımı yapar.
 Kurallar: ../CLAUDE.md → "Oturum düzeni".
 
-**Sıradaki adım:** [faz-4/01b-insan-640](adimlar/faz-4/01b-insan-640.md) (Kaggle eğitimi sürüyor; 05 19 Ara'da) (faz-2/04 kart bekliyor)
+**Sıradaki adım:** kart gelince [faz-2/04](adimlar/faz-2/04-kartta-olcum.md) (kart sipariş edildi; imaj eMMC'ye); [05](adimlar/faz-4/05-k003-durumu.md) 19 Ara'da
 **Son teslim:** 20 Aralık 2026 23.59 TSİ (değişmez)
 
 ## Fazlar
@@ -21,7 +21,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | Adım | Durum | Commit |
 | --- | --- | --- |
 | [01-readme-tamami](adimlar/faz-4/01-readme-tamami.md) | bitti | 38031d5 |
-| [01b-insan-640](adimlar/faz-4/01b-insan-640.md) | kısmi (Kaggle eğitimi) | |
+| [01b-insan-640](adimlar/faz-4/01b-insan-640.md) | bitti | (bu commit) |
 | [03-demo-senaryosu](adimlar/faz-4/03-demo-senaryosu.md) | bitti | 59ae299 |
 | [05-k003-durumu](adimlar/faz-4/05-k003-durumu.md) | bekliyor (forum yanıtı ya da 19 Ara) | |
 | [faz-2/04-kartta-olcum](adimlar/faz-2/04-kartta-olcum.md) (faz 2'den) | ertelendi (kart: SAHIP #6/#7) | |
@@ -45,15 +45,9 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Open Images 'Aerial photography'/'Bird's-eye view' etiketli + hedefli 23 görüntü; kurallardan 0'ı geçiyor (K-020).
 - Ayrım denetimi yalnız aHash ile 39 bin parçada yanlış alarm verdi (K-028).
 - Kaggle: doğrulanmamış hesapta internet yok; uv sistem Python'una (3.13) kurdu; Kaggle VisDrone kopyasında val yok, train iç içe (hepsi düzeltildi).
+- Sınıf eşlemesi dosya adından (`gemscout` geçmeli): Kaggle'dan inen `model.onnx` COCO sanıldı, araç AP 0 çıktı; yeniden adlandırınca düzeldi.
 
 ## Devir notları (son 3)
-
-### faz-3/06 — bitti (758c573)
-- Ne var: faz 3 kontrol listesi tamam (CI x86+arm64 yeşil; calistir: kaynak → tespit → takip → MP4/MJPEG/UDP; 70 test); faz 4 adımları; gecmis/faz-3.md
-- Sıradaki adım kullanacak: README bölümleri, gelistirme/katman-dokumu.md, emülasyon/CPU tabloları
-- Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh`
-- Karar: yok
-- Açık/sorun: kart/kamera adımları (faz-2/04, faz-3/05, faz-4/02, 04) SAHIP #2–#4, #6/#7 bekliyor
 
 ### faz-4/01 — bitti (38031d5)
 - Ne var: README tüm bölümler (durum, düzenek planı, metrik gerekçesi, katkı, YZ araçları, CI ve uygulama hattı sayıları)
@@ -68,3 +62,11 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Çalıştır: —
 - Karar: kart yoksa PC çekimi "kartta" gibi gösterilmez (kurgusuz koşulu)
 - Açık/sorun: kart + kamera (SAHIP #2, #7)
+
+### faz-4/01b-insan-640 — bitti ((bu commit))
+- Ne var: model/yolox_tiny_lite_gemscout_640.onnx (v3, varsayılan) + model/tidl/yolox_tiny_lite_gemscout_640/; katman-dokumu.md v3 (7.6 GMAC); README tabloları
+- Sonuç: 2×1 mAP@0.5 TIDL emülasyonu 0.541→0.583, insan 0.128→0.196; x86 CPU 0.520→0.566 (FPS 33.5→13.8)
+- Sıradaki adım kullanacak: kartta v3 ve v2 2×1 hızı (faz-2/04); yetmezse `--model model/yolox_tiny_lite_gemscout.onnx`
+- Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh`
+- Karar: K-036
+- Açık/sorun: Kaggle eğitimi 3 sa 10 dk; TIDL 640 derlemesi PC'de ~2 sa (20 kalibrasyon turu)

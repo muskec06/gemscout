@@ -12,7 +12,7 @@ from .veri import COCO_ESLEME, KIMLIK_ESLEME, letterbox
 
 MODEL_DIZINI = Path(__file__).resolve().parents[2] / "model"
 # İnce ayarlı 2 sınıflı model (K-026); hazır COCO modeli karşılaştırma için repoda kalır
-VARSAYILAN_MODEL = MODEL_DIZINI / "yolox_tiny_lite_gemscout.onnx"
+VARSAYILAN_MODEL = MODEL_DIZINI / "yolox_tiny_lite_gemscout_640.onnx"  # v3 (K-036)
 HAZIR_MODEL = MODEL_DIZINI / "yolox_tiny_lite_416x416_20220217.onnx"
 
 

@@ -36,55 +36,55 @@ PYTHONPATH=takimlar/gemscout/src python3 -m gemscout calistir --kaynak /dev/vide
 sudo python3 olcum/calistir.py --takim gemscout
 ```
 
-`calistir.py` bu iki adımı kendisi yapar (`requirements.txt`, sonra `kurulum.sh`). Kartta TIDL sağlayıcılı onnxruntime referans imajdan gelir; `model/tidl/yolox_tiny_lite_gemscout/` artefaktları kendiliğinden kullanılır (`GEMSCOUT_TIDL_ARTIFACTS` ile değiştirilebilir). Sağlayıcı yoksa ya da artefakt açılamazsa CPU'ya düşülür ve `sonuc.json` → `ek_metrikler.tidl_kullanildi` = 0 olur.
+`calistir.py` bu iki adımı kendisi yapar (`requirements.txt`, sonra `kurulum.sh`). Kartta TIDL sağlayıcılı onnxruntime referans imajdan gelir; varsayılan modelin `model/tidl/yolox_tiny_lite_gemscout_640/` artefaktları kendiliğinden kullanılır (`GEMSCOUT_TIDL_ARTIFACTS` ile değiştirilebilir). Sağlayıcı yoksa ya da artefakt açılamazsa CPU'ya düşülür ve `sonuc.json` → `ek_metrikler.tidl_kullanildi` = 0 olur.
 
 Geliştirme ortamı (PC/CI): `bash takimlar/gemscout/gelistirme/kur.sh` ve `bash takimlar/gemscout/gelistirme/denetle.sh`.
 
 ## Model
 
-- **Mimari:** YOLOX-tiny-lite, giriş 416×416 (TI model zoo, TIDL uyumlu "lite" varyantı; NMS grafikte). Yedek: YOLOX-nano-lite.
-- **Model biçimi:** ONNX (opset 17, IR 8); hızlandırıcı için TIDL 11_00_06_00 artefaktları (`model/tidl/`, INT8 + 10 katman 16 bit, 6.9 MB).
-- **Model dosyaları:** `model/yolox_tiny_lite_gemscout.onnx` (20 MB, ince ayarlı, varsayılan) ve TIDL için `.prototxt`; karşılaştırma için hazır COCO modeli `model/yolox_tiny_lite_416x416_20220217.onnx`. Kaynak ve SHA256: [model/README.md](model/README.md).
+- **Mimari:** YOLOX-tiny-lite, giriş 640×640 (v3; v2 416×416; TI model zoo, TIDL uyumlu "lite" varyantı; NMS grafikte). Yedek: YOLOX-nano-lite.
+- **Model biçimi:** ONNX (opset 17, IR 8); hızlandırıcı için TIDL 11_00_06_00 artefaktları (`model/tidl/<model>/`, INT8 + 10 katman 16 bit, 6.9 MB).
+- **Model dosyaları:** `model/yolox_tiny_lite_gemscout_640.onnx` (20 MB, ince ayarlı v3, varsayılan; K-036), yedek `model/yolox_tiny_lite_gemscout.onnx` (v2, 416 giriş; kartta hız yetmezse `--model` ile) ve TIDL için `.prototxt`'leri; karşılaştırma için hazır COCO modeli `model/yolox_tiny_lite_416x416_20220217.onnx`. Kaynak ve SHA256: [model/README.md](model/README.md).
 - **Görev türü:** Nesne tespiti (sınıflar: insan, araç) + takip (ByteTrack benzeri, `src/gemscout/takip.py`). Uygulama hattı: kaynak (USB/MIPI kamera, video, klasör) → 2×1 parçalı tespit → takip → bindirmeli MP4 / MJPEG yayını / UDP-JSON (`python3 -m gemscout calistir`).
 - **Başarım metriği ve gerekçesi:** mAP@0.5 (COCO tarzı 101 noktalı AP, sınıf ortalaması). Uçuş/sürüş görevinde önemli olan nesnenin bulunması ve kabaca konumlanmasıdır; 0.5 IoU eşiği küçük ve uzak nesnelerde kutu sınırı belirsizliğini cezalandırmadan tespit kalitesini ölçer. Sınıf ortalaması, sayıca az olan insan sınıfının (491 kutu, araç 6019) sonucu gizlenmesin diye seçildi. Ek metrikler: mAP@0.5:0.95, sınıf başına AP, precision/recall (skor ≥ 0.3), FPS, gecikme. Değerlendirme 2×1 parçalı taramayla yapılır (K-027, K-029): 1280×720 kare iki örtüşen parçaya bölünür; kamera hattında da aynı ayar kullanılır.
 - **Eğitim verisi:** VisDrone2019-DET train (doğrulama: val) — İHA'dan çekilmiş kentsel görüntüler; 10 sınıf insan (pedestrian, people) ve araç (car, van, truck, bus, motor) olarak birleştirilir, yok sayılan bölgeler maskelenir (`training/visdrone_donustur.py`, YOLO + COCO JSON). Lisansı belirsiz olduğu için yalnız eğitimde kullanılır, repoda yayımlanmaz; not defteri kendisi indirir. Test setiyle yakın kopya olmadığı `training/ayrim_denetle.py` (algısal özet) ile denetlenir.
 - **Test verisi:** `test-seti/`: Mendeley Data "Drone Imagery Object Detection - YOLO" (Litvanya, 13 drone videosu, 45–90 m) kümesinden 193 kare (özgün 1280×720, K-030), sınıflar insan (pedestrian) / araç (car, bus, truck), YOLO etiketleri ([Test Seti Biçimleri](https://docs.t3gemstone.org/tr/competitions/t3-gemstone-challenge/edge-ai/test-set-formats)). `training/test_seti_mendeley.py` ile belirlenimci seçilir: her videodan eşit aralıklı kareler, yaya içeren videolarda yaya içeren karelerden iki kat (kutular: 491 insan, 6019 araç). Görüntüler gözle denetlendi: 45–90 m'den tepeden çekim, en büyük yaya ~35 px'lik silüet; yüz ve plaka okunmaz. Eğitim verisi (VisDrone, Çin) farklı kaynaktır; `egit.sh` eğitimden önce `training/ayrim_denetle.py` ile yakın kopya denetler. Atıf: [test-seti/atif.md](test-seti/atif.md). Faz 0'daki 40 görüntülük sokak seviyesi küme (`training/test_seti_hazirla.py`, Open Images) yerini buna bıraktı.
-- **Eğitim süreci:** `training/egit.sh` (yerel GPU), onu çağıran `training/gemscout_egitim.ipynb` (Colab) ve `training/kaggle_egitim.py` (Kaggle Notebooks): TI edgeai-mmdetection (sabit commit), Python 3.10 sanal ortamı, torch 2.4.0, mmcv 2.2.0; `training/yolox_tiny_lite_gemscout.py` yapılandırmasıyla TI COCO ağırlıklarından 2 sınıfa ince ayar (416×416, çok ölçekli 320–512, 30 epoch, lr 0.002, EMA), `torch2onnx` ile ONNX + TIDL prototxt. Modeller Kaggle T4 GPU'da eğitildi (kurulum ~25 dk). v1: tüm kare (416'ya küçültülmüş), 30 epoch, 2 sa 23 dk; VisDrone test-dev doğrulaması bbox mAP@0.5 0.379. v2 (varsayılan, K-027): VisDrone küçültülmeden 640 px parçalara bölündü (39.581 parça, `PARCA=640`), 8 epoch, 2 sa 5 dk; parçalı test-dev doğrulaması bbox mAP@0.5 0.612, küçük nesne mAP 0.216 (v1: 0.085; doğrulama kümeleri farklı olduğundan doğrudan kıyaslanmaz). Eğitim kartta yapılmaz; internet gerektirir.
+- **Eğitim süreci:** `training/egit.sh` (yerel GPU), onu çağıran `training/gemscout_egitim.ipynb` (Colab) ve `training/kaggle_egitim.py` (Kaggle Notebooks): TI edgeai-mmdetection (sabit commit), Python 3.10 sanal ortamı, torch 2.4.0, mmcv 2.2.0; `training/yolox_tiny_lite_gemscout.py` yapılandırmasıyla TI COCO ağırlıklarından 2 sınıfa ince ayar (416×416, çok ölçekli 320–512, 30 epoch, lr 0.002, EMA), `torch2onnx` ile ONNX + TIDL prototxt. Modeller Kaggle T4 GPU'da eğitildi (kurulum ~25 dk). v1: tüm kare (416'ya küçültülmüş), 30 epoch, 2 sa 23 dk; VisDrone test-dev doğrulaması bbox mAP@0.5 0.379. v2 (K-027): VisDrone küçültülmeden 640 px parçalara bölündü (39.581 parça, `PARCA=640`), 8 epoch, 2 sa 5 dk; parçalı test-dev doğrulaması bbox mAP@0.5 0.612, küçük nesne mAP 0.216 (v1: 0.085; doğrulama kümeleri farklı olduğundan doğrudan kıyaslanmaz). v3 (varsayılan, K-035/K-036): aynı parçalar küçültülmeden 640×640 girişle (`GIRDI=640`, çok ölçekli 512–768), 8 epoch, 3 sa 10 dk; parçalı doğrulama bbox mAP@0.5 0.727, küçük nesne mAP 0.307. v1, v2 ve v3'ün üçü de TI COCO ağırlıklarından başlar (biri diğerinin devamı değildir). Eğitim kartta yapılmaz; internet gerektirir.
 - **Hızlandırıcıya derleme:** TI edgeai-tidl-tools 11_00_06_00 (kartın PSDK 11.00.00.06 sürümüyle eşleşir, K-031): `bash training/tidl_kur.sh`, `training/kalibrasyon_sec.py` (VisDrone train'den 64 parça), `training/tidl_derle.py` (INT8, asimetrik, uç katmanlar 16 bit; K-033). Artefaktlar `model/tidl/` altında; komutlar [model/README.md](model/README.md).
-- **Hızlandırıcıda / CPU'da çalışan kısım:** Modelin tamamı C7x/MMA'da: onnxruntime grafiğinin 269 düğümünün 269'u tek TIDL alt-grafiğinde (121 TIDL katmanı; 84 konvolüsyon işlemin %99.8'i; YOLOX kutu çözme + NMS dahil), çıkarım başına 3.2 GMAC; 10 katman 16 bit, gerisi INT8. ARM'de yalnız görüntü okuma, parçalara bölme, letterbox ve parça sonuçlarını birleştiren NMS kalır. Ayrıntı: [gelistirme/katman-dokumu.md](gelistirme/katman-dokumu.md) (`training/katman_dokumu.py`, derleme çıktısından). Kod, TIDL sağlayıcısı yoksa CPU'ya düşer ve bunu `sonuc.json` → `ek_metrikler.tidl_kullanildi` ile bildirir.
+- **Hızlandırıcıda / CPU'da çalışan kısım:** Modelin tamamı C7x/MMA'da: onnxruntime grafiğinin 269 düğümünün 269'u tek TIDL alt-grafiğinde (121 TIDL katmanı; 84 konvolüsyon işlemin %99.8'i; YOLOX kutu çözme + NMS dahil), çıkarım başına 7.6 GMAC (v3, 640 giriş; v2 3.2 GMAC); 10 katman 16 bit, gerisi INT8. ARM'de yalnız görüntü okuma, parçalara bölme, letterbox ve parça sonuçlarını birleştiren NMS kalır. Ayrıntı: [gelistirme/katman-dokumu.md](gelistirme/katman-dokumu.md) (`training/katman_dokumu.py`, derleme çıktısından). Kod, TIDL sağlayıcısı yoksa CPU'ya düşer ve bunu `sonuc.json` → `ek_metrikler.tidl_kullanildi` ile bildirir.
 - **Hazır model kullanıldıysa:** Başlangıç ağırlıkları TI edgeai-modelzoo `yolox_tiny_lite_416x416_20220217` (COCO ön-eğitimli; BSD-3-Clause, Texas Instruments; mimari YOLOX/MMDetection, Apache-2.0). Üzerine VisDrone ile kendi ince ayarımız yapıldı; değerlendirmede ince ayarlı model kullanılır.
 
 ## Sonuçlar
 
 Ölçüm: `python3 olcum/calistir.py --takim gemscout` → `sonuc.json`. Ortam yanında yazılıdır. Kart ölçümleri (TIDL ve CPU, FPS) kart erişimi gelince eklenecek; henüz yoktur.
 
-| x86 CPU — geliştirme konteyneri (4 çekirdek Xeon) | Hazır COCO modeli, tüm kare | İnce ayarlı (v2), tüm kare | **İnce ayarlı (v2), 2×1 parçalı — varsayılan** | İnce ayarlı (v2), 3×2 parçalı |
-|---|---|---|---|---|
-| mAP@0.5 | 0.0627 | 0.3523 | **0.5202** | 0.5632 |
-| mAP@0.5:0.95 | 0.0315 | 0.195 | 0.3323 | 0.3417 |
-| AP@0.5 insan / araç | 0.0002 / 0.1253 | 0.0243 / 0.6802 | 0.095 / 0.9454 | 0.1631 / 0.9633 |
-| Precision / recall (skor ≥ 0.3, IoU 0.5) | 0.8483 / 0.0464 | 0.7893 / 0.6564 | 0.858 / 0.8972 | 0.7872 / 0.9204 |
-| FPS | 64.2 | 70.6 | 33.5 | 10.2 |
-| Gecikme ortalama / p95 (ms) | 15.6 / 17.9 | 14.2 / 16.2 | 29.9 / 33.0 | 98.4 / 110.8 |
-| Hızlandırıcı | yok (`tidl_kullanildi` = 0) | yok | yok | yok |
+| x86 CPU — geliştirme konteyneri (4 çekirdek Xeon) | Hazır COCO modeli, tüm kare | v2 (416), 2×1 | v3 (640), tüm kare | **v3 (640), 2×1 parçalı — varsayılan** | v3 (640), 3×2 parçalı |
+|---|---|---|---|---|---|
+| mAP@0.5 | 0.0627 | 0.5202 | 0.4367 | **0.5663** | 0.6002 |
+| mAP@0.5:0.95 | 0.0315 | 0.3323 | 0.2694 | 0.3457 | 0.3477 |
+| AP@0.5 insan / araç | 0.0002 / 0.1253 | 0.095 / 0.9454 | 0.1036 / 0.7698 | 0.1709 / 0.9617 | 0.2308 / 0.9696 |
+| Precision / recall (skor ≥ 0.3, IoU 0.5) | 0.8483 / 0.0464 | 0.858 / 0.8972 | 0.8577 / 0.7252 | 0.8793 / 0.9169 | 0.8082 / 0.9372 |
+| FPS | 64.2 | 33.5 | 28.0 | 13.8 | 4.8 |
+| Gecikme ortalama / p95 (ms) | 15.6 / 17.9 | 29.9 / 33.0 | 35.8 / 44.2 | 72.4 / 87.9 | 209.2 / 246.9 |
+| Hızlandırıcı | yok (`tidl_kullanildi` = 0) | yok | yok | yok | yok |
 
-Test seti: 193 karelik hava kümesi (1280×720); onnxruntime CPU. İnce ayar (v2: VisDrone 640 px parçalarıyla, K-027) ve parçalı tarama birlikte mAP@0.5'i 0.063'ten 0.520'ye çıkardı; araç AP 0.95. Yayalar küçük (çoğu 15 px civarı) olduğundan insan AP düşük kalıyor; 3×2 tarama onu 0.163'e çıkarıyor ama kare başına 6 model çağrısı gerektiriyor (faz 2'de TIDL hızına göre seçilecek, K-029). Parçalı taramada gecikme parçaların toplamıdır; yalnız model çağrılarını ölçer (ön/son işleme hariç). Önceki ölçümler (640 px test seti, v1 modeli) git geçmişinde.
+Test seti: 193 karelik hava kümesi (1280×720); onnxruntime CPU. İnce ayar ve parçalı tarama birlikte mAP@0.5'i 0.063'ten 0.566'ya çıkardı; araç AP 0.96. Yayalar küçük (çoğu 15 px civarı) olduğundan insan AP en zayıf sınıf: 640 girişli v3, 416 girişli v2'ye göre 2×1'de 0.095'ten 0.171'e çıkardı (K-036); bedeli model başına ~2.4 kat işlem (7.6 / 3.2 GMAC). 3×2 tarama 0.231'e çıkarıyor ama kare başına 6 model çağrısı gerektiriyor (kart hızına göre seçilecek, K-029). v2'nin tüm kare ve 3×2 ölçümleri (0.3523 / 0.5632) git geçmişinde. Parçalı taramada gecikme parçaların toplamıdır; yalnız model çağrılarını ölçer (ön/son işleme hariç). Önceki ölçümler (640 px test seti, v1 modeli) git geçmişinde.
 
 PC TIDL emülasyonu — x86 geliştirme konteynerinde C7x benzetimi (TIDL 11_00_06_00, AM67A; INT8, asimetrik nicemleme, uç katmanlar 16 bit; K-031–K-033). Doğruluk kartla aynı olmalı; FPS benzetim hızıdır, kartı temsil etmez:
 
-| PC TIDL emülasyonu (x86) | İnce ayarlı (v2), tüm kare | **İnce ayarlı (v2), 2×1 — varsayılan** | İnce ayarlı (v2), 3×2 |
-|---|---|---|---|
-| mAP@0.5 | 0.4183 | **0.541** | 0.5543 |
-| mAP@0.5:0.95 | 0.2206 | 0.3371 | 0.3385 |
-| AP@0.5 insan / araç | 0.0185 / 0.8181 | 0.1284 / 0.9536 | 0.1469 / 0.9617 |
-| Precision / recall (skor ≥ 0.3, IoU 0.5) | 0.6682 / 0.8181 | 0.8092 / 0.9089 | 0.7343 / 0.9232 |
-| Hızlandırıcı | TIDL (`tidl_kullanildi` = 1), tüm grafik tek alt-graf | TIDL | TIDL |
+| PC TIDL emülasyonu (x86) | v2 (416), tüm kare | v2 (416), 2×1 | v2 (416), 3×2 | **v3 (640), 2×1 — varsayılan** |
+|---|---|---|---|---|
+| mAP@0.5 | 0.4183 | 0.541 | 0.5543 | **0.5829** |
+| mAP@0.5:0.95 | 0.2206 | 0.3371 | 0.3385 | 0.3277 |
+| AP@0.5 insan / araç | 0.0185 / 0.8181 | 0.1284 / 0.9536 | 0.1469 / 0.9617 | 0.1959 / 0.97 |
+| Precision / recall (skor ≥ 0.3, IoU 0.5) | 0.6682 / 0.8181 | 0.8092 / 0.9089 | 0.7343 / 0.9232 | 0.8573 / 0.9221 |
+| Hızlandırıcı | TIDL (`tidl_kullanildi` = 1), tüm grafik tek alt-graf | TIDL | TIDL | TIDL |
 
 TIDL'in algılama son işlemesi (prototxt) ONNX grafiğindekinden ayrı çalışır; skor/NMS eşikleri ONNX'le eşitlendi ve NMS öncesi aday sınırı 200'den 1000'e çıkarıldı (kalabalık sahnelerde karede 150'ye kadar araç). Bu yüzden tüm karede TIDL, CPU'dan yüksek çıkıyor (0.418 / 0.352): CPU grafiğinin aday sınırı ayrıca incelenecek. Hazır COCO modelinin ilk derlemesi (varsayılan ayarlar, 2 kalibrasyon karesi) 2×1'de 0.0749 vermişti (CPU 0.1615).
 
-GitHub Actions (CPU, aynı kod, 09e67f8): x86 (ubuntu-22.04) ve arm64 (ubuntu-22.04-arm, Neoverse) koşuları geliştirme konteyneriyle aynı doğruluğu verir — mAP@0.5 0.5202, insan/araç AP 0.095/0.9454; 2×1 FPS x86 12.9, arm64 11.6 (paylaşımlı sanal makineler; kartın Cortex-A53 CPU'su bundan yavaştır, bu yüzden model kartta C7x/MMA'da çalışır).
+GitHub Actions (CPU, aynı kod, v2 modeliyle, 09e67f8): x86 (ubuntu-22.04) ve arm64 (ubuntu-22.04-arm, Neoverse) koşuları geliştirme konteyneriyle aynı doğruluğu verir — mAP@0.5 0.5202, insan/araç AP 0.095/0.9454; 2×1 FPS x86 12.9, arm64 11.6 (paylaşımlı sanal makineler; kartın Cortex-A53 CPU'su bundan yavaştır, bu yüzden model kartta C7x/MMA'da çalışır).
 
-Uygulama hattı uçtan uca (`python3 -m gemscout calistir`, özet JSON; x86 CPU, 2×1): test seti kareleriyle 26.2 FPS (kare başına yakalama 4.1 + model 30.1 + takip 0.4 ms); karede ~120 aracın olduğu kalabalık sahnede (kayan pencereyle 60 kare) 19.1 FPS, takip 4.6 ms, bindirme 4.9 ms.
+Uygulama hattı uçtan uca (`python3 -m gemscout calistir`, özet JSON; x86 CPU, 2×1, v2 modeliyle): test seti kareleriyle 26.2 FPS (kare başına yakalama 4.1 + model 30.1 + takip 0.4 ms); karede ~120 aracın olduğu kalabalık sahnede (kayan pencereyle 60 kare) 19.1 FPS, takip 4.6 ms, bindirme 4.9 ms.
 
 Önceki ölçüm (faz 0, 40 görüntülük sokak seviyesi küme, aynı model): mAP@0.5 0.4145 — x86 geliştirme konteyneri, GitHub Actions x86 ve arm64'te aynı; FPS 63.2 / 24.1 / 23.5 (4018a70).
 
@@ -96,8 +96,8 @@ Henüz çekilmedi: kart ve kamera bekleniyor. Senaryo: [gelistirme/demo-senaryos
 
 Proje bu yarışma için sıfırdan geliştirilmiştir. Hazır alınan: TI'nin COCO ön-eğitimli YOLOX-tiny-lite ağırlıkları, TI eğitim (edgeai-mmdetection) ve derleme (edgeai-tidl-tools) araçları, VisDrone eğitim verisi, Mendeley test verisi. Bizim yaptıklarımız:
 - VisDrone'dan 640 px parçalı eğitim verisi üretimi ve test setiyle yakın kopya denetimi (`training/visdrone_donustur.py`, `training/ayrim_denetle.py`); Kaggle/Colab/yerel GPU'da aynı tek eğitim betiği (`training/egit.sh`).
-- İnce ayar: hazır modele göre test setinde mAP@0.5 0.063 → 0.520 (x86 CPU, 2×1).
-- Parçalı tarama (küçük nesneler için) ve TIDL derleme ayarlarının ölçerek seçilmesi: varsayılan INT8 derlemede emülasyon mAP@0.5 0.381 iken asimetrik nicemleme, uç katmanlarda 16 bit, kalibrasyon ve TIDL son işleme eşiklerinin düzeltilmesiyle 0.541 (K-033).
+- İnce ayar: hazır modele göre test setinde mAP@0.5 0.063 → 0.566 (x86 CPU, 2×1); zayıf sınıf için 640 girişli v3 eğitimi: insan AP 0.095 → 0.171 (x86 CPU), 0.128 → 0.196 (TIDL emülasyonu).
+- Parçalı tarama (küçük nesneler için) ve TIDL derleme ayarlarının ölçerek seçilmesi: varsayılan INT8 derlemede emülasyon mAP@0.5 0.381 iken asimetrik nicemleme, uç katmanlarda 16 bit, kalibrasyon ve TIDL son işleme eşiklerinin düzeltilmesiyle 0.541 (v2, K-033); aynı ayarlarla v3 0.583.
 - Kartın TIDL sürümünü T3 paket kaynağından çıkarıp eşleşen derleyici sürümünün seçilmesi (K-031); katman dökümü betiği.
 - Uygulama: kamera/video kaynağı, ByteTrack benzeri takip, bindirme, MJPEG ve UDP-JSON çıkışı; hepsi birim testli (70 test), x86 ve arm64 CI'da.
 
