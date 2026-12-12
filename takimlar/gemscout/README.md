@@ -72,13 +72,15 @@ Test seti: 193 karelik hava kümesi (1280×720); onnxruntime CPU. İnce ayar ve 
 
 PC TIDL emülasyonu — x86 geliştirme konteynerinde C7x benzetimi (TIDL 11_00_06_00, AM67A; INT8, asimetrik nicemleme, uç katmanlar 16 bit; K-031–K-033). Doğruluk kartla aynı olmalı; FPS benzetim hızıdır, kartı temsil etmez:
 
-| PC TIDL emülasyonu (x86) | v2 (416), tüm kare | v2 (416), 2×1 | v2 (416), 3×2 | v3 (640), 2×1 %20 | **v3, 2×1 %5 — varsayılan** |
-|---|---|---|---|---|---|
-| mAP@0.5 | 0.4183 | 0.541 | 0.5543 | 0.5829 | **0.5887** |
-| mAP@0.5:0.95 | 0.2206 | 0.3371 | 0.3385 | 0.3277 | 0.326 |
-| AP@0.5 insan / araç | 0.0185 / 0.8181 | 0.1284 / 0.9536 | 0.1469 / 0.9617 | 0.1959 / 0.97 | 0.2088 / 0.9685 |
-| Precision / recall (skor ≥ 0.3, IoU 0.5) | 0.6682 / 0.8181 | 0.8092 / 0.9089 | 0.7343 / 0.9232 | 0.8573 / 0.9221 | 0.8621 / 0.9212 |
-| Hızlandırıcı | TIDL (`tidl_kullanildi` = 1), tüm grafik tek alt-graf | TIDL | TIDL | TIDL | TIDL |
+| PC TIDL emülasyonu (x86) | v2 (416), tüm kare | v2 (416), 2×1 | v2 (416), 3×2 | v3 (640), 2×1 %20 | **v3, 2×1 %5 — varsayılan** | v3, 2×2 %5 (kalite) |
+|---|---|---|---|---|---|---|
+| mAP@0.5 | 0.4183 | 0.541 | 0.5543 | 0.5829 | **0.5887** | 0.5879 |
+| mAP@0.5:0.95 | 0.2206 | 0.3371 | 0.3385 | 0.3277 | 0.326 | 0.3185 |
+| AP@0.5 insan / araç | 0.0185 / 0.8181 | 0.1284 / 0.9536 | 0.1469 / 0.9617 | 0.1959 / 0.97 | 0.2088 / 0.9685 | 0.2116 / 0.9641 |
+| Precision / recall (skor ≥ 0.3, IoU 0.5) | 0.6682 / 0.8181 | 0.8092 / 0.9089 | 0.7343 / 0.9232 | 0.8573 / 0.9221 | 0.8621 / 0.9212 | 0.8133 / 0.9253 |
+| Hızlandırıcı | TIDL (`tidl_kullanildi` = 1), tüm grafik tek alt-graf | TIDL | TIDL | TIDL | TIDL | TIDL |
+
+Emülasyonda 2×2, 2×1'in önüne geçmiyor (0.5879 / 0.5887; CPU'da 0.5945 / 0.5826): iki kat çıkarım maliyetine karşılık kazanç yok, varsayılan 2×1 kalır.
 
 TIDL'in algılama son işlemesi (prototxt) ONNX grafiğindekinden ayrı çalışır; skor/NMS eşikleri ONNX'le eşitlendi ve NMS öncesi aday sınırı 200'den 1000'e çıkarıldı (kalabalık sahnelerde karede 150'ye kadar araç). Bu yüzden tüm karede TIDL, CPU'dan yüksek çıkıyor (0.418 / 0.352): CPU grafiğinin aday sınırı ayrıca incelenecek. Hazır COCO modelinin ilk derlemesi (varsayılan ayarlar, 2 kalibrasyon karesi) 2×1'de 0.0749 vermişti (CPU 0.1615).
 

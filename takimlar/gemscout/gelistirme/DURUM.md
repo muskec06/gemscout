@@ -69,4 +69,4 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Sonuç (x86 CPU, v3): test seti 2×1 0.566→0.583, 2×2 0.595; VisDrone val (548, yalnız yerel ölçüm) 2×1 0.649, 2×2 0.667; dönüşümlü 9.8→17.3 FPS
 - Sıradaki adım kullanacak: kartta 2×1/2×2 × paralel/sıralı/dönüşümlü FPS (faz-2/04, faz-3/05)
 - Çalıştır: `PYTHONPATH=src python3 -m gemscout calistir --kaynak <klasör> --video o.mp4 [--donusumlu]`
-- Açık/sorun: %5 örtüşmeyle TIDL emülasyonu (2×1, 2×2) sürüyor; README emülasyon tablosuna eklenecek
+- Açık/sorun: yok — emülasyon %5: 2×1 0.5887, 2×2 0.5879 (README tablosunda)
