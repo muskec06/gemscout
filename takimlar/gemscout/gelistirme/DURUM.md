@@ -41,11 +41,11 @@ Faz 0: [gecmis/faz-0.md](gecmis/faz-0.md) · Faz 1: [gecmis/faz-1.md](gecmis/faz
 Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 
 ## Denendi, olmadı (en çok 5 satır)
-- Test seti: yalnız yazar takma adı + küçük kutu filtresiyle araç görüntüsü çok az (2); araç kutusu sınırı %10'a, en az kutu 1'e çekildi.
 - Open Images 'Aerial photography'/'Bird's-eye view' etiketli + hedefli 23 görüntü; kurallardan 0'ı geçiyor (K-020).
 - Ayrım denetimi yalnız aHash ile 39 bin parçada yanlış alarm verdi (K-028).
 - Kaggle: doğrulanmamış hesapta internet yok; uv sistem Python'una (3.13) kurdu; Kaggle VisDrone kopyasında val yok, train iç içe (hepsi düzeltildi).
 - Sınıf eşlemesi dosya adından (`gemscout` geçmeli): Kaggle'dan inen `model.onnx` COCO sanıldı, araç AP 0 çıktı; yeniden adlandırınca düzeldi.
+- Test seti insan etiketi düzeltme: 40 adayın çoğu kayma değil gevşek kutu/etiketsiz kişi; düzeltilmedi (K-040).
 
 ## Devir notları (son 3)
 
