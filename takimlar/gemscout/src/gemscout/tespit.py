@@ -12,6 +12,8 @@ from .veri import COCO_ESLEME, KIMLIK_ESLEME, letterbox
 
 MODEL_DIZINI = Path(__file__).resolve().parents[2] / "model"
 # İnce ayarlı 2 sınıflı model (K-026); hazır COCO modeli karşılaştırma için repoda kalır
+# Parça örtüşmesi (K-038): %5; test setinde ve VisDrone val'de %20'den kötü değil, 2×2'de iyi.
+VARSAYILAN_ORTUSME = 0.05
 VARSAYILAN_MODEL = MODEL_DIZINI / "yolox_tiny_lite_gemscout_640.onnx"  # v3 (K-036)
 HAZIR_MODEL = MODEL_DIZINI / "yolox_tiny_lite_416x416_20220217.onnx"
 
@@ -75,7 +77,7 @@ class Dedektor:
         oturum: Oturum | None = None,
         esleme: dict[int, int] | None = None,
         parcalar: tuple[int, int] = (1, 1),
-        ortusme: float = 0.2,
+        ortusme: float = VARSAYILAN_ORTUSME,
         donusumlu: bool = False,
     ):
         self.oturum = oturum or oturum_ac(str(model_yolu))

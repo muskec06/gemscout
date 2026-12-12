@@ -58,23 +58,23 @@ Geliştirme ortamı (PC/CI): `bash takimlar/gemscout/gelistirme/kur.sh` ve `bash
 
 Ölçüm: `python3 olcum/calistir.py --takim gemscout` → `sonuc.json`. Ortam yanında yazılıdır. Kart ölçümleri (TIDL ve CPU, FPS) kart erişimi gelince eklenecek; henüz yoktur.
 
-| x86 CPU — geliştirme konteyneri (4 çekirdek Xeon) | Hazır COCO modeli, tüm kare | v2 (416), 2×1 | v3 (640), tüm kare | **v3 (640), 2×1 parçalı — varsayılan** | v3 (640), 3×2 parçalı |
-|---|---|---|---|---|---|
-| mAP@0.5 | 0.0627 | 0.5202 | 0.4367 | **0.5663** | 0.6002 |
-| mAP@0.5:0.95 | 0.0315 | 0.3323 | 0.2694 | 0.3457 | 0.3477 |
-| AP@0.5 insan / araç | 0.0002 / 0.1253 | 0.095 / 0.9454 | 0.1036 / 0.7698 | 0.1709 / 0.9617 | 0.2308 / 0.9696 |
-| Precision / recall (skor ≥ 0.3, IoU 0.5) | 0.8483 / 0.0464 | 0.858 / 0.8972 | 0.8577 / 0.7252 | 0.8793 / 0.9169 | 0.8082 / 0.9372 |
-| FPS | 64.2 | 33.5 | 28.0 | 13.8 | 4.8 |
-| Gecikme ortalama / p95 (ms) | 15.6 / 17.9 | 29.9 / 33.0 | 35.8 / 44.2 | 72.4 / 87.9 | 209.2 / 246.9 |
-| Hızlandırıcı | yok (`tidl_kullanildi` = 0) | yok | yok | yok | yok |
+| x86 CPU — geliştirme konteyneri (4 çekirdek Xeon) | Hazır COCO modeli, tüm kare | v2 (416), 2×1 %20 | v3 (640), tüm kare | v3, 2×1 %20 | **v3, 2×1 %5 — varsayılan** | v3, 2×2 %5 |
+|---|---|---|---|---|---|---|
+| mAP@0.5 | 0.0627 | 0.5202 | 0.4367 | 0.5663 | **0.5826** | 0.5945 |
+| mAP@0.5:0.95 | 0.0315 | 0.3323 | 0.2694 | 0.3457 | 0.3466 | 0.3427 |
+| AP@0.5 insan / araç | 0.0002 / 0.1253 | 0.095 / 0.9454 | 0.1036 / 0.7698 | 0.1709 / 0.9617 | 0.198 / 0.9673 | 0.225 / 0.9639 |
+| Precision / recall (skor ≥ 0.3, IoU 0.5) | 0.8483 / 0.0464 | 0.858 / 0.8972 | 0.8577 / 0.7252 | 0.8793 / 0.9169 | 0.8704 / 0.9209 | 0.8268 / 0.9226 |
+| FPS | 64.2 | 33.5 | 28.0 | 13.8 | 13.8 | 7.0 |
+| Gecikme ortalama / p95 (ms) | 15.6 / 17.9 | 29.9 / 33.0 | 35.8 / 44.2 | 72.4 / 87.9 | 72.5 / 76.8 | 143.4 / 153.8 |
+| Hızlandırıcı | yok (`tidl_kullanildi` = 0) | yok | yok | yok | yok | yok |
 
-Test seti: 193 karelik hava kümesi (1280×720); onnxruntime CPU. İnce ayar ve parçalı tarama birlikte mAP@0.5'i 0.063'ten 0.566'ya çıkardı; araç AP 0.96. Yayalar küçük (çoğu 15 px civarı) olduğundan insan AP en zayıf sınıf: 640 girişli v3, 416 girişli v2'ye göre 2×1'de 0.095'ten 0.171'e çıkardı (K-036); bedeli model başına ~2.4 kat işlem (7.6 / 3.2 GMAC). 3×2 tarama 0.231'e çıkarıyor ama kare başına 6 model çağrısı gerektiriyor (kart hızına göre seçilecek, K-029). v2'nin tüm kare ve 3×2 ölçümleri (0.3523 / 0.5632) git geçmişinde. Parçalı taramada gecikme parçaların toplamıdır; yalnız model çağrılarını ölçer (ön/son işleme hariç). Önceki ölçümler (640 px test seti, v1 modeli) git geçmişinde.
+Test seti: 193 karelik hava kümesi (1280×720); onnxruntime CPU. İnce ayar ve parçalı tarama birlikte mAP@0.5'i 0.063'ten 0.583'e çıkardı; araç AP 0.97. Parça örtüşmesi %20'den %5'e indirildi (K-038): parçalar küçülünce nesneler modelde büyür; test setinde 0.566 → 0.583, bağımsız VisDrone2019-DET val'de (548 görüntü, x86 CPU) 2×1'de fark yok (0.647 / 0.649), 2×2'de 0.655 → 0.667. 2×2 (4 çağrı), eski 3×2'den (6 çağrı) hem iyi hem ucuz olduğundan kalite seçeneği odur. Yayalar küçük (çoğu 15 px civarı) olduğundan insan AP en zayıf sınıf: 640 girişli v3, 416 girişli v2'ye göre 2×1'de 0.095'ten 0.171'e çıkardı (K-036); bedeli model başına ~2.4 kat işlem (7.6 / 3.2 GMAC). 2×2 tarama insanı 0.225'e çıkarıyor ama kare başına 4 model çağrısı gerektiriyor (kart hızına göre seçilecek, K-029). v2'nin tüm kare ve 3×2 ölçümleri (0.3523 / 0.5632) git geçmişinde. Parçalı taramada gecikme parçaların toplamıdır; yalnız model çağrılarını ölçer (ön/son işleme hariç). Önceki ölçümler (640 px test seti, v1 modeli) git geçmişinde.
 
 PC TIDL emülasyonu — x86 geliştirme konteynerinde C7x benzetimi (TIDL 11_00_06_00, AM67A; INT8, asimetrik nicemleme, uç katmanlar 16 bit; K-031–K-033). Doğruluk kartla aynı olmalı; FPS benzetim hızıdır, kartı temsil etmez:
 
-| PC TIDL emülasyonu (x86) | v2 (416), tüm kare | v2 (416), 2×1 | v2 (416), 3×2 | **v3 (640), 2×1 — varsayılan** |
+| PC TIDL emülasyonu (x86) | v2 (416), tüm kare | v2 (416), 2×1 | v2 (416), 3×2 | v3 (640), 2×1 %20 |
 |---|---|---|---|---|
-| mAP@0.5 | 0.4183 | 0.541 | 0.5543 | **0.5829** |
+| mAP@0.5 | 0.4183 | 0.541 | 0.5543 | 0.5829 |
 | mAP@0.5:0.95 | 0.2206 | 0.3371 | 0.3385 | 0.3277 |
 | AP@0.5 insan / araç | 0.0185 / 0.8181 | 0.1284 / 0.9536 | 0.1469 / 0.9617 | 0.1959 / 0.97 |
 | Precision / recall (skor ≥ 0.3, IoU 0.5) | 0.6682 / 0.8181 | 0.8092 / 0.9089 | 0.7343 / 0.9232 | 0.8573 / 0.9221 |
@@ -96,7 +96,7 @@ Henüz çekilmedi: kart ve kamera bekleniyor. Senaryo: [gelistirme/demo-senaryos
 
 Proje bu yarışma için sıfırdan geliştirilmiştir. Hazır alınan: TI'nin COCO ön-eğitimli YOLOX-tiny-lite ağırlıkları, TI eğitim (edgeai-mmdetection) ve derleme (edgeai-tidl-tools) araçları, VisDrone eğitim verisi, Mendeley test verisi. Bizim yaptıklarımız:
 - VisDrone'dan 640 px parçalı eğitim verisi üretimi ve test setiyle yakın kopya denetimi (`training/visdrone_donustur.py`, `training/ayrim_denetle.py`); Kaggle/Colab/yerel GPU'da aynı tek eğitim betiği (`training/egit.sh`).
-- İnce ayar: hazır modele göre test setinde mAP@0.5 0.063 → 0.566 (x86 CPU, 2×1); zayıf sınıf için 640 girişli v3 eğitimi: insan AP 0.095 → 0.171 (x86 CPU), 0.128 → 0.196 (TIDL emülasyonu).
+- İnce ayar: hazır modele göre test setinde mAP@0.5 0.063 → 0.583 (x86 CPU, 2×1); zayıf sınıf için 640 girişli v3 eğitimi: insan AP 0.095 → 0.171 (x86 CPU), 0.128 → 0.196 (TIDL emülasyonu).
 - Parçalı tarama (küçük nesneler için) ve TIDL derleme ayarlarının ölçerek seçilmesi: varsayılan INT8 derlemede emülasyon mAP@0.5 0.381 iken asimetrik nicemleme, uç katmanlarda 16 bit, kalibrasyon ve TIDL son işleme eşiklerinin düzeltilmesiyle 0.541 (v2, K-033); aynı ayarlarla v3 0.583.
 - Kartın TIDL sürümünü T3 paket kaynağından çıkarıp eşleşen derleyici sürümünün seçilmesi (K-031); katman dökümü betiği.
 - Uygulama: kamera/video kaynağı, ByteTrack benzeri takip, bindirme, MJPEG ve UDP-JSON çıkışı; hepsi birim testli (70 test), x86 ve arm64 CI'da.

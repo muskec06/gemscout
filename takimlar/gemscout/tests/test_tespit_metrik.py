@@ -111,7 +111,7 @@ class _ParcaOturum:
 
 
 def test_parcali_tespit_koordinat_ve_birlestirme():
-    d = Dedektor(oturum=_ParcaOturum(), parcalar=(2, 1))
+    d = Dedektor(oturum=_ParcaOturum(), parcalar=(2, 1), ortusme=0.2)
     t, _ = d.tespit_et(np.zeros((360, 640, 3), np.uint8))
     # oran = 416/360; kutu 10/oran ≈ 8.65 px; ikinci parça x0 = 284'e kaydırılır
     assert t.shape == (2, 6)
@@ -129,7 +129,7 @@ class _SayacOturum(_ParcaOturum):
 
 def test_donusumlu_tarama_tek_parca_ve_onbellek():
     o = _SayacOturum()
-    d = Dedektor(oturum=o, parcalar=(2, 1), donusumlu=True)
+    d = Dedektor(oturum=o, parcalar=(2, 1), ortusme=0.2, donusumlu=True)
     g = np.zeros((360, 640, 3), np.uint8)
     t1, _ = d.tespit_et(g)  # yalnız sol parça
     assert o.cagri == 1 and t1.shape == (1, 6) and t1[0, 0] == 0.0

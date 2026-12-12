@@ -47,7 +47,7 @@ class Cizici:
                      "takip": (220, 160, 40), "cizim": (200, 80, 200)}
 
     def __init__(self, saglayici: str, model: str = "YOLOX-tiny-lite", girdi: int = 416,
-                 parcalar: tuple[int, int] = (1, 1), ortusme: float = 0.2, kuyruk: int = 20):
+                 parcalar: tuple[int, int] = (1, 1), ortusme: float = 0.05, kuyruk: int = 20):
         self.hizlandirici = ("TIDL  C7x/MMA" if saglayici.startswith("TIDL")
                              else "CPU (TIDL yok)")
         self.model, self.girdi = model, girdi
