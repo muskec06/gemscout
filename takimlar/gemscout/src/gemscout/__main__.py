@@ -46,7 +46,7 @@ def main(argv: list[str] | None = None) -> int:
     c = alt.add_parser("calistir", help="kamera/video/klasörden canlı tespit")
     c.add_argument("--kaynak", required=True, help="0, /dev/video0, gst:<boru>, klasör ya da video")
     c.add_argument("--model", type=Path, default=VARSAYILAN_MODEL)
-    c.add_argument("--parcalar", default="2x1", help="parçalı tarama, ör. 1x1, 2x1, 3x2")
+    c.add_argument("--parcalar", default="2x1", help="tarama: 1x1, 2x1, 2x2")
     c.add_argument("--kare-sayisi", type=int, help="bu kadar kareden sonra dur")
     c.add_argument("--sure", type=float, help="bu kadar saniyeden sonra dur")
     c.add_argument("--ozet", type=Path, help="süre/FPS özetinin yazılacağı JSON")

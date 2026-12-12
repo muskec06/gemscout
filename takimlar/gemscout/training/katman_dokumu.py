@@ -31,7 +31,7 @@ alt-grafiğinde C7x/MMA'da çalışır. ARM'de yalnız model dışı adımlar ka
 | Adım | Nerede | Not |
 |---|---|---|
 | Görüntü okuma / kamera karesi | ARM (OpenCV) | |
-| Parçalara bölme (2×1, %20 örtüşme) | ARM (`tespit.parca_kutulari`) | yalnız dilimleme |
+| Parçalara bölme (2×1, %5 örtüşme) | ARM (`tespit.parca_kutulari`) | yalnız dilimleme |
 | Letterbox 416×416, BGR float | ARM (`veri.letterbox`) | TIDL girişte INT8'e çevirir |
 | Model (121 TIDL katmanı) | **C7x/MMA** | parça başına bir çağrı |
 | Parça kutularını kareye taşıma + NMS | ARM (`Dedektor._birlestir`) | en çok 2×200 kutu |

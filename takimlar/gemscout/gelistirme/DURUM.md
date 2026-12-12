@@ -49,13 +49,6 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 
 ## Devir notları (son 3)
 
-### faz-4/01 — bitti (38031d5)
-- Ne var: README tüm bölümler (durum, düzenek planı, metrik gerekçesi, katkı, YZ araçları, CI ve uygulama hattı sayıları)
-- Sıradaki adım kullanacak: README "Demo videosu" bölümü (03), "Donanım düzeneği" fotoğraf yeri (04)
-- Çalıştır: `python3 olcum/kontrol.py --takim gemscout` (uygun)
-- Karar: yok
-- Açık/sorun: kart sütunları ve düzenek fotoğrafı yok (kart bekleniyor); README bunu açıkça yazıyor
-
 ### faz-4/03 — bitti (59ae299)
 - Ne var: gelistirme/demo-senaryosu.md (60 sn tek plan: düzenek → komut → MJPEG'de kutu/iz/TIDL/FPS → özet), README ve SAHIP #9 bağlantısı
 - Sıradaki adım kullanacak: sahip videoyu çekince README "Demo videosu"na YouTube bağlantısı
@@ -70,3 +63,10 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh`
 - Karar: K-036
 - Açık/sorun: Kaggle eğitimi 3 sa 10 dk; TIDL 640 derlemesi PC'de ~2 sa (20 kalibrasyon turu)
+
+### faz-4 başarım (K-037, K-038) — bitti ((bu commit))
+- Ne var: uygulama.onden_oku/ArkaIsci (paralel hat), Dedektor(donusumlu=), `calistir --donusumlu/--sirali`; VARSAYILAN_ORTUSME 0.05; tarama 1x1/2x1/2x2
+- Sonuç (x86 CPU, v3): test seti 2×1 0.566→0.583, 2×2 0.595; VisDrone val (548, yalnız yerel ölçüm) 2×1 0.649, 2×2 0.667; dönüşümlü 9.8→17.3 FPS
+- Sıradaki adım kullanacak: kartta 2×1/2×2 × paralel/sıralı/dönüşümlü FPS (faz-2/04, faz-3/05)
+- Çalıştır: `PYTHONPATH=src python3 -m gemscout calistir --kaynak <klasör> --video o.mp4 [--donusumlu]`
+- Açık/sorun: %5 örtüşmeyle TIDL emülasyonu (2×1, 2×2) sürüyor; README emülasyon tablosuna eklenecek
