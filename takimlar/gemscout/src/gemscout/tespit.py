@@ -76,6 +76,7 @@ class Dedektor:
         esleme: dict[int, int] | None = None,
         parcalar: tuple[int, int] = (1, 1),
         ortusme: float = 0.2,
+        donusumlu: bool = False,
     ):
         self.oturum = oturum or oturum_ac(str(model_yolu))
         self.esleme = esleme if esleme is not None else esleme_sec(model_yolu)
@@ -84,6 +85,11 @@ class Dedektor:
         # Verilmezse modelin giriş boyutu (416 ya da 640, K-035) ONNX'ten okunur.
         self.girdi_boyutu = girdi_boyutu or self._model_girdisi(self.oturum)
         self.nms_esigi = nms_esigi
+        # Dönüşümlü tarama (canlı video): her karede tek parça taranır, öteki parçaların
+        # son tespitleri yeniden kullanılır; model yükü parça sayısına bölünür (K-037).
+        self.donusumlu = donusumlu
+        self._sira = 0
+        self._onbellek: dict[int, np.ndarray] = {}
 
     @staticmethod
     def _model_girdisi(oturum, varsayilan: int = 416) -> int:
@@ -101,13 +107,21 @@ class Dedektor:
         """
         if self.parcalar == (1, 1):
             return self._tek(goruntu)
-        sonuclar, toplam = [], 0.0
-        for x0, y0, x1, y1 in parca_kutulari(goruntu.shape, self.parcalar, self.ortusme):
+        kutular = parca_kutulari(goruntu.shape, self.parcalar, self.ortusme)
+        if self.donusumlu:
+            secili = [self._sira % len(kutular)]
+            self._sira += 1
+        else:
+            secili = range(len(kutular))
+        toplam = 0.0
+        for k in secili:
+            x0, y0, x1, y1 = kutular[k]
             t, ms = self._tek(goruntu[y0:y1, x0:x1])
             t[:, [0, 2]] += x0
             t[:, [1, 3]] += y0
-            sonuclar.append(t)
+            self._onbellek[k] = t
             toplam += ms
+        sonuclar = [self._onbellek.get(k, np.zeros((0, 6))) for k in range(len(kutular))]
         return self._birlestir(np.concatenate(sonuclar)), toplam
 
     def _tek(self, goruntu: np.ndarray) -> tuple[np.ndarray, float]:

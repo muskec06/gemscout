@@ -116,3 +116,22 @@ def test_parcali_tespit_koordinat_ve_birlestirme():
     # oran = 416/360; kutu 10/oran ≈ 8.65 px; ikinci parça x0 = 284'e kaydırılır
     assert t.shape == (2, 6)
     assert sorted(t[:, 0].round(1).tolist()) == [0.0, 284.0]
+
+
+class _SayacOturum(_ParcaOturum):
+    def __init__(self):
+        self.cagri = 0
+
+    def calistir(self, tensor):
+        self.cagri += 1
+        return super().calistir(tensor)
+
+
+def test_donusumlu_tarama_tek_parca_ve_onbellek():
+    o = _SayacOturum()
+    d = Dedektor(oturum=o, parcalar=(2, 1), donusumlu=True)
+    g = np.zeros((360, 640, 3), np.uint8)
+    t1, _ = d.tespit_et(g)  # yalnız sol parça
+    assert o.cagri == 1 and t1.shape == (1, 6) and t1[0, 0] == 0.0
+    t2, _ = d.tespit_et(g)  # sağ parça taranır, sol önbellekten gelir
+    assert o.cagri == 2 and sorted(t2[:, 0].round(1).tolist()) == [0.0, 284.0]

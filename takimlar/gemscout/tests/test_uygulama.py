@@ -70,3 +70,28 @@ def test_komut_satiri(tmp_path, capsys):
     video = str(_video(tmp_path / "v.avi", 2))
     assert main(["calistir", "--kaynak", video, "--parcalar", "1x1"]) == 0
     assert json.loads(capsys.readouterr().out.strip().splitlines()[-1])["kare_sayisi"] == 2
+
+
+def test_onden_oku_sira_ve_canli_atma():
+    import time as _t
+
+    from gemscout.kaynak import Kare
+    from gemscout.uygulama import ArkaIsci, onden_oku
+
+    def kaynak(n):
+        for i in range(n):
+            yield Kare(no=i, zaman=0.0, goruntu=np.zeros((2, 2, 3), np.uint8), yakalama_ms=0.0)
+
+    assert [k.no for k in onden_oku(kaynak(20), derinlik=2)] == list(range(20))
+    canli = []
+    for k in onden_oku(kaynak(50), derinlik=1, canli=True):
+        canli.append(k.no)
+        _t.sleep(0.002)
+    assert canli[-1] == 49 and canli == sorted(canli)
+
+    sira = []
+    isci = ArkaIsci()
+    for i in range(10):
+        isci.ver(lambda i=i: sira.append(i))
+    isci.kapat()
+    assert sira == list(range(10))

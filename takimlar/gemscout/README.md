@@ -30,7 +30,7 @@ PYTHONPATH=takimlar/gemscout/src python3 -m gemscout
 PYTHONPATH=takimlar/gemscout/src python3 -m gemscout calistir --kaynak /dev/video0 --sure 60 --ozet ozet.json
 #   ek çıktılar: --video demo.mp4 (kutu/iz/FPS bindirmeli), --mjpeg 8080 (tarayıcıda http://<kart>:8080/),
 #   --izler iz.csv (kare, iz no, sınıf, kutu, skor); --udp adres:port (kare başına JSON, K-034);
-#   --parcalar 1x1|2x1|3x2
+#   --parcalar 1x1|2x1|2x2; --donusumlu (her karede tek parça, canlı video); --sirali (iş parçacığısız)
 
 # test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
 sudo python3 olcum/calistir.py --takim gemscout
@@ -84,7 +84,7 @@ TIDL'in algılama son işlemesi (prototxt) ONNX grafiğindekinden ayrı çalış
 
 GitHub Actions (CPU, aynı kod, v2 modeliyle, 09e67f8): x86 (ubuntu-22.04) ve arm64 (ubuntu-22.04-arm, Neoverse) koşuları geliştirme konteyneriyle aynı doğruluğu verir — mAP@0.5 0.5202, insan/araç AP 0.095/0.9454; 2×1 FPS x86 12.9, arm64 11.6 (paylaşımlı sanal makineler; kartın Cortex-A53 CPU'su bundan yavaştır, bu yüzden model kartta C7x/MMA'da çalışır).
 
-Uygulama hattı uçtan uca (`python3 -m gemscout calistir`, özet JSON; x86 CPU, 2×1, v2 modeliyle): test seti kareleriyle 26.2 FPS (kare başına yakalama 4.1 + model 30.1 + takip 0.4 ms); karede ~120 aracın olduğu kalabalık sahnede (kayan pencereyle 60 kare) 19.1 FPS, takip 4.6 ms, bindirme 4.9 ms.
+Uygulama hattı uçtan uca (`python3 -m gemscout calistir`, özet JSON; x86 CPU, 2×1, v2 modeliyle): test seti kareleriyle 26.2 FPS (kare başına yakalama 4.1 + model 30.1 + takip 0.4 ms); karede ~120 aracın olduğu kalabalık sahnede (kayan pencereyle 60 kare) 19.1 FPS, takip 4.6 ms, bindirme 4.9 ms. Hat paralel çalışır (K-037): kare okuma ve çizim/MP4 kodlama ayrı iş parçacıklarında, model ile eş zamanlı; canlı kamerada eski kare atılır. v3, 2×1, aynı 60 kare + MP4 çıktısı (x86 CPU): sıralı 9.2 FPS, paralel 9.8 FPS (CPU'da model de tüm çekirdekleri kullandığından kazanç küçük; kartta model C7x'te), `--donusumlu` 17.3 FPS (model çağrısı yarıya iner; öteki parçanın tespitleri bir kare eski kalır, takip köprüler).
 
 Önceki ölçüm (faz 0, 40 görüntülük sokak seviyesi küme, aynı model): mAP@0.5 0.4145 — x86 geliştirme konteyneri, GitHub Actions x86 ve arm64'te aynı; FPS 63.2 / 24.1 / 23.5 (4018a70).
 
