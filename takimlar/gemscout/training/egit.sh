@@ -8,7 +8,8 @@
 #                                                           #   görüntüsü, 1 epoch, batch 2
 # Değişkenler: IS (çalışma dizini, varsayılan ~/gemscout-egitim), EPOCH (yapılandırmadan), BATCH (16),
 #   PARCA (0 | 640: parçalı eğitim), GIRDI (416 | 640: model girişi; 640 yalnız parçalı, K-035),
-#   CIHAZ (cu121 | cpu), KURU (1 → 4 görüntü, 1 epoch, batch 2), VISDRONE_TRAIN/VISDRONE_VAL (indirme yerine).
+#   CIHAZ (cu121 | cpu), KURU (1 → 4 görüntü, 1 epoch, batch 2), VISDRONE_TRAIN/VISDRONE_VAL (indirme yerine),
+#   AGIRLIK (.pth yolu → veri/eğitim atlanır, yalnız dışa aktarım; ör. v3 ağırlığı GIRDI=512 ile, K-039).
 # Gereken: git, curl, uv (yoksa pip ile kurulur), ~10 GB disk. İnternet gerekir (yalnız eğitimde;
 # çıkarım ve degerlendir.sh internetsizdir).
 set -euo pipefail
@@ -18,7 +19,9 @@ IS="${IS:-$HOME/gemscout-egitim}"
 EPOCH="${EPOCH:-}"  # boşsa yapılandırmadaki değer
 PARCA="${PARCA:-0}"  # >0: VisDrone parçalı (piksel) ve parçalı yapılandırma (K-027)
 GIRDI="${GIRDI:-416}"
+AGIRLIK="${AGIRLIK:-}"
 if [ "$PARCA" -gt 0 ] && [ "$GIRDI" = 640 ]; then YAPI=yolox_tiny_lite_gemscout_640
+elif [ "$PARCA" -gt 0 ] && [ "$GIRDI" = 512 ]; then YAPI=yolox_tiny_lite_gemscout_512
 elif [ "$PARCA" -gt 0 ]; then YAPI=yolox_tiny_lite_gemscout_parca
 else YAPI=yolox_tiny_lite_gemscout; fi
 BATCH="${BATCH:-16}"
@@ -67,6 +70,13 @@ fi
 # TI'nin tidl_meta_arch pb2 dosyası eski protobuf ister; saf Python uygulaması iki tarafı da çalıştırır
 export PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION=python
 
+if [ -n "$AGIRLIK" ]; then
+  CKPT="$(realpath "$AGIRLIK")"
+  M="$IS/edgeai-tensorlab/edgeai-mmdetection"
+  mkdir -p "$M/configs_edgeailite/gemscout"
+  cp "$BURASI"/yolox_tiny_lite_gemscout*.py "$M/configs_edgeailite/gemscout/"
+  echo "== 4-5/6 atlandı: hazır ağırlık $CKPT"
+else
 echo "== 4/6 VisDrone indirme + dönüştürme + test seti ayrım denetimi"
 mkdir -p indir
 # VISDRONE_TRAIN / VISDRONE_VAL: hazır VisDrone bölüm klasörleri (images/ + annotations/; ör. Kaggle girdisi)
@@ -114,6 +124,7 @@ SECENEK=("train_dataloader.batch_size=$BATCH")
   --work-dir "$IS/work" --cfg-options "${SECENEK[@]}")
 CKPT="$(ls "$IS"/work/best_coco_bbox_mAP_epoch_*.pth 2>/dev/null | tail -1)"
 [ -n "$CKPT" ] || CKPT="$(cat "$IS/work/last_checkpoint")"
+fi
 
 echo "== 6/6 ONNX + prototxt dışa aktarım ($CKPT)"
 rm -rf "$IS/cikti"
@@ -126,7 +137,7 @@ mv "$YAPI.onnx" model.onnx
 mv "$YAPI.prototxt" model.prototxt
 # Kartın onnxruntime'ı (TIDL, 1.15) en çok IR 9 okur; opset 17 için IR 8 yeter (K-032).
 "$PY" -c "import onnx; m = onnx.load('model.onnx'); m.ir_version = 8; onnx.checker.check_model(m); onnx.save(m, 'model.onnx')"
-cp "$CKPT" model.pth  # sonraki ince ayarlar için başlangıç ağırlığı
+[ "$CKPT" -ef model.pth ] || cp "$CKPT" model.pth  # sonraki ince ayarlar için başlangıç ağırlığı
 grep -h "coco/bbox_mAP_50:" "$IS"/work/*/*.log 2>/dev/null | tail -1 > dogrulama.txt || true
 sha256sum model.onnx model.prototxt | tee SHA256SUMS
 echo "Bitti: $IS/cikti/{model.onnx,model.prototxt,SHA256SUMS,dogrulama.txt}"
