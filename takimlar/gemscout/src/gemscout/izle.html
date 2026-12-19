@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GEMSCOUT – canlı izleme</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; object-fit: contain; }
+  #durum { position: fixed; inset: auto 0 12px; text-align: center; color: #ddd; font: 16px sans-serif; }
+</style>
+</head>
+<body>
+<canvas id="tuval" width="1280" height="720"></canvas>
+<div id="durum">Karta bağlanılıyor…</div>
+<script>
+"use strict";
+// Görüntü ve kutular karttan gelir (/akis); burada yalnız çizilir. Tıklayınca tam ekran olur.
+const tuval = document.getElementById("tuval"), c = tuval.getContext("2d");
+const durum = document.getElementById("durum");
+const SINIF = { 0: ["İNSAN", "#ff8c00"], 1: ["ARAÇ", "#00c8ff"] };
+const KUYRUK = 8;
+let gecmis = new Map(), sonPaket = null, ciziliyor = false;
+window.gosterilen = 0;
+
+function yaz(metin, x, y, boy, renk, kalin) {
+  c.font = `${kalin ? "bold " : ""}${boy}px system-ui, sans-serif`;
+  c.fillStyle = renk;
+  c.fillText(metin, x, y);
+  return x + c.measureText(metin).width;
+}
+
+function ciz(resim, b) {
+  const W = resim.width, H = resim.height, o = W / 1280;
+  if (tuval.width !== W || tuval.height !== H) { tuval.width = W; tuval.height = H; }
+  c.drawImage(resim, 0, 0);
+  const yeni = new Map(), sayi = { 0: 0, 1: 0 }, serit = 44 * o;
+  for (const [x1, y1, x2, y2, s, no] of b.izler) {
+    const [ad, renk] = SINIF[s];
+    sayi[s]++;
+    const iz = [...(gecmis.get(no) || []), [(x1 + x2) / 2, (y1 + y2) / 2]].slice(-KUYRUK);
+    yeni.set(no, iz);
+    c.strokeStyle = renk;
+    c.lineWidth = 1.5 * o;
+    c.beginPath();
+    iz.forEach(([x, y], i) => i ? c.lineTo(x, y) : c.moveTo(x, y));
+    c.stroke();
+    c.lineWidth = (s === 0 ? 3 : 1.5) * o;
+    c.strokeRect(x1, y1, x2 - x1, y2 - y1);
+    const ty = Math.max(y1 - 4 * o, serit + 14 * o);
+    if (s === 0) {
+      const metin = `${ad} #${no}`;
+      c.font = `bold ${14 * o}px system-ui, sans-serif`;
+      const w = c.measureText(metin).width + 6 * o, x = Math.min(x1, W - w);
+      c.fillStyle = renk;
+      c.fillRect(x, ty - 14 * o, w, 18 * o);
+      yaz(metin, x + 3 * o, ty, 14 * o, "#000", true);
+    } else yaz(`#${no}`, x1, ty, 12 * o, renk, false);
+  }
+  gecmis = yeni;
+  c.fillStyle = "rgba(0,0,0,.65)";
+  c.fillRect(0, 0, W, serit);
+  const y = 30 * o, gri = "#cdcdcd";
+  yaz("GEMSCOUT", 12 * o, y, 21 * o, "#fff", true);
+  yaz(`T3 Gemstone O1  |  ${b.hizlandirici}`, 160 * o, y, 16 * o, gri, false);
+  yaz(`${Math.round(b.fps)} FPS`, 490 * o, y, 26 * o, "#78ff78", true);
+  yaz(`model ${Math.round(b.model_ms)} ms`, 610 * o, y, 17 * o, gri, false);
+  yaz(`${SINIF[0][0]} ${sayi[0]}`, 790 * o, y, 25 * o, SINIF[0][1], true);
+  yaz(`${SINIF[1][0]} ${sayi[1]}`, 960 * o, y, 25 * o, SINIF[1][1], true);
+  const sn = Math.floor(b.gecen), iki = v => String(v).padStart(2, "0");
+  yaz(`${iki(Math.floor(sn / 60))}:${iki(sn % 60)}`, 1205 * o, y, 18 * o, gri, false);
+  window.gosterilen++;
+}
+
+async function goster() {  // her zaman en son kare; yavaş cihazda aradakiler atlanır
+  if (ciziliyor) return;
+  ciziliyor = true;
+  while (sonPaket) {
+    const [b, jpeg] = sonPaket;
+    sonPaket = null;
+    try {
+      const resim = await createImageBitmap(new Blob([jpeg], { type: "image/jpeg" }));
+      ciz(resim, b);
+      resim.close();
+      durum.textContent = "";
+    } catch (e) { durum.textContent = "Kare açılamadı: " + e.message; }
+  }
+  ciziliyor = false;
+}
+
+async function dinle() {
+  const okuyucu = (await fetch("/akis", { cache: "no-store" })).body.getReader();
+  let tampon = new Uint8Array(1 << 20), dolu = 0;
+  for (;;) {
+    const { done, value } = await okuyucu.read();
+    if (done) return;
+    if (dolu + value.length > tampon.length) {
+      const buyuk = new Uint8Array(Math.max(tampon.length * 2, dolu + value.length));
+      buyuk.set(tampon.subarray(0, dolu));
+      tampon = buyuk;
+    }
+    tampon.set(value, dolu);
+    dolu += value.length;
+    let i = 0;
+    while (dolu - i >= 8) {
+      const g = new DataView(tampon.buffer, i, 8), nj = g.getUint32(0), nr = g.getUint32(4);
+      if (dolu - i < 8 + nj + nr) break;
+      const b = JSON.parse(new TextDecoder().decode(tampon.subarray(i + 8, i + 8 + nj)));
+      sonPaket = [b, tampon.slice(i + 8 + nj, i + 8 + nj + nr)];
+      i += 8 + nj + nr;
+    }
+    tampon.copyWithin(0, i, dolu);
+    dolu -= i;
+    goster();
+  }
+}
+
+(async () => {
+  for (;;) {
+    try { await dinle(); } catch (e) { /* kart kapandı ya da ağ koptu */ }
+    durum.textContent = "Kart yayını durdu, yeniden bağlanılıyor…";
+    gecmis = new Map();
+    await new Promise(r => setTimeout(r, 1000));
+  }
+})();
+tuval.onclick = () => document.fullscreenElement
+  ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+</script>
+</body>
+</html>

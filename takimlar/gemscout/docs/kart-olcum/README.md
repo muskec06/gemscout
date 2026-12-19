@@ -12,6 +12,10 @@ Ortam: T3 Gemstone O1, Ubuntu 22.04.5 (T3 Gemstone OS **Desktop v2026.3, SD kart
 - `*-hizlandirma-sonrasi.json`, `uyg-*`: K-042 sonrası kod; `once-uyg-*`: önceki kod (275900f).
 - `canli-*`: Logitech C270, `calistir --kaynak /dev/video2 --sure ...` (K-043 sonrası kod); `once-canli-*`: tek tamponlu
   önceki kod (kamera 14.9 FPS'e düşüyordu). `*-isi.txt`: unix zamanı, sıcaklık (m°C), boş bellek (kB).
-- `mjpeg-*`: `uyg-*` ile aynı, ek olarak `--mjpeg 8080` ve kartın kendisinden bir izleyici.
+- `izle-*`: C270, 60 sn, `gelistirme/demo.sh web|ekran` (sistem OpenCV'si 4.5.4); `cizilen_kare`: izleyiciye verilen
+  kare. `izle-yok-*`: aynı kod, görüntü çıktısı yok; `*-video-*`: 600 karelik 720p MP4 (test seti karelerinden).
+- `once-izle-ekran-*` (45 sn, çizim aynı süreçte, her kare çizilir), `once-izle-web-*` (kartta çizim + JPEG kodlama):
+  K-044/K-045 öncesi ara sürümler.
+- `mjpeg-*`: `uyg-*` ile aynı, kaldırılan `--mjpeg` yayını ve kartın kendisinden bir izleyici (K-043 kodu).
 - `uyg-*`, `once-uyg-*`: `python3 -m gemscout calistir --kaynak test-seti/goruntuler --ozet ...` (193 kare, diskten JPEG;
   kamera değildir).

@@ -28,3 +28,11 @@
 - Sıradaki adım kullanacak: kartta 2×1/2×2 × paralel/sıralı/dönüşümlü FPS (faz-2/04, faz-3/05)
 - Çalıştır: `PYTHONPATH=src python3 -m gemscout calistir --kaynak <klasör> --video o.mp4 [--donusumlu]`
 - Açık/sorun: yok — emülasyon %5: 2×1 0.5887, 2×2 0.5879 (README tablosunda)
+
+### faz-2/04 + faz-4/02 (kart) — bitti / kısmi (ölçüm: 275900f)
+- Ne var: docs/kart-olcum/*.json (ham sonuçlar), README kart tabloları; artefakt uyumu doğrulandı (kart TIDL = emülasyon, 0.5887)
+- Sıradaki adım kullanacak: ön/son işleme ve takip darboğazı K-042'de giderildi (aşağıda)
+- Çalıştır: `sudo python3 olcum/calistir.py --takim gemscout` (102 sn)
+- Karar: K-041 (v3 2×1 kalır)
+- Açık/sorun: paket kurulumundan sonra yazılımsal yeniden başlatmada C7x IPC açılmadı, güç kesilince düzeldi
+- Kalan: 02'yi eMMC'deki Minimal v2026.1'de tekrarla

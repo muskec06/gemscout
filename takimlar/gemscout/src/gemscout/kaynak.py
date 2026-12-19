@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import time
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -25,6 +25,8 @@ class Kare:
     zaman: float  # time.perf_counter() — kare elde edildiği an
     goruntu: np.ndarray  # BGR uint8
     yakalama_ms: float  # kaynağın bu kareyi vermesi için geçen süre
+    sikisik: bool = False  # goruntu henüz çözülmemiş JPEG baytlarıdır (bkz. coz)
+    jpeg: np.ndarray | None = None  # kameranın verdiği JPEG baytları (web sayfası için)
 
 
 def tur_belirle(tanim: str) -> str:
@@ -66,9 +68,31 @@ def _yakala(tanim: str, tur: str, genislik: int, yukseklik: int):
     return cap
 
 
-def _akis(tanim: str, tur: str, genislik: int, yukseklik: int) -> Iterator[np.ndarray]:
+def coz(akis: Iterator[Kare]) -> Iterator[Kare]:
+    """Sıkıştırılmış (JPEG) kareleri çözer, süreyi yakalama süresine ekler; bozuk kare atlanır."""
+    import cv2
+
+    for kare in akis:
+        if kare.sikisik:
+            t0 = time.perf_counter()
+            g = cv2.imdecode(kare.goruntu.reshape(-1), cv2.IMREAD_COLOR)
+            if g is None:
+                continue
+            ms = (time.perf_counter() - t0) * 1000.0
+            kare = replace(kare, goruntu=g, jpeg=kare.goruntu, sikisik=False,
+                           yakalama_ms=kare.yakalama_ms + ms)
+        yield kare
+
+
+def _akis(
+    tanim: str, tur: str, genislik: int, yukseklik: int, ham: bool = False
+) -> Iterator[np.ndarray]:
+    import cv2
+
     cap = _yakala(tanim, tur, genislik, yukseklik)
     try:
+        if ham and int(cap.get(cv2.CAP_PROP_FOURCC)) == cv2.VideoWriter_fourcc(*"MJPG"):
+            cap.set(cv2.CAP_PROP_CONVERT_RGB, 0)
         while True:
             tamam, g = cap.read()
             if not tamam:
@@ -79,11 +103,17 @@ def _akis(tanim: str, tur: str, genislik: int, yukseklik: int) -> Iterator[np.nd
 
 
 def kareler(
-    tanim: str, genislik: int = 1280, yukseklik: int = 720, en_cok: int | None = None
+    tanim: str, genislik: int = 1280, yukseklik: int = 720, en_cok: int | None = None,
+    ham: bool = False,
 ) -> Iterator[Kare]:
-    """Kaynaktaki kareleri sırayla verir; kaynak biterse ya da en_cok kareye ulaşılırsa durur."""
+    """Kaynaktaki kareleri sırayla verir; kaynak biterse ya da en_cok kareye ulaşılırsa durur.
+
+    ham: MJPG kameranın kareleri çözülmeden verilir (Kare.sikisik); sonra coz() ile çözülür.
+    """
     tur = tur_belirle(tanim)
-    kaynak = _klasor(Path(tanim)) if tur == "klasor" else _akis(tanim, tur, genislik, yukseklik)
+    ham = ham and tur == "kamera"
+    kaynak = (_klasor(Path(tanim)) if tur == "klasor"
+              else _akis(tanim, tur, genislik, yukseklik, ham))
     no = 0
     while en_cok is None or no < en_cok:
         t0 = time.perf_counter()
@@ -92,5 +122,6 @@ def kareler(
         except StopIteration:
             return
         t1 = time.perf_counter()
-        yield Kare(no=no, zaman=t1, goruntu=g, yakalama_ms=(t1 - t0) * 1000.0)
+        yield Kare(no=no, zaman=t1, goruntu=g, yakalama_ms=(t1 - t0) * 1000.0,
+                   sikisik=ham and (g.ndim != 3 or g.shape[2] != 3))
         no += 1

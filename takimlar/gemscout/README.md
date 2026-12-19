@@ -10,7 +10,7 @@
 
 ## Donanım düzeneği
 
-Düzenek: T3 Gemstone O1 (TI AM67A: 4× Cortex-A53, C7x/MMA ~4 TOPS) + USB UVC kamera (Logitech C270; MJPG 1280×720) + 5 V güç adaptörü; isteğe bağlı MIPI CSI kamera (GStreamer kaynağı, `--kaynak gst:...`). Kart tüm çıkarımı internetsiz yapar; sonuçlar yerel ağda MJPEG görüntü yayını ve UDP-JSON ile verilir. Düzenek fotoğrafı henüz eklenmedi.
+Düzenek: T3 Gemstone O1 (TI AM67A: 4× Cortex-A53, C7x/MMA ~4 TOPS) + USB UVC kamera (Logitech C270; MJPG 1280×720) + 5 V güç adaptörü; isteğe bağlı MIPI CSI kamera (GStreamer kaynağı, `--kaynak gst:...`). Kart tüm çıkarımı internetsiz yapar; sonuçlar HDMI ekranda, yerel ağda bir web sayfasında ve UDP-JSON ile verilir. Düzenek fotoğrafı henüz eklenmedi.
 
 ## Kurulum ve çalıştırma
 
@@ -29,9 +29,15 @@ PYTHONPATH=takimlar/gemscout/src python3 -m gemscout
 # Canlı tespit: USB kamera, video dosyası ya da görüntü klasörü. Kartta TIDL için önce:
 #   sudo su; source /opt/t3-edgeai-env
 PYTHONPATH=takimlar/gemscout/src python3 -m gemscout calistir --kaynak /dev/video2 --sure 60 --ozet ozet.json
-#   ek çıktılar: --video demo.mp4 (kutu/iz/FPS bindirmeli), --mjpeg 8080 (tarayıcıda http://<kart>:8080/),
+#   ek çıktılar: --video demo.mp4 (kutu/iz/FPS bindirmeli), --web 8080 (aynı ağda http://<kart>:8080/),
+#   --ekran (HDMI tam ekran; Esc ile çıkılır);
 #   --izler iz.csv (kare, iz no, sınıf, kutu, skor); --udp adres:port (kare başına JSON, K-034);
-#   --parcalar 1x1|2x1|2x2; --donusumlu (her karede tek parça, canlı video); --sirali (iş parçacığısız)
+#   --parcalar 1x1|2x1|2x2; --tam-tarama (kamera/videoda her karede iki parça; varsayılan dönüşümlü);
+#   --sirali (iş parçacığısız); --ayrinti (ekranda süre dağılımı)
+
+# Canlı demo, tek komut (kartta): kamerayı bulur, TIDL ortamını yükler; web sayfası ya da HDMI ekran
+sudo bash takimlar/gemscout/gelistirme/demo.sh web 60
+sudo bash takimlar/gemscout/gelistirme/demo.sh ekran 60
 
 # test-seti/ ile değerlendirme (repo kök dizininden; degerlendir.sh'ı çalıştırır)
 sudo python3 olcum/calistir.py --takim gemscout
@@ -55,8 +61,8 @@ Geliştirme ortamı (PC/CI): `bash takimlar/gemscout/gelistirme/kur.sh` ve `bash
 - **Mimari:** YOLOX-tiny-lite, giriş 640×640 (v3; v2 416×416; TI model zoo, TIDL uyumlu "lite" varyantı; NMS grafikte). Yedek: YOLOX-nano-lite.
 - **Model biçimi:** ONNX (opset 17, IR 8); hızlandırıcı için TIDL 11_00_06_00 artefaktları (`model/tidl/<model>/`, INT8 + 10 katman 16 bit, 6.9 MB).
 - **Model dosyaları:** `model/yolox_tiny_lite_gemscout_640.onnx` (20 MB, ince ayarlı v3, varsayılan; K-036), yedek `model/yolox_tiny_lite_gemscout.onnx` (v2, 416 giriş; kartta hız yetmezse `--model` ile) ve TIDL için `.prototxt`'leri; karşılaştırma için hazır COCO modeli `model/yolox_tiny_lite_416x416_20220217.onnx`. Kaynak ve SHA256: [model/README.md](model/README.md).
-- **Görev türü:** Nesne tespiti (sınıflar: insan, araç) + takip (ByteTrack benzeri, `src/gemscout/takip.py`). Uygulama hattı: kaynak (USB/MIPI kamera, video, klasör) → 2×1 parçalı tespit → takip → bindirmeli MP4 / MJPEG yayını / UDP-JSON (`python3 -m gemscout calistir`).
-- **Başarım metriği ve gerekçesi:** mAP@0.5 (COCO tarzı 101 noktalı AP, sınıf ortalaması). Uçuş/sürüş görevinde önemli olan nesnenin bulunması ve kabaca konumlanmasıdır; 0.5 IoU eşiği küçük ve uzak nesnelerde kutu sınırı belirsizliğini cezalandırmadan tespit kalitesini ölçer. Sınıf ortalaması, sayıca az olan insan sınıfının (491 kutu, araç 6019) sonucu gizlenmesin diye seçildi. Ek metrikler: mAP@0.5:0.95, sınıf başına AP, precision/recall (skor ≥ 0.3), FPS, gecikme. Değerlendirme 2×1 parçalı taramayla yapılır (K-027, K-029): 1280×720 kare iki örtüşen parçaya bölünür; kamera hattında da aynı ayar kullanılır.
+- **Görev türü:** Nesne tespiti (sınıflar: insan, araç) + takip (ByteTrack benzeri, `src/gemscout/takip.py`). Uygulama hattı: kaynak (USB/MIPI kamera, video, klasör) → 2×1 parçalı tespit → takip → HDMI ekran / web sayfası / bindirmeli MP4 / UDP-JSON (`python3 -m gemscout calistir`).
+- **Başarım metriği ve gerekçesi:** mAP@0.5 (COCO tarzı 101 noktalı AP, sınıf ortalaması). Uçuş/sürüş görevinde önemli olan nesnenin bulunması ve kabaca konumlanmasıdır; 0.5 IoU eşiği küçük ve uzak nesnelerde kutu sınırı belirsizliğini cezalandırmadan tespit kalitesini ölçer. Sınıf ortalaması, sayıca az olan insan sınıfının (491 kutu, araç 6019) sonucu gizlenmesin diye seçildi. Ek metrikler: mAP@0.5:0.95, sınıf başına AP, precision/recall (skor ≥ 0.3), FPS, gecikme. Değerlendirme 2×1 parçalı taramayla yapılır (K-027, K-029): 1280×720 kare iki örtüşen parçaya bölünür; kamera ve video hattında aynı iki parça dönüşümlü, kare başına bir parça taranır (K-045; `--tam-tarama` ile ikisi birden).
 - **Eğitim verisi:** VisDrone2019-DET train (doğrulama: val) — İHA'dan çekilmiş kentsel görüntüler; 10 sınıf insan (pedestrian, people) ve araç (car, van, truck, bus, motor) olarak birleştirilir, yok sayılan bölgeler maskelenir (`training/visdrone_donustur.py`, YOLO + COCO JSON). Lisansı belirsiz olduğu için yalnız eğitimde kullanılır, repoda yayımlanmaz; not defteri kendisi indirir. Test setiyle yakın kopya olmadığı `training/ayrim_denetle.py` (algısal özet) ile denetlenir.
 - **Test verisi:** `test-seti/`: Mendeley Data "Drone Imagery Object Detection - YOLO" (Litvanya, 13 drone videosu, 45–90 m) kümesinden 193 kare (özgün 1280×720, K-030), sınıflar insan (pedestrian) / araç (car, bus, truck), YOLO etiketleri ([Test Seti Biçimleri](https://docs.t3gemstone.org/tr/competitions/t3-gemstone-challenge/edge-ai/test-set-formats)). `training/test_seti_mendeley.py` ile belirlenimci seçilir: her videodan eşit aralıklı kareler, yaya içeren videolarda yaya içeren karelerden iki kat (kutular: 491 insan, 6019 araç). Etiketler kaynaktaki gibidir (K-040): küçük yayalarda kaynak kutuları gevşek ya da birkaç piksel kaymış olabilir, bu yüzden insan AP'si IoU 0.5'te düşük çıkar (x86 CPU, v3 2×1 %20: IoU 0.5'te 0.171, 0.3'te 0.275). Görüntüler gözle denetlendi: 45–90 m'den tepeden çekim, en büyük yaya ~35 px'lik silüet; yüz ve plaka okunmaz. Eğitim verisi (VisDrone, Çin) farklı kaynaktır; `egit.sh` eğitimden önce `training/ayrim_denetle.py` ile yakın kopya denetler. Atıf: [test-seti/atif.md](test-seti/atif.md). Faz 0'daki 40 görüntülük sokak seviyesi küme (`training/test_seti_hazirla.py`, Open Images) yerini buna bıraktı.
 - **Eğitim süreci:** `training/egit.sh` (yerel GPU), onu çağıran `training/gemscout_egitim.ipynb` (Colab) ve `training/kaggle_egitim.py` (Kaggle Notebooks): TI edgeai-mmdetection (sabit commit), Python 3.10 sanal ortamı, torch 2.4.0, mmcv 2.2.0; `training/yolox_tiny_lite_gemscout.py` yapılandırmasıyla TI COCO ağırlıklarından 2 sınıfa ince ayar (416×416, çok ölçekli 320–512, 30 epoch, lr 0.002, EMA), `torch2onnx` ile ONNX + TIDL prototxt. Modeller Kaggle T4 GPU'da eğitildi (kurulum ~25 dk). v1: tüm kare (416'ya küçültülmüş), 30 epoch, 2 sa 23 dk; VisDrone test-dev doğrulaması bbox mAP@0.5 0.379. v2 (K-027): VisDrone küçültülmeden 640 px parçalara bölündü (39.581 parça, `PARCA=640`), 8 epoch, 2 sa 5 dk; parçalı test-dev doğrulaması bbox mAP@0.5 0.612, küçük nesne mAP 0.216 (v1: 0.085; doğrulama kümeleri farklı olduğundan doğrudan kıyaslanmaz). v3 (varsayılan, K-035/K-036): aynı parçalar küçültülmeden 640×640 girişle (`GIRDI=640`, çok ölçekli 512–768), 8 epoch, 3 sa 10 dk; parçalı doğrulama bbox mAP@0.5 0.727, küçük nesne mAP 0.307. v1, v2 ve v3'ün üçü de TI COCO ağırlıklarından başlar (biri diğerinin devamı değildir). Eğitim kartta yapılmaz; internet gerektirir.
@@ -92,19 +98,30 @@ Uygulama hattı kartta uçtan uca (TIDL; test seti kareleri diskten JPEG olarak 
 | Model ortalama (ms) | 65.6 | 59.4 | 35.0 | 117.3 | 40.6 | 65.3 |
 | Son işleme / takip ortalama (ms) | 22.7 / 21.0 | 9.2 / 11.7 | 13.6 / 21.4 | 33.3 / 21.9 | 20.6 / 18.8 | 27.6 / 19.3 |
 
-Paralel hatta adımlar eş zamanlı yürür ve dört A53 çekirdeğini paylaşır: tek tek süreleri uzar, hızı en yavaş adım (model) belirler. Varsayılan ayar 15 FPS hedefinin hemen altındadır; v2 hedefi geçer ama mAP@0.5'i 0.05 düşürür, bu yüzden varsayılan v3 2×1 kalır (K-041, K-042). Daha akıcı canlı görüntü için `--donusumlu` (öteki parçanın tespitleri bir kare eski kalır). Klasör kaynağında kareler kuyrukta beklediğinden bu JSON'lardaki `gecikme` canlı gecikmeyi göstermez.
+Paralel hatta adımlar eş zamanlı yürür ve dört A53 çekirdeğini paylaşır: tek tek süreleri uzar, hızı en yavaş adım (model) belirler. Varsayılan ayar 15 FPS hedefinin hemen altındadır; v2 hedefi geçer ama mAP@0.5'i 0.05 düşürür, bu yüzden varsayılan v3 2×1 kalır (K-041, K-042). Kamera ve videoda varsayılan dönüşümlü taramadır (öteki parçanın tespitleri bir kare eski kalır; K-045). Klasör kaynağında kareler kuyrukta beklediğinden bu JSON'lardaki `gecikme` canlı gecikmeyi göstermez.
 
 **Canlı kamera** — aynı kart, Logitech C270 (USB, 1280×720 MJPG, 30 FPS; `exposure_dynamic_framerate=0`), 60 sn'lik koşular (CPU 90 sn), görüntü çıktısı kapalı. Gecikme: kare kartta elde edildikten izler çıkana dek geçen süre (sensör ve USB süresi hariç):
 
-| Kart, canlı kamera | **v3, 2×1 (varsayılan)** | v3, 2×1 `--sirali` | v3, 2×1 `--donusumlu` | v3, 2×2 | v2, 2×1 | v3, 2×1 (CPU) | v3, 2×2 (CPU) |
+| Kart, canlı kamera | v3, 2×1 `--tam-tarama` | v3, 2×1 tam, `--sirali` | **v3, 2×1 dönüşümlü (varsayılan)** | v3, 2×2 | v2, 2×1 | v3, 2×1 (CPU) | v3, 2×2 (CPU) |
 |---|---|---|---|---|---|---|---|
-| FPS uçtan uca | **14.8** | 7.6 | 26.4 | 8.0 | 25.6 | 0.196 | 0.098 |
+| FPS uçtan uca | 14.8 | 7.6 | **26.4** | 8.0 | 25.6 | 0.196 | 0.098 |
 | Gecikme ortalama / p95 (ms) | 243 / 276 | 103 / 111 | 111 / 202 | 411 / 433 | 127 / 148 | 14041 / 15097 | 26269 / 29872 |
 | Yakalama / ön işleme ortalama (ms) | 35.5 / 46.1 | 28.5 / 23.5 | 36.8 / 25.3 | 38.0 / 60.5 | 35.6 / 36.1 | 222.7 / 96.0 | 405.5 / 163.9 |
 | Model ortalama (ms) | 63.4 | 56.1 | 31.9 | 117.0 | 35.1 | 4918 | 9813 |
 | Son işleme / takip ortalama (ms) | 20.9 / 17.3 | 9.7 / 13.8 | 14.8 / 13.7 | 33.4 / 9.9 | 20.1 / 9.6 | 45.0 / 33.7 | 74.8 / 26.6 |
 
-Kararlılık (v3 2×1, TIDL, 10 dk kesintisiz): ortalama 15.8 FPS, 9508 kare, gecikme ortalama 241 / p95 267 ms; hız zamanla düşmedi, boş bellek sabit kaldı (~1.68 GB), kart sıcaklığı 80 °C'den 85 °C'ye çıkıp dengelendi. Paralel hat hızı ikiye katlar ama gecikmeyi artırır; en düşük gecikme `--sirali`'dedir. Görüntü yayını açıkken (`--mjpeg`, bir izleyici, yoğun test seti kareleri) hız 10.9 FPS'tir (`--donusumlu` 11.9); orada sınır, kare başına ~90 ms süren çizim ve JPEG kodlamadır. Canlı koşular hız ölçümüdür, sahne etiketli olmadığından doğruluk ölçülmedi.
+Kararlılık (v3 2×1 tam tarama, TIDL, 10 dk kesintisiz): ortalama 15.8 FPS, 9508 kare, gecikme ortalama 241 / p95 267 ms; hız zamanla düşmedi, boş bellek sabit kaldı (~1.68 GB), kart sıcaklığı 80 °C'den 85 °C'ye çıkıp dengelendi. Paralel hat hızı ikiye katlar ama gecikmeyi artırır; en düşük gecikme `--sirali`'dedir. Canlı koşular hız ölçümüdür, sahne etiketli olmadığından doğruluk ölçülmedi.
+
+**İzleme açıkken** — aynı kart ve kamera, v3 2×1 dönüşümlü, 60 sn, sistem OpenCV'si 4.5.4 (yukarıdaki tablo pip OpenCV 4.10 ile; JPEG'i daha hızlı çözer). Görüntü: izleyiciye verilen kare hızı; web'de izleyici kartın kendisindedir, Wi-Fi hızı dahil değildir:
+
+| Kart, izleme | İzleme yok | **Web sayfası** | HDMI ekran | Web, `--tam-tarama` | Web, 720p video dosyası |
+|---|---|---|---|---|---|
+| Tespit FPS | 25.0 | **25.3** | 19.2 | 14.2 | 24.3 |
+| Görüntü FPS | – | **25.3** | 15.2 | 14.2 | 18.3 |
+| Görüntü FPS, K-044/K-045 öncesi | – | 11.3 | 11.4 | – | – |
+| Gecikme ortalama / p95 (ms) | 147 / 195 | 150 / 184 | 258 / 324 | 363 / 387 | 193 / 222 |
+
+Web sayfasında kart, kameranın JPEG karesini yeniden kodlamadan kutu koordinatlarıyla birlikte yollar; kutuları tarayıcı çizer, çıkarım ve takip kartta kalır. HDMI'da çizim ve pencere kartın işlemcisini kullandığından hız düşer. Video dosyası sütununda kaynak, test seti karelerinden üretilmiş MP4'tür ve kareler kartta JPEG'e kodlanır.
 
 
 Geliştirme ortamı ölçümleri:
@@ -143,7 +160,7 @@ Uygulama hattı uçtan uca (`python3 -m gemscout calistir`, özet JSON; x86 CPU,
 
 ## Demo videosu
 
-Henüz çekilmedi. Senaryo: [gelistirme/demo-senaryosu.md](gelistirme/demo-senaryosu.md) (kartta canlı USB kamera, MJPEG görüntüsünde kutu/iz/TIDL/FPS). Bağlantı çekimden sonra buraya eklenecek.
+Henüz çekilmedi. Senaryo: [gelistirme/demo-senaryosu.md](gelistirme/demo-senaryosu.md) (kartta canlı USB kamera; ekranda kutu/iz/TIDL/FPS). Bağlantı çekimden sonra buraya eklenecek.
 
 ## Bu yarışmadaki katkı
 
@@ -152,7 +169,7 @@ Proje bu yarışma için sıfırdan geliştirilmiştir. Hazır alınan: TI'nin C
 - İnce ayar: hazır modele göre test setinde mAP@0.5 0.063 → 0.583 (x86 CPU, 2×1); zayıf sınıf için 640 girişli v3 eğitimi: insan AP 0.095 → 0.171 (x86 CPU), 0.128 → 0.196 (TIDL emülasyonu).
 - Parçalı tarama (küçük nesneler için) ve TIDL derleme ayarlarının ölçerek seçilmesi: varsayılan INT8 derlemede emülasyon mAP@0.5 0.381 iken asimetrik nicemleme, uç katmanlarda 16 bit, kalibrasyon ve TIDL son işleme eşiklerinin düzeltilmesiyle 0.541 (v2, K-033); aynı ayarlarla v3 0.583.
 - Kartın TIDL sürümünü T3 paket kaynağından çıkarıp eşleşen derleyici sürümünün seçilmesi (K-031); katman dökümü betiği.
-- Uygulama: kamera/video kaynağı, ByteTrack benzeri takip, bindirme, MJPEG ve UDP-JSON çıkışı; hepsi birim testli, x86 ve arm64 CI'da.
+- Uygulama: kamera/video kaynağı, ByteTrack benzeri takip, HDMI ekran, web sayfası, MP4 ve UDP-JSON çıkışı; hepsi birim testli, x86 ve arm64 CI'da.
 
 ## Kullanılan yapay zekâ araçları
 

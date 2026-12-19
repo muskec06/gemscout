@@ -3,7 +3,7 @@
 Her oturum aşağıdaki tabloda ilk "bekliyor" ya da "kısmi" adımı yapar.
 Kurallar: ../CLAUDE.md → "Oturum düzeni".
 
-**Sıradaki adım:** [05](adimlar/faz-4/05-k003-durumu.md) (19 Ara), sonra [06](adimlar/faz-4/06-teslim-kapisi.md); sahipten: eMMC'ye Minimal v2026.1 (02'nin kalanı), düzenek fotoğrafı (04), demo videosu (SAHIP #9)
+**Sıradaki adım:** [05](adimlar/faz-4/05-k003-durumu.md) (19 Ara), sonra [06](adimlar/faz-4/06-teslim-kapisi.md); sahipten: yedek SD'de Minimal v2026.1 (02'nin kalanı), düzenek fotoğrafı (04), demo videosu (SAHIP #9)
 **Son teslim:** 20 Aralık 2026 23.59 TSİ (değişmez)
 
 ## Fazlar
@@ -26,7 +26,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | [05-k003-durumu](adimlar/faz-4/05-k003-durumu.md) | bekliyor (forum yanıtı ya da 19 Ara) | |
 | [faz-2/04-kartta-olcum](adimlar/faz-2/04-kartta-olcum.md) (faz 2'den) | bitti | ölçüm: 275900f |
 | [faz-3/05-kartta-uygulama](adimlar/faz-3/05-kartta-uygulama.md) (faz 3'ten) | bitti | canlı C270, K-043 |
-| [02-referans-imajda-kurulum](adimlar/faz-4/02-referans-imajda-kurulum.md) | kısmi (Desktop imajında başarılı; Minimal/eMMC kaldı) | ölçüm: 275900f |
+| [02-referans-imajda-kurulum](adimlar/faz-4/02-referans-imajda-kurulum.md) | kısmi (Desktop imajında başarılı; Minimal kaldı, yedek SD'de) | ölçüm: 275900f |
 | [04-duzenek-fotografi](adimlar/faz-4/04-duzenek-fotografi.md) | bekliyor (sahip çekecek; kart + kamera hazır) | |
 | [06-teslim-kapisi](adimlar/faz-4/06-teslim-kapisi.md) | bekliyor | |
 
@@ -48,14 +48,6 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 
 ## Devir notları (son 3)
 
-### faz-2/04 + faz-4/02 (kart) — bitti / kısmi (ölçüm: 275900f)
-- Ne var: docs/kart-olcum/*.json (ham sonuçlar), README kart tabloları; artefakt uyumu doğrulandı (kart TIDL = emülasyon, 0.5887)
-- Sıradaki adım kullanacak: ön/son işleme ve takip darboğazı K-042'de giderildi (aşağıda)
-- Çalıştır: `sudo python3 olcum/calistir.py --takim gemscout` (102 sn)
-- Karar: K-041 (v3 2×1 kalır)
-- Açık/sorun: paket kurulumundan sonra yazılımsal yeniden başlatmada C7x IPC açılmadı, güç kesilince düzeldi
-- Kalan: 02'yi eMMC'deki Minimal v2026.1'de tekrarla
-
 ### faz-4 kart hızlandırma (K-042) — bitti
 - Ne var: tespit.Dedektor.on_isle/modeli_calistir/son_isle_kare, hızlı nms, takip.Kalman (toplu), uygulama.isle(paralel=)
 - Sonuç (kart, TIDL): v3 2×1 uçtan uca 5.4 → 14.8 FPS, dönüşümlü 24.2; tahminler/izler önceki kodla birebir aynı
@@ -67,6 +59,13 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Ne var: docs/kart-olcum/canli-*.json, README canlı kamera tablosu; kaynak.py tamponu 2, onden_oku kapanışı süren model çağrısını bekler
 - Sonuç (kart, C270 720p): v3 2×1 60 sn 14.8 / 10 dk 15.8 FPS, gecikme 241 ms; dönüşümlü 26.4; CPU 0.2 FPS; 85 °C'de kararlı
 - Sıradaki adım kullanacak: demo videosu (kamera /dev/video2, önce `exposure_dynamic_framerate=0`)
-- Çalıştır: `sudo bash -c 'source /opt/t3-edgeai-env; PYTHONPATH=src python3 -m gemscout calistir --kaynak /dev/video2 --mjpeg 8080'`
+- Çalıştır: `sudo bash -c 'source /opt/t3-edgeai-env; PYTHONPATH=src python3 -m gemscout calistir --kaynak /dev/video2 --web 8080'`
 - Karar: K-043
-- Açık/sorun: Desktop imajında uvcvideo yok (apt: kernel-module-uvcvideo-6.12.24-ti); Minimal imajda da denetlenmeli. MJPEG açıkken 10.9 FPS (çizim + JPEG ~90 ms)
+- Açık/sorun: Desktop imajında uvcvideo yok (apt: kernel-module-uvcvideo-6.12.24-ti); Minimal imajda da denetlenmeli. Canlı varsayılan K-045 ile dönüşümlü oldu
+
+### faz-4 izleme ve demo (K-044, K-045) — bitti
+- Ne var: src/gemscout/web.py + izle.html (`--web`), cizim.Ekran/IzlemeSureci (`--ekran`), gelistirme/demo.sh, demo-senaryosu.md; docs/kart-olcum/izle-*.json
+- Sonuç (kart, C270, dönüşümlü): web 25.3 FPS tespit = görüntü, gecikme 150 ms; HDMI 19.2 tespit / 15.2 görüntü
+- Çalıştır: `sudo bash takimlar/gemscout/gelistirme/demo.sh web 60` (ya da `ekran`)
+- Açık/sorun: web hızı başka cihazdan Wi-Fi üzerinden ölçülmedi (akış ~13 Mbit/s); demo videosu ve fotoğraf sahipte
+- Sıradaki: yedek SD'de Minimal v2026.1 ile faz-4/02'nin kalanı (eMMC'ye geçilmeyecek, sahip kararı)

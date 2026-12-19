@@ -16,7 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .kaynak import Kare, kareler
+from .kaynak import Kare, coz, kareler
 from .takip import Takipci
 from .tespit import Dedektor
 
@@ -148,10 +148,14 @@ class ArkaIsci:
             except BaseException as e:
                 self._hata = e
 
-    def ver(self, f: Callable[[], None]) -> None:
+    def ver(self, f: Callable[[], None], atla: bool = False) -> None:
+        """atla: işçi meşgulse iş bırakılır, ana döngü beklemez."""
         if self._hata is not None:
             raise self._hata
-        self._k.put(f)
+        try:
+            self._k.put(f, block=not atla)
+        except queue.Full:
+            pass
 
     def kapat(self) -> None:
         self._k.put(None)
@@ -207,20 +211,32 @@ def calistir(
     sessiz: bool = False,
     iz_yolu: Path | None = None,
     video_yolu: Path | None = None,
-    mjpeg_portu: int | None = None,
+    web_portu: int | None = None,
     udp_hedefi: str | None = None,
     paralel: bool = True,
+    ekran: bool = False,
+    ayrinti: bool = False,
 ) -> dict:
     """iz_yolu: iz satırları CSV (kare,iz_no,sinif,x1,y1,x2,y2,skor); video_yolu: bindirmeli MP4;
-    mjpeg_portu: yerel ağda MJPEG yayını; udp_hedefi: "adres:port" UDP-JSON sonuç akışı.
+    web_portu: yerel ağda izleme sayfası; udp_hedefi: "adres:port" UDP-JSON sonuç akışı.
     Çizim süresi ayrı ölçülür (cizim_ms). paralel: kare okuma, ön işleme, model ve
     çizim/kodlama ayrı iş parçacıklarında, eş zamanlı (K-037, K-042); canlı kaynakta
-    eski kareler atılır."""
-    from .cizim import Cizici, MjpegSunucu, VideoYazici
+    eski kareler atılır. ekran: HDMI'da tam ekran pencere (Esc/q ile çıkılır).
+    ayrinti: ekran ve MP4'te geliştirme bilgileri (süre dağılımı, tarama çizgileri ...)."""
+    from .cizim import Cizici, Ekran, IzlemeSureci, VideoYazici
+    from .web import WebSunucu
     from .yayin import UdpYayin, mesaj
 
     nx, ny = dedektor.parcalar
     ozet = Ozet(saglayici=dedektor.oturum.saglayici, parcalar=f"{nx}x{ny}")
+    cizici_ayar = {"saglayici": ozet.saglayici, "girdi": dedektor.girdi_boyutu,
+                   "parcalar": dedektor.parcalar, "ortusme": dedektor.ortusme, "ayrinti": ayrinti}
+    # Yalnız izleme çıktısı varsa çizim ayrı süreçte yapılır ve yetişemediği kareyi atlar;
+    # tespit ve takip beklemez (K-044). MP4 kaydında hiçbir kare atlanmaz.
+    izleme = None
+    if paralel and video_yolu is None and ekran:
+        izleme = IzlemeSureci(cizici_ayar)
+        ozet.baslangic = time.perf_counter()
     bitis = None if sure_sn is None else time.perf_counter() + sure_sn
     csv = None
     if iz_yolu is not None:
@@ -228,33 +244,50 @@ def calistir(
         csv = iz_yolu.open("w")
         csv.write("kare,iz_no,sinif,x1,y1,x2,y2,skor\n")
     video = VideoYazici(video_yolu) if video_yolu is not None else None
-    mjpeg = MjpegSunucu(mjpeg_portu) if mjpeg_portu is not None else None
-    if mjpeg is not None and not sessiz:
-        print(f"MJPEG yayını: http://<kart-adresi>:{mjpeg.port}/")
+    web = WebSunucu(web_portu) if web_portu is not None else None
+    if web is not None and not sessiz:
+        print(f"İzleme sayfası: http://<kart-adresi>:{web.port}/", flush=True)
+    pencere = Ekran() if ekran and izleme is None else None
+    gorsel = any(x is not None for x in (video, web, pencere, izleme))
     udp = UdpYayin(udp_hedefi) if udp_hedefi is not None else None
     son_fps, onceki = 0.0, None
-    cizici = Cizici(ozet.saglayici, girdi=dedektor.girdi_boyutu, parcalar=dedektor.parcalar,
-                    ortusme=dedektor.ortusme)
+    cizici = Cizici(**cizici_ayar)
     son_cizim = 0.0
-    kaynak = kareler(tanim, en_cok=kare_sayisi)
+    kaynak = kareler(tanim, en_cok=kare_sayisi, ham=paralel)
     if paralel:
         from .kaynak import tur_belirle
 
         canli = tur_belirle(tanim) in ("kamera", "gstreamer")
         # Canlıda tek kare beklesin: kuyruk uzadıkça izlenen görüntü eskir.
         kaynak = onden_oku(kaynak, derinlik=1 if canli else 2, canli=canli)
-    isci = ArkaIsci() if paralel and (video is not None or mjpeg is not None) else None
+        if canli:
+            # JPEG çözme kartta kare başına ~29 ms: yalnız işlenecek kare, ayrı iş parçacığında
+            # çözülür; atılan kareler işlemciyi yormaz ve kamera beklemez (K-044).
+            kaynak = onden_oku(coz(kaynak), derinlik=1)
+    cizim_atla = video is None
+    isci = ArkaIsci(derinlik=1 if cizim_atla else 2) if paralel and gorsel else None
+    ilk_zaman = None
 
     def cizim_isi(s: Sonuc, fps: float) -> None:
-        nonlocal son_cizim
+        nonlocal son_cizim, ilk_zaman
         t0 = time.perf_counter()
+        if web is not None:
+            ilk_zaman = s.kare.zaman if ilk_zaman is None else ilk_zaman
+            web.guncelle(s.kare.goruntu, s.izler, {
+                "fps": round(fps, 1), "model_ms": round(s.model_ms, 1),
+                "gecen": round(s.kare.zaman - ilk_zaman, 1),
+                "hizlandirici": cizici.hizlandirici}, s.kare.jpeg)
         sureler = {"yakalama": s.kare.yakalama_ms, "model": s.model_ms,
                    "takip": s.takip_ms, "cizim": son_cizim}
-        g = cizici.ciz(s.kare.goruntu, s.izler, fps, s.kare.no, s.kare.zaman, sureler)
-        if video is not None:
-            video.yaz(g)
-        if mjpeg is not None:
-            mjpeg.guncelle(g)
+        istek = (s.kare.goruntu, s.izler, fps, s.kare.no, s.kare.zaman, sureler)
+        if izleme is not None:
+            izleme.goster(*istek)
+        elif video is not None or pencere is not None:
+            g = cizici.ciz(*istek)
+            if video is not None:
+                video.yaz(g)
+            if pencere is not None:
+                pencere.goster(g)
         son_cizim = (time.perf_counter() - t0) * 1000.0
         ozet.ekle("cizim", son_cizim)
 
@@ -264,9 +297,9 @@ def calistir(
         if onceki is not None:
             son_fps = 0.9 * son_fps + 0.1 * (1.0 / max(simdi - onceki, 1e-6))
         onceki = simdi
-        if video is not None or mjpeg is not None:
+        if gorsel:
             if isci is not None:
-                isci.ver(lambda s=s, f=son_fps: cizim_isi(s, f))
+                isci.ver(lambda s=s, f=son_fps: cizim_isi(s, f), atla=cizim_atla)
             else:
                 cizim_isi(s, son_fps)
         if udp is not None:
@@ -288,18 +321,31 @@ def calistir(
                           f"{r[2]:.1f},{r[3]:.1f},{r[4]:.3f}\n")
         if not sessiz and s.kare.no % 30 == 0:
             print(f"kare {s.kare.no}: {len(s.tespitler)} tespit, {s.toplam_ms:.1f} ms")
+        if any(x is not None and x.kapatildi for x in (pencere, izleme)):
+            break
         if bitis is not None and time.perf_counter() >= bitis:
             break
     d = ozet.sozluk()  # FPS, iş parçacıklarının kapanma süresini içermez
+    if gorsel:
+        d["cizilen_kare"] = len(ozet.sureler.get("cizim", []))
     sonuclar.close()
-    if isci is not None:
-        isci.kapat()
+    if pencere is not None:
+        if isci is not None:
+            isci.ver(pencere.kapat)  # pencereyi açan iş parçacığı kapatır
+        else:
+            pencere.kapat()
+    try:
+        if isci is not None:
+            isci.kapat()
+    finally:
+        if izleme is not None:
+            izleme.kapat()
     if csv is not None:
         csv.close()
     if video is not None:
         video.kapat()
-    if mjpeg is not None:
-        mjpeg.kapat()
+    if web is not None:
+        web.kapat()
     if udp is not None:
         udp.kapat()
     if ozet_yolu is not None:

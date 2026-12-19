@@ -1,14 +1,11 @@
-"""Görüntü bindirmesi (HUD) ve çıktılar: MP4 dosyası; MJPEG yayını (faz-3/03).
+"""Görüntü bindirmesi (HUD), MP4 dosyası ve HDMI ekran penceresi (faz-3/03).
 
-MJPEG yayını yalnız sonuç görüntüsünü yerel ağa verir (izleme/demo); çıkarım kartta kalır.
-Ekran (HDMI) penceresi için OpenCV'nin GUI desteği gerekir; pip'teki headless sürümde yoktur,
-bu yüzden ekran çıktısı olarak MJPEG'i bir tarayıcıda açmak önerilir.
+Ekran için OpenCV'nin GUI desteği gerekir: kartın sistem OpenCV'sinde (python3-opencv) vardır,
+pip'teki headless sürümde ve masaüstüsüz imajda yoktur; orada web sayfası (web.py) kullanılır.
 """
 
 from __future__ import annotations
 
-import threading
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 import numpy as np
@@ -27,13 +24,18 @@ def _panel(g: np.ndarray, x0: int, y0: int, x1: int, y1: int, saydamlik: float =
     x0, y0 = max(x0, 0), max(y0, 0)
     x1, y1 = min(x1, g.shape[1]), min(y1, g.shape[0])
     if x1 > x0 and y1 > y0:
-        bolge = g[y0:y1, x0:x1]
-        bolge[:] = (bolge * (1 - saydamlik)).astype(np.uint8)
+        import cv2
+
+        g[y0:y1, x0:x1] = cv2.convertScaleAbs(g[y0:y1, x0:x1], alpha=1 - saydamlik)
 
 
 class Cizici:
     """Demo/izleme bindirmesi (HUD).
 
+    Varsayılan: üstte tek şerit (kart, hızlandırıcı, FPS, model süresi, insan/araç sayısı, geçen
+    süre), kutular, iz no ve kısa kuyruk (K-045; web sayfası izle.html aynı düzeni çizer).
+
+    ayrinti=True (geliştirme):
     - Sol üst: sistem (kart, hızlandırıcı), model ve tarama bilgisi, FPS ve gecikme.
     - Sağ üst: sınıf başına sayı, etkin iz sayısı, kare no ve geçen süre.
     - Parça sınırları (2×1 taramanın nereden bölündüğü) ince kesikli çizgiyle.
@@ -47,11 +49,13 @@ class Cizici:
                      "takip": (220, 160, 40), "cizim": (200, 80, 200)}
 
     def __init__(self, saglayici: str, model: str = "YOLOX-tiny-lite", girdi: int = 416,
-                 parcalar: tuple[int, int] = (1, 1), ortusme: float = 0.05, kuyruk: int = 20):
-        self.hizlandirici = ("TIDL  C7x/MMA" if saglayici.startswith("TIDL")
+                 parcalar: tuple[int, int] = (1, 1), ortusme: float = 0.05,
+                 kuyruk: int | None = None, ayrinti: bool = False):
+        self.hizlandirici = ("TIDL C7x/MMA" if saglayici.startswith("TIDL")
                              else "CPU (TIDL yok)")
         self.model, self.girdi = model, girdi
-        self.parcalar, self.ortusme, self.kuyruk = parcalar, ortusme, kuyruk
+        self.parcalar, self.ortusme, self.ayrinti = parcalar, ortusme, ayrinti
+        self.kuyruk = kuyruk if kuyruk is not None else (20 if ayrinti else 8)
         self.gecmis: dict[int, list[tuple[int, int]]] = {}
         self.baslangic: float | None = None
 
@@ -73,7 +77,7 @@ class Cizici:
         ince, kalin = max(1, round(1.2 * o)), max(2, round(2.4 * o))
 
         # Parça sınırları (kesikli dikey/yatay çizgiler)
-        if self.parcalar != (1, 1):
+        if self.ayrinti and self.parcalar != (1, 1):
             for x0, y0, x1, y1 in parca_kutulari(g.shape, self.parcalar, self.ortusme):
                 for x in (x0, x1 - 1):
                     if 0 < x < W - 1:
@@ -82,6 +86,7 @@ class Cizici:
                                      (200, 200, 200), ince)
 
         # Kuyruklar ve kutular
+        serit = 0 if self.ayrinti else round(44 * o)
         gorulen = set()
         for x1, y1, x2, y2, skor, c, no in izler:
             no, c = int(no), int(c)
@@ -96,21 +101,51 @@ class Cizici:
             p1, p2 = (int(x1), int(y1)), (int(x2), int(y2))
             if c == 0:  # insan: kalın kutu + etiket
                 cv2.rectangle(g, p1, p2, renk, kalin)
-                etiket = f"#{no} INSAN {skor:.2f}"
+                etiket = f"#{no} INSAN {skor:.2f}" if self.ayrinti else f"INSAN #{no}"
                 (tw, th), _ = cv2.getTextSize(etiket, cv2.FONT_HERSHEY_SIMPLEX, 0.45 * o, ince)
-                ty = max(p1[1] - 4, th + 4)
-                cv2.rectangle(g, (p1[0], ty - th - 4), (p1[0] + tw + 4, ty + 2), renk, -1)
-                self._yaz(g, etiket, (p1[0] + 2, ty - 1), 0.45 * o, (0, 0, 0), ince)
+                tx, ty = max(min(p1[0], W - tw - 4), 0), max(p1[1] - 4, serit + th + 6)
+                cv2.rectangle(g, (tx, ty - th - 4), (tx + tw + 4, ty + 2), renk, -1)
+                self._yaz(g, etiket, (tx + 2, ty - 1), 0.45 * o, (0, 0, 0), ince)
             else:
                 cv2.rectangle(g, p1, p2, renk, ince)
-                self._yaz(g, str(no), (p1[0], max(p1[1] - 3, 10)), 0.38 * o, renk, ince)
+                ty = max(p1[1] - 3, serit + round(10 * o))
+                self._yaz(g, f"#{no}", (p1[0], ty), 0.38 * o, renk, ince)
         for no in list(self.gecmis):  # bu karede görünmeyen izlerin kuyruğu silinir
             if no not in gorulen:
                 del self.gecmis[no]
 
+        sayi = {c: int(np.sum(izler[:, 5] == c)) if len(izler) else 0 for c in SINIF_ADLARI}
+        if zaman is not None and self.baslangic is None:
+            self.baslangic = zaman
+        gecen = 0.0 if zaman is None or self.baslangic is None else zaman - self.baslangic
+        bu = (sureler or {})
+        if self.ayrinti:
+            self._ayrinti_panelleri(g, o, fps, kare_no, gecen, len(izler), sayi, bu, ince)
+        else:
+            self._serit(g, o, serit, fps, gecen, sayi, bu, ince)
+        return g
+
+    def _serit(self, g, o, boy, fps, gecen, sayi, bu, ince) -> None:
+        _panel(g, 0, 0, g.shape[1], boy, 0.65)
+        gri, kalin = (205, 205, 205), max(1, round(2 * o))
+        for metin, x, olc, renk, k in (
+            ("GEMSCOUT", 12, 0.65, (255, 255, 255), kalin),
+            (f"T3 Gemstone O1  |  {self.hizlandirici}", 150, 0.5, gri, ince),
+            (f"{fps:.0f} FPS", 490, 0.85, (120, 255, 120), kalin),
+            (f"model {bu.get('model', 0.0):.0f} ms", 615, 0.5, gri, ince),
+            (f"INSAN {sayi[0]}", 800, 0.8, RENKLER[0], kalin),
+            (f"ARAC {sayi[1]}", 960, 0.8, RENKLER[1], kalin),
+            (f"{int(gecen // 60):02d}:{int(gecen % 60):02d}", 1205, 0.55, gri, ince),
+        ):
+            self._yaz(g, metin, (round(x * g.shape[1] / 1280), round(30 * o)),
+                      olc * o, renk, k)
+
+    def _ayrinti_panelleri(self, g, o, fps, kare_no, gecen, iz_sayisi, sayi, bu, ince) -> None:
+        import cv2
+
+        H, W = g.shape[:2]
         # Sol üst panel
         satir = round(24 * o)
-        bu = (sureler or {})
         model_ms = bu.get("model", 0.0)
         toplam_ms = sum(bu.values())
         satirlar = [
@@ -125,12 +160,8 @@ class Cizici:
             self._yaz(g, metin, (round(10 * o), round(26 * o) + k * satir), olc * o, renk, ince)
 
         # Sağ üst panel
-        sayi = {c: int(np.sum(izler[:, 5] == c)) if len(izler) else 0 for c in SINIF_ADLARI}
-        if zaman is not None and self.baslangic is None:
-            self.baslangic = zaman
-        gecen = 0.0 if zaman is None or self.baslangic is None else zaman - self.baslangic
         sag = [(f"INSAN {sayi[0]:3d}", RENKLER[0]), (f"ARAC  {sayi[1]:3d}", RENKLER[1]),
-               (f"IZ {len(izler):3d}  kare {kare_no:05d}  {int(gecen // 60):02d}:"
+               (f"IZ {iz_sayisi:3d}  kare {kare_no:05d}  {int(gecen // 60):02d}:"
                 f"{gecen % 60:04.1f}", (220, 220, 220))]
         pw = round(330 * o)
         _panel(g, W - pw, 0, W, round(14 * o) + satir * len(sag))
@@ -152,7 +183,6 @@ class Cizici:
                                  ("yakalama", "model", "takip", "cizim"))
             self._yaz(g, aciklama + " ms", (round(10 * o), y - round(6 * o)), 0.42 * o,
                       (230, 230, 230), ince)
-        return g
 
 
 class VideoYazici:
@@ -175,58 +205,131 @@ class VideoYazici:
             self._yaz.release()
 
 
-class MjpegSunucu:
-    """http://<kart>:<port>/ adresinde son kareyi multipart MJPEG olarak yayınlar."""
+class Ekran:
+    """HDMI'da tam ekran pencere. Tüm çağrılar aynı iş parçacığından yapılmalıdır (GTK)."""
 
-    def __init__(self, port: int = 8080, adres: str = "0.0.0.0", kalite: int = 80):
-        self.kalite = kalite
-        self._jpeg: bytes | None = None
-        self._kosul = threading.Condition()
-        self._calisiyor = True
-        sunucu = self
+    AD = "gemscout"
 
-        class Isleyici(BaseHTTPRequestHandler):
-            def log_message(self, *_):  # konsolu doldurmasın
-                pass
+    def __init__(self):
+        self.kapatildi = False  # kullanıcı Esc ya da q'ya bastı
+        self._acik = False
 
-            def do_GET(self):
-                self.send_response(200)
-                self.send_header("Content-Type", "multipart/x-mixed-replace; boundary=kare")
-                self.end_headers()
-                son = None
-                try:
-                    while sunucu._calisiyor:
-                        with sunucu._kosul:
-                            sunucu._kosul.wait_for(
-                                lambda s=son: sunucu._jpeg is not s or not sunucu._calisiyor, 1.0)
-                            jpeg = sunucu._jpeg
-                        if jpeg is None or jpeg is son:
-                            continue
-                        son = jpeg
-                        self.wfile.write(b"--kare\r\nContent-Type: image/jpeg\r\n"
-                                         + f"Content-Length: {len(jpeg)}\r\n\r\n".encode()
-                                         + jpeg + b"\r\n")
-                except (BrokenPipeError, ConnectionResetError):
-                    pass
-
-        self._http = ThreadingHTTPServer((adres, port), Isleyici)
-        self._http.daemon_threads = True
-        self.port = self._http.server_address[1]
-        self._is = threading.Thread(target=self._http.serve_forever, daemon=True)
-        self._is.start()
-
-    def guncelle(self, g: np.ndarray) -> None:
+    def goster(self, g: np.ndarray) -> None:
         import cv2
 
-        tamam, buf = cv2.imencode(".jpg", g, [cv2.IMWRITE_JPEG_QUALITY, self.kalite])
-        if tamam:
-            with self._kosul:
-                self._jpeg = buf.tobytes()
-                self._kosul.notify_all()
+        if not self._acik:
+            try:
+                cv2.namedWindow(self.AD, cv2.WINDOW_NORMAL)
+                cv2.setWindowProperty(self.AD, cv2.WND_PROP_FULLSCREEN, cv2.WINDOW_FULLSCREEN)
+            except cv2.error as e:
+                raise RuntimeError("ekran penceresi açılamadı: masaüstü (DISPLAY) ve GUI destekli "
+                                   "OpenCV (python3-opencv) gerekir; yoksa --web") from e
+            self._acik = True
+        cv2.imshow(self.AD, g)
+        if cv2.waitKey(1) & 0xFF in (27, ord("q")):
+            self.kapatildi = True
 
     def kapat(self) -> None:
-        self._calisiyor = False
-        with self._kosul:
-            self._kosul.notify_all()
-        self._http.shutdown()
-        self._http.server_close()
+        import cv2
+
+        if self._acik:
+            cv2.destroyWindow(self.AD)
+            cv2.waitKey(1)
+
+
+def _izleme_dongusu(kanal, cizici_ayar: dict) -> None:
+    """IzlemeSureci'nin alt süreci: kare al → çiz → göster → yanıtla."""
+    import signal
+    import threading
+    import time
+    from multiprocessing.shared_memory import SharedMemory
+
+    if threading.current_thread() is threading.main_thread():
+        signal.signal(signal.SIGINT, signal.SIG_IGN)  # Ctrl-C'yi ana süreç yönetir
+    pencere = bellek = None
+    try:
+        import cv2
+
+        cv2.setNumThreads(1)  # çekirdekler tespit hattına kalsın
+        cizici = Cizici(**cizici_ayar)
+        pencere = Ekran()
+        kanal.send(("hazir", 0.0, False))
+        while (istek := kanal.recv()) is not None:
+            t0 = time.perf_counter()
+            ad, sekil, *kalan = istek
+            if bellek is None or bellek.name != ad:
+                if bellek is not None:
+                    bellek.close()
+                bellek = SharedMemory(ad)
+            g = cizici.ciz(np.frombuffer(bellek.buf, np.uint8, int(np.prod(sekil)))
+                           .reshape(sekil).copy(), *kalan)
+            pencere.goster(g)
+            kanal.send(("tamam", (time.perf_counter() - t0) * 1000.0, pencere.kapatildi))
+    except EOFError:  # ana süreç kapandı
+        pass
+    except Exception as e:
+        kanal.send(("hata", str(e), False))
+    finally:
+        if pencere is not None:
+            pencere.kapat()
+        if bellek is not None:
+            bellek.close()
+
+
+class IzlemeSureci:
+    """HDMI ekranını ayrı süreçte çizer.
+
+    Aynı süreçte çizim, son işleme ve takiple Python kilidini (GIL) paylaşıp ikisini de
+    yavaşlatıyordu (K-044).
+    """
+
+    def __init__(self, cizici_ayar: dict):
+        import multiprocessing
+
+        ctx = multiprocessing.get_context("spawn")  # TIDL oturumu ve iş parçacıkları kopyalanmaz
+        self._kanal, uzak = ctx.Pipe()
+        self._surec = ctx.Process(target=_izleme_dongusu, daemon=True,
+                                  args=(uzak, cizici_ayar))
+        self._surec.start()
+        uzak.close()
+        self._bellek = None  # kare, boru yerine paylaşımlı bellekten geçer
+        self.kapatildi = False
+        self._yanit()  # alt süreç hazır olana dek bekler
+
+    def _yanit(self):
+        try:
+            tur, deger, self.kapatildi = self._kanal.recv()
+        except EOFError as e:
+            raise RuntimeError("izleme süreci beklenmedik biçimde kapandı") from e
+        if tur == "hata":
+            raise RuntimeError(deger)
+        return deger
+
+    def goster(self, goruntu: np.ndarray, *kalan) -> float:
+        """Cizici.ciz parametreleri. Kare gösterilince çizim süresini (ms) döndürür."""
+        from multiprocessing.shared_memory import SharedMemory
+
+        if self._bellek is None or self._bellek.size < goruntu.nbytes:
+            self._bellegi_birak()
+            self._bellek = SharedMemory(create=True, size=goruntu.nbytes)
+        # Alt süreç yanıt verene dek yeni kare yazılmaz; ayrıca kilit gerekmez.
+        np.frombuffer(self._bellek.buf, np.uint8, goruntu.nbytes)[:] = goruntu.reshape(-1)
+        self._kanal.send((self._bellek.name, goruntu.shape, *kalan))
+        return self._yanit()
+
+    def _bellegi_birak(self) -> None:
+        if self._bellek is not None:
+            self._bellek.close()
+            self._bellek.unlink()
+            self._bellek = None
+
+    def kapat(self) -> None:
+        try:
+            self._kanal.send(None)
+        except OSError:  # süreç zaten kapanmış
+            pass
+        self._surec.join(timeout=10.0)
+        if self._surec.is_alive():
+            self._surec.terminate()
+        self._kanal.close()
+        self._bellegi_birak()

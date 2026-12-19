@@ -129,3 +129,117 @@ def test_paralel_hat_siraliyla_ayni_ve_erken_kapanir():
     once = threading.active_count()
     assert len(kosu(True, en_cok=3)) == 3
     assert threading.active_count() <= once  # erken çıkışta iş parçacığı kalmaz
+
+
+def test_donusumlu_varsayilani_kaynaga_gore(tmp_path, monkeypatch):
+    import gemscout.tespit
+    import gemscout.uygulama
+
+    secilen = []
+    monkeypatch.setattr(gemscout.tespit, "Dedektor", lambda *a, **k: secilen.append(k["donusumlu"]))
+    monkeypatch.setattr(gemscout.uygulama, "calistir", lambda *a, **k: {})
+    for ek in ([str(tmp_path)], ["/dev/video2"], ["v.mp4"], ["v.mp4", "--tam-tarama"],
+               [str(tmp_path), "--donusumlu"]):
+        assert main(["calistir", "--kaynak", *ek]) == 0
+    assert secilen == [False, True, True, False, True]
+
+
+def test_ekran_ayni_is_parcaciginda_acilir_kapanir_ve_tusla_durur(tmp_path, monkeypatch):
+    import threading
+
+    import gemscout.cizim
+
+    cagri = []
+
+    class Sahte:
+        kapatildi = False
+
+        def goster(self, g):
+            cagri.append(("goster", threading.get_ident()))
+            self.kapatildi = True  # kullanıcı Esc'ye bastı
+
+        def kapat(self):
+            cagri.append(("kapat", threading.get_ident()))
+
+    class Oturum:
+        saglayici = "sahte"
+
+        def calistir(self, x):
+            return np.array([[[10, 10, 50, 50, 0.9]]], np.float32), np.array([[1]])
+
+    monkeypatch.setattr(gemscout.cizim, "Ekran", Sahte)
+    d = calistir(str(GORUNTULER), Dedektor(oturum=Oturum(), girdi_boyutu=64, esleme={1: 1}),
+                 sessiz=True, ekran=True, video_yolu=tmp_path / "v.mp4")
+    assert d["kare_sayisi"] < len(list(GORUNTULER.iterdir()))
+    assert cagri[-1][0] == "kapat" and len({t for _, t in cagri}) == 1
+
+
+def test_arka_isci_mesgulse_izleme_isi_atlanir():
+    import threading
+
+    from gemscout.uygulama import ArkaIsci
+
+    birak, basladi, yapilan = threading.Event(), threading.Event(), []
+    isci = ArkaIsci(derinlik=1)
+    isci.ver(lambda: (basladi.set(), birak.wait(5)))
+    assert basladi.wait(5)
+    isci.ver(lambda: yapilan.append("kuyrukta"), atla=True)
+    isci.ver(lambda: yapilan.append("atlandi"), atla=True)  # beklemeden döner
+    birak.set()
+    isci.ver(lambda: yapilan.append("beklenen"))
+    isci.kapat()
+    assert yapilan == ["kuyrukta", "beklenen"]
+
+
+class _SahteEkran:
+    kapatildi = False
+
+    def goster(self, g):
+        self.kapatildi = True
+
+    def kapat(self):
+        pass
+
+
+def test_izleme_sureci_gosterir_ve_hatayi_iletir():
+    import multiprocessing
+    import threading
+
+    import pytest
+
+    import gemscout.cizim as cizim
+
+    # Pencere açmadan: döngü iş parçacığında, sahte ekranla koşar.
+    izleme = cizim.IzlemeSureci.__new__(cizim.IzlemeSureci)
+    izleme._kanal, uzak = multiprocessing.Pipe()
+    izleme._bellek, izleme.kapatildi = None, False
+    eski, cizim.Ekran = cizim.Ekran, _SahteEkran
+    try:
+        is_ = threading.Thread(target=cizim._izleme_dongusu, args=(uzak, {"saglayici": "sahte"}))
+        is_.start()
+        izleme._yanit()
+        g = np.zeros((120, 160, 3), np.uint8)
+        assert izleme.goster(g, np.empty((0, 7)), 1.0) > 0 and izleme.kapatildi
+        with pytest.raises(RuntimeError):
+            izleme.goster(g, None, 1.0)
+        is_.join(5)
+        assert not is_.is_alive()
+    finally:
+        cizim.Ekran = eski
+        izleme._bellegi_birak()
+
+
+def test_coz_sirayi_korur_bozuk_kareyi_atlar():
+    import cv2
+
+    from gemscout.kaynak import Kare, coz
+
+    ham = [cv2.imencode(".png", np.full((8, 8, 3), i, np.uint8))[1] for i in range(3)]
+    ham.insert(1, np.arange(50, dtype=np.uint8))
+    akis = [Kare(no=i, zaman=0.0, goruntu=h, yakalama_ms=1.0, sikisik=True)
+            for i, h in enumerate(ham)]
+    akis.append(Kare(no=4, zaman=0.0, goruntu=np.full((8, 8, 3), 9, np.uint8), yakalama_ms=1.0))
+    k = list(coz(iter(akis)))
+    assert [(x.no, int(x.goruntu[0, 0, 0]), x.sikisik) for x in k] == [
+        (0, 0, False), (2, 1, False), (3, 2, False), (4, 9, False)]
+    assert k[0].yakalama_ms > 1.0 and k[-1].yakalama_ms == 1.0
