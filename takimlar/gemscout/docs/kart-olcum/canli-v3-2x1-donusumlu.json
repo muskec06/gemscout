@@ -1,0 +1,23 @@
+{
+  "saglayici": "TIDLExecutionProvider",
+  "parcalar": "2x1",
+  "kare_sayisi": 1584,
+  "tespit_sayisi": 102890,
+  "fps_uctan_uca": 26.397,
+  "iz_sayisi": 393,
+  "iz_ort_uzunluk": 45.76,
+  "yakalama_ort_ms": 36.844,
+  "yakalama_p95_ms": 46.213,
+  "on_isleme_ort_ms": 25.326,
+  "on_isleme_p95_ms": 44.269,
+  "model_ort_ms": 31.887,
+  "model_p95_ms": 41.421,
+  "son_isleme_ort_ms": 14.776,
+  "son_isleme_p95_ms": 25.316,
+  "takip_ort_ms": 13.737,
+  "takip_p95_ms": 24.226,
+  "toplam_ort_ms": 122.571,
+  "toplam_p95_ms": 163.503,
+  "gecikme_ort_ms": 110.547,
+  "gecikme_p95_ms": 201.633
+}

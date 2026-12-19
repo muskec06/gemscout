@@ -21,3 +21,10 @@
 - Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh`
 - Karar: K-036
 - Açık/sorun: Kaggle eğitimi 3 sa 10 dk; TIDL 640 derlemesi PC'de ~2 sa (20 kalibrasyon turu)
+
+### faz-4 başarım (K-037, K-038) — bitti ((aeda6fe))
+- Ne var: uygulama.onden_oku/ArkaIsci (paralel hat), Dedektor(donusumlu=), `calistir --donusumlu/--sirali`; VARSAYILAN_ORTUSME 0.05; tarama 1x1/2x1/2x2
+- Sonuç (x86 CPU, v3): test seti 2×1 0.566→0.583, 2×2 0.595; VisDrone val (548, yalnız yerel ölçüm) 2×1 0.649, 2×2 0.667; dönüşümlü 9.8→17.3 FPS
+- Sıradaki adım kullanacak: kartta 2×1/2×2 × paralel/sıralı/dönüşümlü FPS (faz-2/04, faz-3/05)
+- Çalıştır: `PYTHONPATH=src python3 -m gemscout calistir --kaynak <klasör> --video o.mp4 [--donusumlu]`
+- Açık/sorun: yok — emülasyon %5: 2×1 0.5887, 2×2 0.5879 (README tablosunda)

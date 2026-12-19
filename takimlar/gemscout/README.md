@@ -2,7 +2,7 @@
 
 İHA/İKA kamerasından gelen görüntüde araç ve insanları gerçek zamanlı tespit edip izleyen, çıkarımın tamamını T3 Gemstone O1 üzerinde (TIDL hızlandırıcısı, internetsiz) yapan algı modülü.
 
-> Durum: model, TIDL derlemesi ve uygulama hattı tamam; T3 Gemstone O1 üzerinde TIDL ile ölçüldü (mAP@0.5 0.5887, model çağrısı 16.8 FPS, uçtan uca 14.8 FPS). Ölçüm Desktop v2026.3 imajında yapıldı; referans Minimal v2026.1 (eMMC) imajında ve canlı kamerayla ölçüm henüz yapılmadı.
+> Durum: model, TIDL derlemesi ve uygulama hattı tamam; T3 Gemstone O1 üzerinde TIDL ile ölçüldü (mAP@0.5 0.5887, model çağrısı 16.8 FPS, uçtan uca 14.8 FPS). Ölçüm Desktop v2026.3 imajında yapıldı; canlı USB kamerayla 10 dakikada ortalama 15.8 FPS. Referans Minimal v2026.1 (eMMC) imajında ölçüm henüz yapılmadı.
 
 ## Problem ve kullanım senaryosu
 
@@ -10,7 +10,7 @@
 
 ## Donanım düzeneği
 
-Planlanan düzenek: T3 Gemstone O1 (TI AM67A: 4× Cortex-A53, C7x/MMA ~4 TOPS) + USB UVC kamera (720p, ör. Logitech C270; MJPG 1280×720) + 5 V güç adaptörü; isteğe bağlı MIPI CSI kamera (GStreamer kaynağı, `--kaynak gst:...`). Kart tüm çıkarımı internetsiz yapar; sonuçlar yerel ağda MJPEG görüntü yayını ve UDP-JSON ile verilir. Düzenek fotoğrafı kart ve kamera elimize geçince eklenecek (henüz yok).
+Düzenek: T3 Gemstone O1 (TI AM67A: 4× Cortex-A53, C7x/MMA ~4 TOPS) + USB UVC kamera (Logitech C270; MJPG 1280×720) + 5 V güç adaptörü; isteğe bağlı MIPI CSI kamera (GStreamer kaynağı, `--kaynak gst:...`). Kart tüm çıkarımı internetsiz yapar; sonuçlar yerel ağda MJPEG görüntü yayını ve UDP-JSON ile verilir. Düzenek fotoğrafı henüz eklenmedi.
 
 ## Kurulum ve çalıştırma
 
@@ -26,8 +26,9 @@ bash takimlar/gemscout/kurulum.sh   # SHA256 ve modül denetimi; TIDL sağlayıc
 # Uygulama bilgisi ve kullanılacak çıkarım sağlayıcısı
 PYTHONPATH=takimlar/gemscout/src python3 -m gemscout
 
-# Canlı tespit: USB kamera (/dev/video0), video dosyası ya da görüntü klasörü
-PYTHONPATH=takimlar/gemscout/src python3 -m gemscout calistir --kaynak /dev/video0 --sure 60 --ozet ozet.json
+# Canlı tespit: USB kamera, video dosyası ya da görüntü klasörü. Kartta TIDL için önce:
+#   sudo su; source /opt/t3-edgeai-env
+PYTHONPATH=takimlar/gemscout/src python3 -m gemscout calistir --kaynak /dev/video2 --sure 60 --ozet ozet.json
 #   ek çıktılar: --video demo.mp4 (kutu/iz/FPS bindirmeli), --mjpeg 8080 (tarayıcıda http://<kart>:8080/),
 #   --izler iz.csv (kare, iz no, sınıf, kutu, skor); --udp adres:port (kare başına JSON, K-034);
 #   --parcalar 1x1|2x1|2x2; --donusumlu (her karede tek parça, canlı video); --sirali (iş parçacığısız)
@@ -37,6 +38,13 @@ sudo python3 olcum/calistir.py --takim gemscout
 ```
 
 `calistir.py` bu iki adımı kendisi yapar (`requirements.txt`, sonra `kurulum.sh`). Kartta TIDL sağlayıcılı onnxruntime referans imajdan gelir; varsayılan modelin `model/tidl/yolox_tiny_lite_gemscout_640/` artefaktları kendiliğinden kullanılır (`GEMSCOUT_TIDL_ARTIFACTS` ile değiştirilebilir). Sağlayıcı yoksa ya da artefakt açılamazsa CPU'ya düşülür ve `sonuc.json` → `ek_metrikler.tidl_kullanildi` = 0 olur.
+
+USB kamera: kullandığımız imajda `uvcvideo` sürücüsü hazır gelmiyor; bir kez kurulur (internet gerekir). Kartta `/dev/video0` ve `/dev/video1` kamera değil VPU'dur; C270 bizde `/dev/video2` oldu (`v4l2-ctl --list-devices` ile bakın, `--kaynak`'a o yolu verin). Loş ışıkta kameranın hızı yarıya düşmesin diye ikinci komut:
+
+```bash
+sudo apt install kernel-module-uvcvideo-$(uname -r) && sudo modprobe uvcvideo
+v4l2-ctl -d /dev/video2 -c exposure_dynamic_framerate=0
+```
 
 Edge AI paketi ilk kez kurulduktan sonra TIDL "IPC init failed" hatası verirse (uygulama CPU'ya düşer, `tidl_kullanildi` = 0) kartı kapatıp gücünü kesin ve yeniden açın: kartımızda yazılımsal yeniden başlatma yetmedi, güç kesilince düzeldi.
 
@@ -84,7 +92,20 @@ Uygulama hattı kartta uçtan uca (TIDL; test seti kareleri diskten JPEG olarak 
 | Model ortalama (ms) | 65.6 | 59.4 | 35.0 | 117.3 | 40.6 | 65.3 |
 | Son işleme / takip ortalama (ms) | 22.7 / 21.0 | 9.2 / 11.7 | 13.6 / 21.4 | 33.3 / 21.9 | 20.6 / 18.8 | 27.6 / 19.3 |
 
-Paralel hatta adımlar eş zamanlı yürür ve dört A53 çekirdeğini paylaşır: tek tek süreleri uzar, hızı en yavaş adım (model) belirler. Varsayılan ayar 15 FPS hedefinin hemen altındadır; v2 hedefi geçer ama mAP@0.5'i 0.05 düşürür, bu yüzden varsayılan v3 2×1 kalır (K-041, K-042). Daha akıcı canlı görüntü için `--donusumlu` (öteki parçanın tespitleri bir kare eski kalır). Canlı kamerada görüntü gecikmesi henüz ölçülmedi; klasör kaynağında kareler kuyrukta beklediğinden JSON'daki `gecikme` değeri canlı gecikmeyi göstermez.
+Paralel hatta adımlar eş zamanlı yürür ve dört A53 çekirdeğini paylaşır: tek tek süreleri uzar, hızı en yavaş adım (model) belirler. Varsayılan ayar 15 FPS hedefinin hemen altındadır; v2 hedefi geçer ama mAP@0.5'i 0.05 düşürür, bu yüzden varsayılan v3 2×1 kalır (K-041, K-042). Daha akıcı canlı görüntü için `--donusumlu` (öteki parçanın tespitleri bir kare eski kalır). Klasör kaynağında kareler kuyrukta beklediğinden bu JSON'lardaki `gecikme` canlı gecikmeyi göstermez.
+
+**Canlı kamera** — aynı kart, Logitech C270 (USB, 1280×720 MJPG, 30 FPS; `exposure_dynamic_framerate=0`), 60 sn'lik koşular (CPU 90 sn), görüntü çıktısı kapalı. Gecikme: kare kartta elde edildikten izler çıkana dek geçen süre (sensör ve USB süresi hariç):
+
+| Kart, canlı kamera | **v3, 2×1 (varsayılan)** | v3, 2×1 `--sirali` | v3, 2×1 `--donusumlu` | v3, 2×2 | v2, 2×1 | v3, 2×1 (CPU) | v3, 2×2 (CPU) |
+|---|---|---|---|---|---|---|---|
+| FPS uçtan uca | **14.8** | 7.6 | 26.4 | 8.0 | 25.6 | 0.196 | 0.098 |
+| Gecikme ortalama / p95 (ms) | 243 / 276 | 103 / 111 | 111 / 202 | 411 / 433 | 127 / 148 | 14041 / 15097 | 26269 / 29872 |
+| Yakalama / ön işleme ortalama (ms) | 35.5 / 46.1 | 28.5 / 23.5 | 36.8 / 25.3 | 38.0 / 60.5 | 35.6 / 36.1 | 222.7 / 96.0 | 405.5 / 163.9 |
+| Model ortalama (ms) | 63.4 | 56.1 | 31.9 | 117.0 | 35.1 | 4918 | 9813 |
+| Son işleme / takip ortalama (ms) | 20.9 / 17.3 | 9.7 / 13.8 | 14.8 / 13.7 | 33.4 / 9.9 | 20.1 / 9.6 | 45.0 / 33.7 | 74.8 / 26.6 |
+
+Kararlılık (v3 2×1, TIDL, 10 dk kesintisiz): ortalama 15.8 FPS, 9508 kare, gecikme ortalama 241 / p95 267 ms; hız zamanla düşmedi, boş bellek sabit kaldı (~1.68 GB), kart sıcaklığı 80 °C'den 85 °C'ye çıkıp dengelendi. Paralel hat hızı ikiye katlar ama gecikmeyi artırır; en düşük gecikme `--sirali`'dedir. Görüntü yayını açıkken (`--mjpeg`, bir izleyici, yoğun test seti kareleri) hız 10.9 FPS'tir (`--donusumlu` 11.9); orada sınır, kare başına ~90 ms süren çizim ve JPEG kodlamadır. Canlı koşular hız ölçümüdür, sahne etiketli olmadığından doğruluk ölçülmedi.
+
 
 Geliştirme ortamı ölçümleri:
 
@@ -122,7 +143,7 @@ Uygulama hattı uçtan uca (`python3 -m gemscout calistir`, özet JSON; x86 CPU,
 
 ## Demo videosu
 
-Henüz çekilmedi: kart ve kamera bekleniyor. Senaryo: [gelistirme/demo-senaryosu.md](gelistirme/demo-senaryosu.md) (kartta canlı USB kamera, MJPEG görüntüsünde kutu/iz/TIDL/FPS). Bağlantı çekimden sonra buraya eklenecek.
+Henüz çekilmedi. Senaryo: [gelistirme/demo-senaryosu.md](gelistirme/demo-senaryosu.md) (kartta canlı USB kamera, MJPEG görüntüsünde kutu/iz/TIDL/FPS). Bağlantı çekimden sonra buraya eklenecek.
 
 ## Bu yarışmadaki katkı
 

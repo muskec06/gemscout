@@ -56,7 +56,9 @@ def _yakala(tanim: str, tur: str, genislik: int, yukseklik: int):
         cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*"MJPG"))
         cap.set(cv2.CAP_PROP_FRAME_WIDTH, genislik)
         cap.set(cv2.CAP_PROP_FRAME_HEIGHT, yukseklik)
-        cap.set(cv2.CAP_PROP_BUFFERSIZE, 1)  # canlıda eski kare birikmesin
+        # Eski kare birikmesin diye en az tampon; 1 olursa sürücü her ikinci kareyi atar
+        # (kartta C270 ölçümü: 1 tampon 14.9, 2 tampon 29.8 FPS; K-043).
+        cap.set(cv2.CAP_PROP_BUFFERSIZE, 2)
     else:
         cap = cv2.VideoCapture(tanim)
     if not cap.isOpened():

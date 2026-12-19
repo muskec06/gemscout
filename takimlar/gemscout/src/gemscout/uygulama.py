@@ -124,7 +124,9 @@ def onden_oku(kaynak: Iterator[Kare], derinlik: int = 2, canli: bool = False) ->
             yield o
     finally:
         dur.set()
-        is_.join(timeout=5.0)  # model çağrısı sürerken oturum kapanmasın
+        # Süren model çağrısı bitmeden oturum kapanırsa süreç çöker; CPU'da bir kare kartta
+        # 10 sn sürebilir, bu yüzden bekleme süresi uzundur.
+        is_.join(timeout=60.0)
 
 
 class ArkaIsci:
