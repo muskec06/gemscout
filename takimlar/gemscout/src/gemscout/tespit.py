@@ -93,6 +93,47 @@ def nms(kutular: np.ndarray, skorlar: np.ndarray, esik: float) -> np.ndarray:
     return sira[canli].astype(np.int64)
 
 
+def _dikis_birlestir(a, bolge_a, b, bolge_b, eksen: int, esik: float = 0.5) -> np.ndarray:
+    """Komşu iki bölgenin (n, 6) tespitlerini, sınırda kesilen nesneleri tekleyerek birleştirir.
+
+    Sınıra denk gelen nesneyi iki parça da yarım görür; iki yarının IoU'su düşük kaldığından
+    NMS ikisini de bırakır ve nesne iki kez sayılır (K-046). Ortak şeritte kırpılmış hâlleri
+    örtüşen (IoU ≥ esik), en az biri kendi parçasının iç kenarında kesik olan aynı sınıf çiftler
+    tek kutu olur: ikisi de kesikse birleşimleri, yalnız biri kesikse bütün olan; skor en yükseği.
+    eksen: 0 = yan yana (a solda), 1 = alt alta (a üstte).
+    """
+    if len(a) == 0 or len(b) == 0:
+        return np.concatenate([a, b])
+    alt, ust = bolge_b[eksen], bolge_a[eksen + 2]  # ortak şerit
+    pay = 0.01 * (bolge_a[eksen + 2] - bolge_a[eksen])  # kenara değme payı
+    ia = np.flatnonzero(a[:, eksen + 2] > alt)
+    ib = np.flatnonzero(b[:, eksen] < ust)
+    kesik_a = a[ia, eksen + 2] >= ust - pay
+    kesik_b = b[ib, eksen] <= alt + pay
+    ka, kb = a[ia, :4].copy(), b[ib, :4].copy()
+    ka[:, eksen] = np.maximum(ka[:, eksen], alt)
+    kb[:, eksen + 2] = np.minimum(kb[:, eksen + 2], ust)
+    iou = iou_matrisi(ka, kb)
+    iou[a[ia, 5][:, None] != b[ib, 5][None, :]] = 0.0
+    iou[~(kesik_a[:, None] | kesik_b[None, :])] = 0.0
+    ii, jj = np.nonzero(iou >= esik)
+    a, at = a.copy(), np.zeros(len(b), bool)
+    alinan = set()
+    for n in np.argsort(-iou[ii, jj], kind="stable"):  # en iyi örtüşen önce, birebir
+        i, j = ii[n], jj[n]
+        if i in alinan or at[ib[j]]:
+            continue
+        alinan.add(i)
+        at[ib[j]] = True
+        x, y = a[ia[i]], b[ib[j]]
+        if kesik_a[i] and kesik_b[j]:
+            x[:2], x[2:4] = np.minimum(x[:2], y[:2]), np.maximum(x[2:4], y[2:4])
+        elif kesik_a[i]:
+            x[:4] = y[:4]
+        x[4] = max(x[4], y[4])
+    return np.concatenate([a, b[~at]])
+
+
 @dataclass
 class Parca:
     """Ön işlenmiş parça: modele hazır tensör ve sonucu kareye taşıma bilgisi."""
@@ -103,6 +144,7 @@ class Parca:
     sekil: tuple[int, ...]
     tensor: np.ndarray
     oran: float
+    kare_sekli: tuple[int, ...] = ()
 
 
 class Dedektor:
@@ -164,7 +206,7 @@ class Dedektor:
             x0, y0, x1, y1 = kutular[k]
             g = goruntu[y0:y1, x0:x1]
             tensor, oran = letterbox(g, self.girdi_boyutu)
-            parcalar.append(Parca(k, x0, y0, g.shape, tensor, oran))
+            parcalar.append(Parca(k, x0, y0, g.shape, tensor, oran, goruntu.shape))
         return parcalar
 
     def modeli_calistir(self, parcalar: list[Parca]) -> tuple[list[tuple], float]:
@@ -186,9 +228,24 @@ class Dedektor:
             t[:, [0, 2]] += p.x0
             t[:, [1, 3]] += p.y0
             self._onbellek[p.no] = t
-        n = self.parcalar[0] * self.parcalar[1]
-        return self._birlestir(
-            np.concatenate([self._onbellek.get(k, np.zeros((0, 6))) for k in range(n)]))
+        nx, ny = self.parcalar
+        bolgeler = parca_kutulari(ham[0][0].kare_sekli, self.parcalar, self.ortusme)
+        satirlar = []
+        for y in range(ny):  # önce satır içinde yan yana, sonra satırlar alt alta
+            t, bolge = None, None
+            for k in range(y * nx, (y + 1) * nx):
+                yeni = self._onbellek.get(k, np.zeros((0, 6)))
+                if t is None:
+                    t, bolge = yeni, bolgeler[k]
+                else:
+                    t = _dikis_birlestir(t, bolge, yeni, bolgeler[k], 0)
+                    bolge = (*bolge[:2], *bolgeler[k][2:])
+            satirlar.append((t, bolge))
+        t, bolge = satirlar[0]
+        for yeni, b in satirlar[1:]:
+            t = _dikis_birlestir(t, bolge, yeni, b, 1)
+            bolge = (*bolge[:2], *b[2:])
+        return self._birlestir(t)
 
     @staticmethod
     def _birlestir(t: np.ndarray, esik: float = 0.5) -> np.ndarray:

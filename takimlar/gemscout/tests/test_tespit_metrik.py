@@ -4,7 +4,14 @@ import numpy as np
 import pytest
 
 from gemscout.metrik import tespit_metrikleri
-from gemscout.tespit import HAZIR_MODEL, Dedektor, iou_matrisi, nms, parca_kutulari
+from gemscout.tespit import (
+    HAZIR_MODEL,
+    Dedektor,
+    _dikis_birlestir,
+    iou_matrisi,
+    nms,
+    parca_kutulari,
+)
 from gemscout.veri import letterbox, yolo_etiket_oku
 
 G = np.array([[0, 10, 10, 50, 50]], float)  # sinif, x1, y1, x2, y2
@@ -116,6 +123,38 @@ def test_parcali_tespit_koordinat_ve_birlestirme():
     # oran = 416/360; kutu 10/oran ≈ 8.65 px; ikinci parça x0 = 284'e kaydırılır
     assert t.shape == (2, 6)
     assert sorted(t[:, 0].round(1).tolist()) == [0.0, 284.0]
+
+
+SOL, SAG = (0, 0, 656, 720), (624, 0, 1280, 720)  # 1280×720, 2×1, %5
+
+
+def _dikis(a, b, eksen=0, bolgeler=(SOL, SAG)):
+    t = _dikis_birlestir(np.array(a, float).reshape(-1, 6), bolgeler[0],
+                         np.array(b, float).reshape(-1, 6), bolgeler[1], eksen)
+    return sorted(t.tolist())
+
+
+def test_dikis_iki_parcada_da_kesik_nesne_tek_kutu_olur():
+    # Canlı görülen durum: araç 612–688; sol parça 656'da, sağ parça 624'te keser.
+    t = _dikis([[612, 200, 656, 260, 0.6, 1]], [[624, 198, 688, 262, 0.8, 1]])
+    assert t == [[612, 198, 688, 262, 0.8, 1]]
+    ust, alt = (0, 0, 640, 369), (0, 351, 640, 720)
+    t = _dikis([[100, 300, 150, 368, 0.7, 1]], [[101, 351, 150, 420, 0.5, 1]], 1, (ust, alt))
+    assert t == [[100, 300, 150, 420, 0.7, 1]]
+
+
+def test_dikis_yalniz_biri_kesikse_butun_olan_kalir():
+    butun, kesik = [629, 100, 700, 150, 0.5, 1], [630, 101, 655, 150, 0.9, 1]
+    assert _dikis([kesik], [butun]) == [[629, 100, 700, 150, 0.9, 1]]
+
+
+def test_dikis_farkli_nesneler_birlesmez():
+    ust, alt = [612, 100, 656, 150, 0.6, 1], [624, 160, 688, 210, 0.8, 1]
+    insan = [624, 100, 688, 150, 0.8, 0]
+    uzak = [900, 100, 950, 150, 0.8, 1]
+    sol, sag = [600, 300, 640, 340, 0.7, 1], [642, 300, 700, 340, 0.7, 1]  # yan yana iki araç
+    for a, b in (([ust], [alt]), ([ust], [insan]), ([ust], [uzak]), ([sol], [sag]), ([ust], [])):
+        assert _dikis(a, b) == sorted(a + b)
 
 
 class _SayacOturum(_ParcaOturum):
