@@ -1,0 +1,53 @@
+{
+  "ortam": {
+    "baslangic": "2026-12-19T09:08:28+03:00",
+    "bitis": "2026-12-19T09:10:09+03:00",
+    "makine": "gemstone",
+    "mimari": "aarch64",
+    "cekirdek": "6.12.24-ti",
+    "isletim_sistemi": "Ubuntu 22.04.5 LTS",
+    "python": "3.10.12",
+    "root": true,
+    "edgeai_paketleri": {
+      "t3-gem-o1-edgeai": "11.0-3~ubuntu22.04",
+      "t3-edgeai-dev": null,
+      "arm-tidl-j722s": "11.0.0-2~ubuntu22.04",
+      "t3-onnxruntime": "1.15.0-3~ubuntu22.04"
+    },
+    "edgeai_ortami": "/opt/t3-edgeai-env",
+    "olcum_commit": "275900f4ace8134e44a1f3d941474727ee66f74f",
+    "internetsiz": true,
+    "zaman_asimi_sn": 1800,
+    "kurulum_zaman_asimi_sn": 3600
+  },
+  "takimlar": [
+    {
+      "takim": "gemscout",
+      "durum": "basarili",
+      "hata": null,
+      "commit": "275900f4ace8134e44a1f3d941474727ee66f74f",
+      "commit_disi_degisiklik": false,
+      "baslangic": "2026-12-19T09:08:28+03:00",
+      "kurulum_sn": 14.89,
+      "calistirma_sn": 80.16,
+      "sonuc": {
+        "metrik_adi": "mAP@0.5",
+        "metrik_degeri": 0.5887,
+        "fps": 16.796,
+        "gecikme_ort_ms": 59.537,
+        "gecikme_p95_ms": 88.767,
+        "ornek_sayisi": 193,
+        "ek_metrikler": {
+          "ap_50_arac": 0.9685,
+          "ap_50_insan": 0.2088,
+          "map_50_95": 0.326,
+          "parca_sayisi": 2.0,
+          "precision": 0.8621,
+          "recall": 0.9212,
+          "tidl_kullanildi": 1.0
+        }
+      },
+      "bitis": "2026-12-19T09:10:09+03:00"
+    }
+  ]
+}

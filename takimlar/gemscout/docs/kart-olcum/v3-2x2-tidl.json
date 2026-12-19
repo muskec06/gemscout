@@ -1,0 +1,17 @@
+{
+  "ek_metrikler": {
+    "ap_50_arac": 0.9641,
+    "ap_50_insan": 0.2116,
+    "map_50_95": 0.3185,
+    "parca_sayisi": 4.0,
+    "precision": 0.8133,
+    "recall": 0.9253,
+    "tidl_kullanildi": 1.0
+  },
+  "fps": 9.01,
+  "gecikme_ort_ms": 110.992,
+  "gecikme_p95_ms": 130.828,
+  "metrik_adi": "mAP@0.5",
+  "metrik_degeri": 0.5879,
+  "ornek_sayisi": 193
+}

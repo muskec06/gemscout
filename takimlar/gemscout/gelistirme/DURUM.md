@@ -3,7 +3,7 @@
 Her oturum aşağıdaki tabloda ilk "bekliyor" ya da "kısmi" adımı yapar.
 Kurallar: ../CLAUDE.md → "Oturum düzeni".
 
-**Sıradaki adım:** kart gelince [faz-2/04](adimlar/faz-2/04-kartta-olcum.md) (kart sipariş edildi; imaj eMMC'ye); [05](adimlar/faz-4/05-k003-durumu.md) 19 Ara'da
+**Sıradaki adım:** [05](adimlar/faz-4/05-k003-durumu.md) (19 Ara), sonra [06](adimlar/faz-4/06-teslim-kapisi.md); sahipten: eMMC'ye Minimal v2026.1 (02'nin kalanı) ve USB kamera (faz-3/05)
 **Son teslim:** 20 Aralık 2026 23.59 TSİ (değişmez)
 
 ## Fazlar
@@ -12,7 +12,7 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | --- | --- | --- | --- |
 | 0 | Temel | 10 Ara | bitti |
 | 1 | Model | 13 Ara | bitti |
-| 2 | Hızlandırıcı | 16 Ara | bitti (04 ertelendi) |
+| 2 | Hızlandırıcı | 16 Ara | bitti |
 | 3 | Uygulama | 18 Ara | bitti (05 ertelendi) |
 | 4 | Teslim | 20 Ara | etkin |
 
@@ -24,9 +24,9 @@ Kurallar: ../CLAUDE.md → "Oturum düzeni".
 | [01b-insan-640](adimlar/faz-4/01b-insan-640.md) | bitti | dc6c263 |
 | [03-demo-senaryosu](adimlar/faz-4/03-demo-senaryosu.md) | bitti | 59ae299 |
 | [05-k003-durumu](adimlar/faz-4/05-k003-durumu.md) | bekliyor (forum yanıtı ya da 19 Ara) | |
-| [faz-2/04-kartta-olcum](adimlar/faz-2/04-kartta-olcum.md) (faz 2'den) | ertelendi (kart: SAHIP #6/#7) | |
-| [faz-3/05-kartta-uygulama](adimlar/faz-3/05-kartta-uygulama.md) (faz 3'ten) | ertelendi (kart + kamera) | |
-| [02-referans-imajda-kurulum](adimlar/faz-4/02-referans-imajda-kurulum.md) | ertelendi (kart) | |
+| [faz-2/04-kartta-olcum](adimlar/faz-2/04-kartta-olcum.md) (faz 2'den) | bitti | ölçüm: 275900f |
+| [faz-3/05-kartta-uygulama](adimlar/faz-3/05-kartta-uygulama.md) (faz 3'ten) | ertelendi (kart var, kamera takılı değil: SAHIP #2) | |
+| [02-referans-imajda-kurulum](adimlar/faz-4/02-referans-imajda-kurulum.md) | kısmi (Desktop imajında başarılı; Minimal/eMMC kaldı) | ölçüm: 275900f |
 | [04-duzenek-fotografi](adimlar/faz-4/04-duzenek-fotografi.md) | ertelendi (kart + kamera) | |
 | [06-teslim-kapisi](adimlar/faz-4/06-teslim-kapisi.md) | bekliyor | |
 
@@ -36,7 +36,7 @@ Faz 0: [gecmis/faz-0.md](gecmis/faz-0.md) · Faz 1: [gecmis/faz-1.md](gecmis/faz
 
 - Sahibin işleri: [SAHIP.md](SAHIP.md). Actions etkin (#1 bitti); kart, kamera, uzaktan erişim, forum (#2–#4) bekliyor.
 - Forumda sor: takım klasörü dışındaki CI iş akışı dosyası kabul edilir mi (K-003)?
-- TIDL araç sürümü (11_00_06_00) kartın paket kaynağından çıkarıldı; kartta ilk çalıştırmada artefakt uyumu doğrulanmalı (faz-2/04).
+- Uçtan uca hız kartta 5.4 FPS (hedef 15): darboğaz A53'teki ön/son işleme, NMS ve takip; hızlandırma yapılmadı.
 
 Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 
@@ -48,13 +48,6 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Test seti insan etiketi düzeltme: 40 adayın çoğu kayma değil gevşek kutu/etiketsiz kişi; düzeltilmedi (K-040).
 
 ## Devir notları (son 3)
-
-### faz-4/03 — bitti (59ae299)
-- Ne var: gelistirme/demo-senaryosu.md (60 sn tek plan: düzenek → komut → MJPEG'de kutu/iz/TIDL/FPS → özet), README ve SAHIP #9 bağlantısı
-- Sıradaki adım kullanacak: sahip videoyu çekince README "Demo videosu"na YouTube bağlantısı
-- Çalıştır: —
-- Karar: kart yoksa PC çekimi "kartta" gibi gösterilmez (kurgusuz koşulu)
-- Açık/sorun: kart + kamera (SAHIP #2, #7)
 
 ### faz-4/01b-insan-640 — bitti ((dc6c263))
 - Ne var: model/yolox_tiny_lite_gemscout_640.onnx (v3, varsayılan) + model/tidl/yolox_tiny_lite_gemscout_640/; katman-dokumu.md v3 (7.6 GMAC); README tabloları
@@ -70,3 +63,11 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Sıradaki adım kullanacak: kartta 2×1/2×2 × paralel/sıralı/dönüşümlü FPS (faz-2/04, faz-3/05)
 - Çalıştır: `PYTHONPATH=src python3 -m gemscout calistir --kaynak <klasör> --video o.mp4 [--donusumlu]`
 - Açık/sorun: yok — emülasyon %5: 2×1 0.5887, 2×2 0.5879 (README tablosunda)
+
+### faz-2/04 + faz-4/02 (kart) — bitti / kısmi (ölçüm: 275900f)
+- Ne var: docs/kart-olcum/*.json (ham sonuçlar), README kart tabloları; artefakt uyumu doğrulandı (kart TIDL = emülasyon, 0.5887)
+- Sıradaki adım kullanacak: darboğaz A53'te (letterbox, nms, Takipci); model çağrısı 60 ms, kare toplamı ~225 ms
+- Çalıştır: `sudo python3 olcum/calistir.py --takim gemscout` (102 sn)
+- Karar: K-041 (v3 2×1 kalır)
+- Açık/sorun: paket kurulumundan sonra yazılımsal yeniden başlatmada C7x IPC açılmadı, güç kesilince düzeldi; faz-3/05 kamera yok
+- Kalan: 02'yi eMMC'deki Minimal v2026.1'de tekrarla

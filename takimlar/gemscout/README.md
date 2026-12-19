@@ -2,7 +2,7 @@
 
 İHA/İKA kamerasından gelen görüntüde araç ve insanları gerçek zamanlı tespit edip izleyen, çıkarımın tamamını T3 Gemstone O1 üzerinde (TIDL hızlandırıcısı, internetsiz) yapan algı modülü.
 
-> Durum: model, TIDL derlemesi ve uygulama hattı tamam; PC TIDL emülasyonunda doğrulandı. Kart üzerindeki ölçümler (FPS, uçtan uca) kart erişimi gelince eklenecek.
+> Durum: model, TIDL derlemesi ve uygulama hattı tamam; T3 Gemstone O1 üzerinde TIDL ile ölçüldü (mAP@0.5 0.5887, model çağrısı 16.8 FPS). Ölçüm Desktop v2026.3 imajında yapıldı; referans Minimal v2026.1 (eMMC) imajında ve canlı kamerayla ölçüm henüz yapılmadı.
 
 ## Problem ve kullanım senaryosu
 
@@ -38,6 +38,8 @@ sudo python3 olcum/calistir.py --takim gemscout
 
 `calistir.py` bu iki adımı kendisi yapar (`requirements.txt`, sonra `kurulum.sh`). Kartta TIDL sağlayıcılı onnxruntime referans imajdan gelir; varsayılan modelin `model/tidl/yolox_tiny_lite_gemscout_640/` artefaktları kendiliğinden kullanılır (`GEMSCOUT_TIDL_ARTIFACTS` ile değiştirilebilir). Sağlayıcı yoksa ya da artefakt açılamazsa CPU'ya düşülür ve `sonuc.json` → `ek_metrikler.tidl_kullanildi` = 0 olur.
 
+Edge AI paketi ilk kez kurulduktan sonra TIDL "IPC init failed" hatası verirse (uygulama CPU'ya düşer, `tidl_kullanildi` = 0) kartı kapatıp gücünü kesin ve yeniden açın: kartımızda yazılımsal yeniden başlatma yetmedi, güç kesilince düzeldi.
+
 Geliştirme ortamı (PC/CI): `bash takimlar/gemscout/gelistirme/kur.sh` ve `bash takimlar/gemscout/gelistirme/denetle.sh`.
 
 ## Model
@@ -56,7 +58,32 @@ Geliştirme ortamı (PC/CI): `bash takimlar/gemscout/gelistirme/kur.sh` ve `bash
 
 ## Sonuçlar
 
-Ölçüm: `python3 olcum/calistir.py --takim gemscout` → `sonuc.json`. Ortam yanında yazılıdır. Kart ölçümleri (TIDL ve CPU, FPS) kart erişimi gelince eklenecek; henüz yoktur.
+Ölçüm: `python3 olcum/calistir.py --takim gemscout` → `sonuc.json`. Ortam yanında yazılıdır. Ham JSON'lar: [docs/kart-olcum/](docs/kart-olcum/README.md).
+
+**Kart — T3 Gemstone O1** (19 Aralık 2026; Desktop v2026.3 imajı SD karttan, Ubuntu 22.04.5, t3-gem-o1-edgeai 11.0-3; referans Minimal v2026.1/eMMC imajı değil). Aynı 193 karelik test seti, %5 örtüşme; FPS ve gecikme yalnız model çağrıları (parçaların toplamı):
+
+| Kart | **v3, 2×1 — varsayılan** (TIDL) | v3, 2×1 (CPU) | v3, 2×2 (TIDL) | v3, 2×2 (CPU) | v2, 2×1 (TIDL) | v2, 2×1 (CPU) | v2, 2×2 (TIDL) | v2, 2×2 (CPU) |
+|---|---|---|---|---|---|---|---|---|
+| mAP@0.5 | **0.5887** | 0.5826 | 0.5879 | 0.5945 | 0.5388 | 0.5253 | 0.5333 | 0.5411 |
+| mAP@0.5:0.95 | 0.326 | 0.3466 | 0.3185 | 0.3427 | 0.3369 | 0.3335 | 0.3288 | 0.3318 |
+| AP@0.5 insan / araç | 0.2088 / 0.9685 | 0.198 / 0.9673 | 0.2116 / 0.9641 | 0.225 / 0.9639 | 0.1264 / 0.9512 | 0.1072 / 0.9433 | 0.1197 / 0.9468 | 0.1258 / 0.9563 |
+| Precision / recall (skor ≥ 0.3, IoU 0.5) | 0.8621 / 0.9212 | 0.8704 / 0.9209 | 0.8133 / 0.9253 | 0.8268 / 0.9226 | 0.8055 / 0.9101 | 0.8409 / 0.9054 | 0.7721 / 0.906 | 0.8019 / 0.9031 |
+| FPS | **16.8** | 0.318 | 9.0 | 0.157 | 28.2 | 0.734 | 16.2 | 0.352 |
+| Gecikme ortalama / p95 (ms) | 59.5 / 88.8 | 3142.6 / 3108.6 | 111.0 / 130.8 | 6350.4 / 7166.6 | 35.5 / 65.0 | 1362.5 / 1411.8 | 61.9 / 82.1 | 2837.5 / 3491.5 |
+| `tidl_kullanildi` | 1 | 0 | 1 | 0 | 1 | 0 | 1 | 0 |
+
+Varsayılan sütun jüri komutuyla (`sudo python3 olcum/calistir.py --takim gemscout`, temiz klon, internetsiz) alındı: kurulum 15 sn, değerlendirme 80 sn. v3'ün kart sonuçları PC TIDL emülasyonuyla (0.5887 / 0.5879) ve x86 CPU ile (0.5826 / 0.5945) aynıdır. Varsayılan ayarda TIDL, kartın kendi CPU'sundan yaklaşık 53 kat hızlıdır (16.796 / 0.318 FPS).
+
+Uygulama hattı kartta uçtan uca (TIDL; test seti kareleri diskten JPEG olarak okunur, **canlı kamera değildir**; görüntü çıktısı kapalı):
+
+| Kart, TIDL | v3, 2×1 paralel (varsayılan) | v3, 2×1 `--sirali` | v3, 2×1 `--donusumlu` | v3, 2×2 | v2, 2×1 | v2, 2×2 |
+|---|---|---|---|---|---|---|
+| FPS uçtan uca | 5.4 | 4.8 | 7.3 | 3.9 | 5.6 | 4.2 |
+| Yakalama / model / takip ortalama (ms) | 40.3 / 62.8 / 30.9 | 28.0 / 60.2 / 31.1 | 44.6 / 34.8 / 37.4 | 36.9 / 115.0 / 32.3 | 41.0 / 38.7 / 31.5 | 37.8 / 67.5 / 35.1 |
+
+Uçtan uca hız 15 FPS hedefinin altındadır. Sınırlayan hızlandırıcı değil, Cortex-A53'te Python ile yapılan işlerdir (JPEG çözme, parça küçültme, NMS, takip): v3 yerine v2 kullanmak modeli 24 ms hızlandırdığı hâlde uçtan uca yalnız 0.3 FPS kazandırır, mAP@0.5'i 0.05 düşürür. Bu yüzden varsayılan v3 2×1 kalır (K-041).
+
+Geliştirme ortamı ölçümleri:
 
 | x86 CPU — geliştirme konteyneri (4 çekirdek Xeon) | Hazır COCO modeli, tüm kare | v2 (416), 2×1 %20 | v3 (640), tüm kare | v3, 2×1 %20 | **v3, 2×1 %5 — varsayılan** | v3, 2×2 %5 |
 |---|---|---|---|---|---|---|
@@ -68,9 +95,9 @@ Geliştirme ortamı (PC/CI): `bash takimlar/gemscout/gelistirme/kur.sh` ve `bash
 | Gecikme ortalama / p95 (ms) | 15.6 / 17.9 | 29.9 / 33.0 | 35.8 / 44.2 | 72.4 / 87.9 | 72.5 / 76.8 | 143.4 / 153.8 |
 | Hızlandırıcı | yok (`tidl_kullanildi` = 0) | yok | yok | yok | yok | yok |
 
-Test seti: 193 karelik hava kümesi (1280×720); onnxruntime CPU. İnce ayar ve parçalı tarama birlikte mAP@0.5'i 0.063'ten 0.583'e çıkardı; araç AP 0.97. Parça örtüşmesi %20'den %5'e indirildi (K-038): parçalar küçülünce nesneler modelde büyür; test setinde 0.566 → 0.583, bağımsız VisDrone2019-DET val'de (548 görüntü, x86 CPU) 2×1'de fark yok (0.647 / 0.649), 2×2'de 0.655 → 0.667. 2×2 (4 çağrı), eski 3×2'den (6 çağrı) hem iyi hem ucuz olduğundan kalite seçeneği odur. Yayalar küçük (çoğu 15 px civarı) olduğundan insan AP en zayıf sınıf: 640 girişli v3, 416 girişli v2'ye göre 2×1'de 0.095'ten 0.171'e çıkardı (K-036); bedeli model başına ~2.4 kat işlem (7.6 / 3.2 GMAC). 2×2 tarama insanı 0.225'e çıkarıyor ama kare başına 4 model çağrısı gerektiriyor (kart hızına göre seçilecek, K-029). Hız seçenekleri, ölçülmüş sırayla (2×1, kare başına işlem → mAP@0.5): v2-416 6.4 GMAC → 0.520; v3 ağırlığı 512 girişle (yeniden eğitimsiz dışa aktarım, K-039) 9.7 GMAC → 0.563; v3-640 15.2 GMAC → 0.583. v2'nin tüm kare ve 3×2 ölçümleri (0.3523 / 0.5632) git geçmişinde. Parçalı taramada gecikme parçaların toplamıdır; yalnız model çağrılarını ölçer (ön/son işleme hariç). Önceki ölçümler (640 px test seti, v1 modeli) git geçmişinde.
+Test seti: 193 karelik hava kümesi (1280×720); onnxruntime CPU. İnce ayar ve parçalı tarama birlikte mAP@0.5'i 0.063'ten 0.583'e çıkardı; araç AP 0.97. Parça örtüşmesi %20'den %5'e indirildi (K-038): parçalar küçülünce nesneler modelde büyür; test setinde 0.566 → 0.583, bağımsız VisDrone2019-DET val'de (548 görüntü, x86 CPU) 2×1'de fark yok (0.647 / 0.649), 2×2'de 0.655 → 0.667. 2×2 (4 çağrı), eski 3×2'den (6 çağrı) hem iyi hem ucuz olduğundan kalite seçeneği odur. Yayalar küçük (çoğu 15 px civarı) olduğundan insan AP en zayıf sınıf: 640 girişli v3, 416 girişli v2'ye göre 2×1'de 0.095'ten 0.171'e çıkardı (K-036); bedeli model başına ~2.4 kat işlem (7.6 / 3.2 GMAC). 2×2 tarama insanı 0.225'e çıkarıyor ama kare başına 4 model çağrısı gerektiriyor; kart hızı yetmediği için seçilmedi (K-041). Hız seçenekleri, ölçülmüş sırayla (2×1, kare başına işlem → mAP@0.5): v2-416 6.4 GMAC → 0.520; v3 ağırlığı 512 girişle (yeniden eğitimsiz dışa aktarım, K-039) 9.7 GMAC → 0.563; v3-640 15.2 GMAC → 0.583. v2'nin tüm kare ve 3×2 ölçümleri (0.3523 / 0.5632) git geçmişinde. Parçalı taramada gecikme parçaların toplamıdır; yalnız model çağrılarını ölçer (ön/son işleme hariç). Önceki ölçümler (640 px test seti, v1 modeli) git geçmişinde.
 
-PC TIDL emülasyonu — x86 geliştirme konteynerinde C7x benzetimi (TIDL 11_00_06_00, AM67A; INT8, asimetrik nicemleme, uç katmanlar 16 bit; K-031–K-033). Doğruluk kartla aynı olmalı; FPS benzetim hızıdır, kartı temsil etmez:
+PC TIDL emülasyonu — x86 geliştirme konteynerinde C7x benzetimi (TIDL 11_00_06_00, AM67A; INT8, asimetrik nicemleme, uç katmanlar 16 bit; K-031–K-033). v3'te doğruluk kartla aynı çıktı; FPS benzetim hızıdır, kartı temsil etmez:
 
 | PC TIDL emülasyonu (x86) | v2 (416), tüm kare | v2 (416), 2×1 | v2 (416), 3×2 | v3 (640), 2×1 %20 | **v3, 2×1 %5 — varsayılan** | v3, 2×2 %5 (kalite) |
 |---|---|---|---|---|---|---|

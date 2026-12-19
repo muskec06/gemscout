@@ -1,0 +1,17 @@
+{
+  "saglayici": "TIDLExecutionProvider",
+  "parcalar": "2x1",
+  "kare_sayisi": 193,
+  "tespit_sayisi": 19644,
+  "fps_uctan_uca": 5.636,
+  "iz_sayisi": 319,
+  "iz_ort_uzunluk": 17.9,
+  "yakalama_ort_ms": 40.969,
+  "yakalama_p95_ms": 54.728,
+  "model_ort_ms": 38.712,
+  "model_p95_ms": 66.985,
+  "takip_ort_ms": 31.478,
+  "takip_p95_ms": 121.682,
+  "toplam_ort_ms": 217.083,
+  "toplam_p95_ms": 462.523
+}
