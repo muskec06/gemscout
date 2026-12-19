@@ -2,7 +2,7 @@
 
 İHA/İKA kamerasından gelen görüntüde araç ve insanları gerçek zamanlı tespit edip izleyen, çıkarımın tamamını T3 Gemstone O1 üzerinde (TIDL hızlandırıcısı, internetsiz) yapan algı modülü.
 
-> Durum: model, TIDL derlemesi ve uygulama hattı tamam; T3 Gemstone O1 üzerinde TIDL ile ölçüldü (mAP@0.5 0.5887, model çağrısı 16.8 FPS). Ölçüm Desktop v2026.3 imajında yapıldı; referans Minimal v2026.1 (eMMC) imajında ve canlı kamerayla ölçüm henüz yapılmadı.
+> Durum: model, TIDL derlemesi ve uygulama hattı tamam; T3 Gemstone O1 üzerinde TIDL ile ölçüldü (mAP@0.5 0.5887, model çağrısı 16.8 FPS, uçtan uca 14.8 FPS). Ölçüm Desktop v2026.3 imajında yapıldı; referans Minimal v2026.1 (eMMC) imajında ve canlı kamerayla ölçüm henüz yapılmadı.
 
 ## Problem ve kullanım senaryosu
 
@@ -74,14 +74,17 @@ Geliştirme ortamı (PC/CI): `bash takimlar/gemscout/gelistirme/kur.sh` ve `bash
 
 Varsayılan sütun jüri komutuyla (`sudo python3 olcum/calistir.py --takim gemscout`, temiz klon, internetsiz) alındı: kurulum 15 sn, değerlendirme 80 sn. v3'ün kart sonuçları PC TIDL emülasyonuyla (0.5887 / 0.5879) ve x86 CPU ile (0.5826 / 0.5945) aynıdır. Varsayılan ayarda TIDL, kartın kendi CPU'sundan yaklaşık 53 kat hızlıdır (16.796 / 0.318 FPS).
 
-Uygulama hattı kartta uçtan uca (TIDL; test seti kareleri diskten JPEG olarak okunur, **canlı kamera değildir**; görüntü çıktısı kapalı):
+Uygulama hattı kartta uçtan uca (TIDL; test seti kareleri diskten JPEG olarak okunur, **canlı kamera değildir**; görüntü çıktısı kapalı). "Önce", ön/son işleme hızlandırılmadan önceki koddur (275900f); tespitler ve izler iki sürümde dosya düzeyinde aynıdır (K-042):
 
-| Kart, TIDL | v3, 2×1 paralel (varsayılan) | v3, 2×1 `--sirali` | v3, 2×1 `--donusumlu` | v3, 2×2 | v2, 2×1 | v2, 2×2 |
+| Kart, TIDL | **v3, 2×1 paralel (varsayılan)** | v3, 2×1 `--sirali` | v3, 2×1 `--donusumlu` | v3, 2×2 | v2, 2×1 | v2, 2×2 |
 |---|---|---|---|---|---|---|
-| FPS uçtan uca | 5.4 | 4.8 | 7.3 | 3.9 | 5.6 | 4.2 |
-| Yakalama / model / takip ortalama (ms) | 40.3 / 62.8 / 30.9 | 28.0 / 60.2 / 31.1 | 44.6 / 34.8 / 37.4 | 36.9 / 115.0 / 32.3 | 41.0 / 38.7 / 31.5 | 37.8 / 67.5 / 35.1 |
+| FPS uçtan uca | **14.8** | 7.5 | 24.2 | 8.4 | 21.7 | 14.9 |
+| FPS uçtan uca, önce | 5.4 | 4.8 | 7.3 | 3.9 | 5.6 | 4.2 |
+| Yakalama / ön işleme ortalama (ms) | 38.6 / 47.8 | 28.0 / 23.5 | 35.5 / 28.9 | 37.5 / 64.5 | 34.6 / 37.4 | 33.1 / 55.7 |
+| Model ortalama (ms) | 65.6 | 59.4 | 35.0 | 117.3 | 40.6 | 65.3 |
+| Son işleme / takip ortalama (ms) | 22.7 / 21.0 | 9.2 / 11.7 | 13.6 / 21.4 | 33.3 / 21.9 | 20.6 / 18.8 | 27.6 / 19.3 |
 
-Uçtan uca hız 15 FPS hedefinin altındadır. Sınırlayan hızlandırıcı değil, Cortex-A53'te Python ile yapılan işlerdir (JPEG çözme, parça küçültme, NMS, takip): v3 yerine v2 kullanmak modeli 24 ms hızlandırdığı hâlde uçtan uca yalnız 0.3 FPS kazandırır, mAP@0.5'i 0.05 düşürür. Bu yüzden varsayılan v3 2×1 kalır (K-041).
+Paralel hatta adımlar eş zamanlı yürür ve dört A53 çekirdeğini paylaşır: tek tek süreleri uzar, hızı en yavaş adım (model) belirler. Varsayılan ayar 15 FPS hedefinin hemen altındadır; v2 hedefi geçer ama mAP@0.5'i 0.05 düşürür, bu yüzden varsayılan v3 2×1 kalır (K-041, K-042). Daha akıcı canlı görüntü için `--donusumlu` (öteki parçanın tespitleri bir kare eski kalır). Canlı kamerada görüntü gecikmesi henüz ölçülmedi; klasör kaynağında kareler kuyrukta beklediğinden JSON'daki `gecikme` değeri canlı gecikmeyi göstermez.
 
 Geliştirme ortamı ölçümleri:
 
@@ -128,7 +131,7 @@ Proje bu yarışma için sıfırdan geliştirilmiştir. Hazır alınan: TI'nin C
 - İnce ayar: hazır modele göre test setinde mAP@0.5 0.063 → 0.583 (x86 CPU, 2×1); zayıf sınıf için 640 girişli v3 eğitimi: insan AP 0.095 → 0.171 (x86 CPU), 0.128 → 0.196 (TIDL emülasyonu).
 - Parçalı tarama (küçük nesneler için) ve TIDL derleme ayarlarının ölçerek seçilmesi: varsayılan INT8 derlemede emülasyon mAP@0.5 0.381 iken asimetrik nicemleme, uç katmanlarda 16 bit, kalibrasyon ve TIDL son işleme eşiklerinin düzeltilmesiyle 0.541 (v2, K-033); aynı ayarlarla v3 0.583.
 - Kartın TIDL sürümünü T3 paket kaynağından çıkarıp eşleşen derleyici sürümünün seçilmesi (K-031); katman dökümü betiği.
-- Uygulama: kamera/video kaynağı, ByteTrack benzeri takip, bindirme, MJPEG ve UDP-JSON çıkışı; hepsi birim testli (70 test), x86 ve arm64 CI'da.
+- Uygulama: kamera/video kaynağı, ByteTrack benzeri takip, bindirme, MJPEG ve UDP-JSON çıkışı; hepsi birim testli, x86 ve arm64 CI'da.
 
 ## Kullanılan yapay zekâ araçları
 

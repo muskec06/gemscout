@@ -95,3 +95,37 @@ def test_onden_oku_sira_ve_canli_atma():
         isci.ver(lambda i=i: sira.append(i))
     isci.kapat()
     assert sira == list(range(10))
+
+
+def test_paralel_hat_siraliyla_ayni_ve_erken_kapanir():
+    import threading
+
+    from gemscout.kaynak import Kare
+    from gemscout.tespit import Dedektor
+    from gemscout.uygulama import isle
+
+    class Oturum:
+        saglayici = "sahte"
+
+        def calistir(self, x):  # girdiye bağlı tek kutu: sıra karışırsa sonuç değişir
+            v = float(x[0, 0, 0, 0])
+            return np.array([[[v, 10, v + 40, 50, 0.9]]], np.float32), np.array([[1]])
+
+    def kosu(paralel, en_cok=None):
+        kareler = (Kare(i, 0.0, np.full((72, 128, 3), 3 * i, np.uint8), 0.0) for i in range(30))
+        d = Dedektor(oturum=Oturum(), esleme={1: 1}, girdi_boyutu=64, parcalar=(2, 1))
+        hat, cikti = isle(kareler, d, paralel=paralel), []
+        for s in hat:
+            cikti.append((s.kare.no, s.tespitler, s.izler))
+            if len(cikti) == en_cok:
+                break
+        hat.close()
+        return cikti
+
+    sirali, paralel = kosu(False), kosu(True)
+    assert [s[0] for s in paralel] == list(range(30))
+    for a, b in zip(sirali, paralel, strict=True):
+        assert np.array_equal(a[1], b[1]) and np.array_equal(a[2], b[2])
+    once = threading.active_count()
+    assert len(kosu(True, en_cok=3)) == 3
+    assert threading.active_count() <= once  # erken çıkışta iş parçacığı kalmaz

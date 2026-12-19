@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import time
+from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
@@ -46,24 +47,62 @@ def iou_matrisi(a: np.ndarray, b: np.ndarray) -> np.ndarray:
     y1 = np.maximum(a[:, None, 1], b[None, :, 1])
     x2 = np.minimum(a[:, None, 2], b[None, :, 2])
     y2 = np.minimum(a[:, None, 3], b[None, :, 3])
-    kesisim = np.clip(x2 - x1, 0, None) * np.clip(y2 - y1, 0, None)
+    kesisim = np.maximum(x2 - x1, 0) * np.maximum(y2 - y1, 0)
     alan_a = (a[:, 2] - a[:, 0]) * (a[:, 3] - a[:, 1])
     alan_b = (b[:, 2] - b[:, 0]) * (b[:, 3] - b[:, 1])
     return kesisim / np.maximum(alan_a[:, None] + alan_b[None, :] - kesisim, 1e-9)
 
 
+def _cakisan_ciftler(k: np.ndarray, esik: float) -> tuple[np.ndarray, np.ndarray]:
+    """IoU > esik olan (i, j), i < j çiftleri; i'ye göre sıralı.
+
+    Yalnız x ekseninde örtüşen çiftlerin IoU'su hesaplanır (iou_matrisi ile aynı formül);
+    kalabalık karede tüm çiftlerin küçük bir bölümüdür.
+    """
+    n = len(k)
+    xs = np.argsort(k[:, 0], kind="stable")
+    x1 = k[xs, 0]
+    # xs sırasında p'den sonra gelip x1'i p'nin x2'sinden küçük olanlar p ile x'te örtüşür
+    son = np.maximum(np.searchsorted(x1, k[xs, 2], side="left"), np.arange(n) + 1)
+    adet = son - np.arange(n) - 1
+    p = np.repeat(np.arange(n), adet)
+    q = np.arange(len(p)) - np.repeat(np.cumsum(adet) - adet, adet) + p + 1
+    a, b = k[xs[p]], k[xs[q]]
+    kesisim = (np.maximum(np.minimum(a[:, 2], b[:, 2]) - np.maximum(a[:, 0], b[:, 0]), 0)
+               * np.maximum(np.minimum(a[:, 3], b[:, 3]) - np.maximum(a[:, 1], b[:, 1]), 0))
+    alan = (k[:, 2] - k[:, 0]) * (k[:, 3] - k[:, 1])
+    iou = kesisim / np.maximum(alan[xs[p]] + alan[xs[q]] - kesisim, 1e-9)
+    m = iou > esik
+    i, j = np.minimum(xs[p[m]], xs[q[m]]), np.maximum(xs[p[m]], xs[q[m]])
+    sira = np.argsort(i, kind="stable")
+    return i[sira], j[sira]
+
+
 def nms(kutular: np.ndarray, skorlar: np.ndarray, esik: float) -> np.ndarray:
-    """Açgözlü NMS; tutulan indeksleri skor sırasıyla döndürür (eşitlikte ilk gelen)."""
+    """Açgözlü NMS; tutulan indeksleri skor sırasıyla döndürür (eşitlikte ilk gelen).
+
+    esik ≥ 0 olmalı (IoU'su 0 olan çiftler hiç bastırılmaz).
+    """
     sira = np.argsort(-skorlar, kind="stable")
-    tut: list[int] = []
-    while len(sira):
-        i = int(sira[0])
-        tut.append(i)
-        if len(sira) == 1:
-            break
-        iou = iou_matrisi(kutular[i : i + 1], kutular[sira[1:]])[0]
-        sira = sira[1:][iou <= esik]
-    return np.array(tut, dtype=np.int64)
+    canli = np.ones(len(sira), bool)
+    if len(sira) > 1:
+        i, j = _cakisan_ciftler(kutular[sira], esik)
+        for a, b in zip(i.tolist(), j.tolist(), strict=True):
+            if canli[a]:
+                canli[b] = False
+    return sira[canli].astype(np.int64)
+
+
+@dataclass
+class Parca:
+    """Ön işlenmiş parça: modele hazır tensör ve sonucu kareye taşıma bilgisi."""
+
+    no: int
+    x0: int
+    y0: int
+    sekil: tuple[int, ...]
+    tensor: np.ndarray
+    oran: float
 
 
 class Dedektor:
@@ -107,31 +146,49 @@ class Dedektor:
         parcalar (1, 1) değilse kare örtüşen parçalara bölünür, her parça ayrı taranır ve
         sonuçlar sınıf bazında NMS ile birleştirilir (küçük nesneler için, K-027).
         """
-        if self.parcalar == (1, 1):
-            return self._tek(goruntu)
-        kutular = parca_kutulari(goruntu.shape, self.parcalar, self.ortusme)
+        ham, ms = self.modeli_calistir(self.on_isle(goruntu))
+        return self.son_isle_kare(ham), ms
+
+    # Üç adım ayrı çağrılabilir: canlı hat bunları ayrı iş parçacıklarında yürütür (K-042).
+    def on_isle(self, goruntu: np.ndarray) -> list[Parca]:
+        """Taranacak parçaları keser ve modele hazırlar."""
+        kutular = [(0, 0, goruntu.shape[1], goruntu.shape[0])]
+        if self.parcalar != (1, 1):
+            kutular = parca_kutulari(goruntu.shape, self.parcalar, self.ortusme)
+        secili = range(len(kutular))
         if self.donusumlu:
             secili = [self._sira % len(kutular)]
             self._sira += 1
-        else:
-            secili = range(len(kutular))
-        toplam = 0.0
+        parcalar = []
         for k in secili:
             x0, y0, x1, y1 = kutular[k]
-            t, ms = self._tek(goruntu[y0:y1, x0:x1])
-            t[:, [0, 2]] += x0
-            t[:, [1, 3]] += y0
-            self._onbellek[k] = t
-            toplam += ms
-        sonuclar = [self._onbellek.get(k, np.zeros((0, 6))) for k in range(len(kutular))]
-        return self._birlestir(np.concatenate(sonuclar)), toplam
+            g = goruntu[y0:y1, x0:x1]
+            tensor, oran = letterbox(g, self.girdi_boyutu)
+            parcalar.append(Parca(k, x0, y0, g.shape, tensor, oran))
+        return parcalar
 
-    def _tek(self, goruntu: np.ndarray) -> tuple[np.ndarray, float]:
-        tensor, oran = letterbox(goruntu, self.girdi_boyutu)
-        t0 = time.perf_counter()
-        dets, etiketler = self.oturum.calistir(tensor)[:2]
-        sure_ms = (time.perf_counter() - t0) * 1000.0
-        return self.son_isle(np.asarray(dets), np.asarray(etiketler), oran, goruntu.shape), sure_ms
+    def modeli_calistir(self, parcalar: list[Parca]) -> tuple[list[tuple], float]:
+        """Her parça için (parça, dets, etiketler) ve model çağrılarının toplam ms'i."""
+        ham, toplam = [], 0.0
+        for p in parcalar:
+            t0 = time.perf_counter()
+            dets, etiketler = self.oturum.calistir(p.tensor)[:2]
+            toplam += (time.perf_counter() - t0) * 1000.0
+            ham.append((p, np.asarray(dets), np.asarray(etiketler)))
+        return ham, toplam
+
+    def son_isle_kare(self, ham: list[tuple]) -> np.ndarray:
+        """Parça sonuçlarını kare koordinatlarına taşıyıp birleştirir."""
+        for p, dets, etiketler in ham:
+            t = self.son_isle(dets, etiketler, p.oran, p.sekil)
+            if self.parcalar == (1, 1):
+                return t
+            t[:, [0, 2]] += p.x0
+            t[:, [1, 3]] += p.y0
+            self._onbellek[p.no] = t
+        n = self.parcalar[0] * self.parcalar[1]
+        return self._birlestir(
+            np.concatenate([self._onbellek.get(k, np.zeros((0, 6))) for k in range(n)]))
 
     @staticmethod
     def _birlestir(t: np.ndarray, esik: float = 0.5) -> np.ndarray:

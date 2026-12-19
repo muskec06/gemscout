@@ -83,6 +83,10 @@ def letterbox(goruntu: np.ndarray, boyut: int = 416, dolgu: int = 114) -> tuple[
     oran = min(boyut / y, boyut / x)
     yeni = (max(1, round(x * oran)), max(1, round(y * oran)))
     kucuk = cv2.resize(goruntu, yeni, interpolation=cv2.INTER_LINEAR)
-    tuval = np.full((boyut, boyut, 3), dolgu, np.uint8)
-    tuval[: yeni[1], : yeni[0]] = kucuk
-    return np.ascontiguousarray(tuval.transpose(2, 0, 1)[None]).astype(np.float32), oran
+    # Kanallar tek tek kopyalanır: kartta (A53) HWC→CHW devriğinden belirgin hızlı (K-042).
+    tensor = np.empty((1, 3, boyut, boyut), np.float32)
+    tensor[:, :, yeni[1] :, :] = dolgu
+    tensor[:, :, : yeni[1], yeni[0] :] = dolgu
+    for c, kanal in enumerate(cv2.split(kucuk)):
+        tensor[0, c, : yeni[1], : yeni[0]] = kanal
+    return tensor, oran

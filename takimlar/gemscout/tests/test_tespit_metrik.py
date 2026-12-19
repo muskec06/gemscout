@@ -135,3 +135,22 @@ def test_donusumlu_tarama_tek_parca_ve_onbellek():
     assert o.cagri == 1 and t1.shape == (1, 6) and t1[0, 0] == 0.0
     t2, _ = d.tespit_et(g)  # sağ parça taranır, sol önbellekten gelir
     assert o.cagri == 2 and sorted(t2[:, 0].round(1).tolist()) == [0.0, 284.0]
+
+
+def test_nms_tum_ciftlere_bakan_yalin_surumle_ayni():
+    def yalin(k, s, esik):
+        sira, tut = list(np.argsort(-s, kind="stable")), []
+        while sira:
+            i = sira.pop(0)
+            tut.append(int(i))
+            sira = [j for j in sira if iou_matrisi(k[[i]], k[[j]])[0, 0] <= esik]
+        return tut
+
+    r = np.random.default_rng(0)
+    for n in (0, 1, 2, 30, 60):
+        for yuvarla in (False, True):  # yuvarlama: eşit koordinat ve sıfır alanlı kutu
+            k = r.uniform(0, 80, (n, 4))
+            k[:, 2:] = k[:, :2] + r.uniform(0, 30, (n, 2))
+            k = np.round(k / 5) * 5 if yuvarla else k
+            s = np.round(r.uniform(0, 1, n), 1)
+            assert nms(k, s, 0.5).tolist() == yalin(k, s, 0.5)

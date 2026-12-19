@@ -28,7 +28,10 @@ class Sonuc:
     model_ms: float
     izler: np.ndarray  # (m, 7): x1, y1, x2, y2, skor, sınıf, iz_no
     takip_ms: float
-    toplam_ms: float  # yakalama dahil kare başına süre
+    toplam_ms: float  # adım sürelerinin toplamı (yakalama dahil, kuyruk beklemesi hariç)
+    on_ms: float = 0.0  # parçalama + letterbox
+    son_ms: float = 0.0  # kutu taşıma + NMS
+    gecikme_ms: float = 0.0  # kare elde edildikten izler çıkana dek geçen gerçek süre
 
 
 @dataclass
@@ -75,6 +78,15 @@ def onden_oku(kaynak: Iterator[Kare], derinlik: int = 2, canli: bool = False) ->
     k: queue.Queue = queue.Queue(maxsize=derinlik)
     dur = threading.Event()
 
+    def koy(o) -> bool:
+        while not dur.is_set():
+            try:
+                k.put(o, timeout=0.1)
+                return True
+            except queue.Full:
+                continue
+        return False
+
     def oku() -> None:
         try:
             for kare in kaynak:
@@ -90,17 +102,15 @@ def onden_oku(kaynak: Iterator[Kare], derinlik: int = 2, canli: bool = False) ->
                                 k.get_nowait()
                             except queue.Empty:
                                 pass
-                else:
-                    while not dur.is_set():
-                        try:
-                            k.put(kare, timeout=0.1)
-                            break
-                        except queue.Full:
-                            continue
+                elif not koy(kare):
+                    return
         except BaseException as e:  # okuyucu hatası ana döngüde yükseltilir
-            k.put(e)
+            koy(e)
             return
-        k.put(_BITTI)
+        finally:
+            if hasattr(kaynak, "close"):
+                kaynak.close()  # art arda bağlı hatlarda önceki iş parçacığını da durdurur
+        koy(_BITTI)
 
     is_ = threading.Thread(target=oku, daemon=True)
     is_.start()
@@ -114,6 +124,7 @@ def onden_oku(kaynak: Iterator[Kare], derinlik: int = 2, canli: bool = False) ->
             yield o
     finally:
         dur.set()
+        is_.join(timeout=5.0)  # model çağrısı sürerken oturum kapanmasın
 
 
 class ArkaIsci:
@@ -147,19 +158,42 @@ class ArkaIsci:
             raise self._hata
 
 
+def _olc(f: Callable, *a):
+    t0 = time.perf_counter()
+    s = f(*a)
+    return s, (time.perf_counter() - t0) * 1000.0
+
+
 def isle(
-    kaynak: Iterator[Kare], dedektor: Dedektor, takipci: Takipci | None = None
+    kaynak: Iterator[Kare], dedektor: Dedektor, takipci: Takipci | None = None,
+    paralel: bool = False,
 ) -> Iterator[Sonuc]:
+    """Ön işleme → model → son işleme + takip. paralel: üç adım ayrı iş parçacığında, ardışık
+    karelerde eş zamanlı yürür (K-042). Sıra korunur, sonuç sıralı koşuyla aynıdır."""
     takipci = takipci or Takipci()
-    for kare in kaynak:
-        t0 = time.perf_counter()
-        tespitler, model_ms = dedektor.tespit_et(kare.goruntu)
-        t1 = time.perf_counter()
-        izler = takipci.guncelle(tespitler)
-        t2 = time.perf_counter()
-        yield Sonuc(kare=kare, tespitler=tespitler, model_ms=model_ms, izler=izler,
-                    takip_ms=(t2 - t1) * 1000.0,
-                    toplam_ms=kare.yakalama_ms + (t2 - t0) * 1000.0)
+
+    def on():
+        for kare in kaynak:
+            yield kare, *_olc(dedektor.on_isle, kare.goruntu)
+
+    def model(girdi):
+        for kare, parcalar, on_ms in girdi:
+            yield kare, on_ms, *dedektor.modeli_calistir(parcalar)
+
+    def hat(adim):
+        return onden_oku(adim, derinlik=1) if paralel else adim
+
+    adimlar = hat(model(hat(on())))
+    try:
+        for kare, on_ms, ham, model_ms in adimlar:
+            tespitler, son_ms = _olc(dedektor.son_isle_kare, ham)
+            izler, takip_ms = _olc(takipci.guncelle, tespitler)
+            yield Sonuc(kare=kare, tespitler=tespitler, model_ms=model_ms, izler=izler,
+                        takip_ms=takip_ms, on_ms=on_ms, son_ms=son_ms,
+                        toplam_ms=kare.yakalama_ms + on_ms + model_ms + son_ms + takip_ms,
+                        gecikme_ms=(time.perf_counter() - kare.zaman) * 1000.0)
+    finally:
+        adimlar.close()
 
 
 def calistir(
@@ -177,8 +211,9 @@ def calistir(
 ) -> dict:
     """iz_yolu: iz satırları CSV (kare,iz_no,sinif,x1,y1,x2,y2,skor); video_yolu: bindirmeli MP4;
     mjpeg_portu: yerel ağda MJPEG yayını; udp_hedefi: "adres:port" UDP-JSON sonuç akışı.
-    Çizim süresi ayrı ölçülür (cizim_ms). paralel: kare okuma ve çizim/kodlama ayrı iş
-    parçacıklarında, model ile eş zamanlı (K-037); canlı kaynakta eski kareler atılır."""
+    Çizim süresi ayrı ölçülür (cizim_ms). paralel: kare okuma, ön işleme, model ve
+    çizim/kodlama ayrı iş parçacıklarında, eş zamanlı (K-037, K-042); canlı kaynakta
+    eski kareler atılır."""
     from .cizim import Cizici, MjpegSunucu, VideoYazici
     from .yayin import UdpYayin, mesaj
 
@@ -203,7 +238,9 @@ def calistir(
     if paralel:
         from .kaynak import tur_belirle
 
-        kaynak = onden_oku(kaynak, canli=tur_belirle(tanim) in ("kamera", "gstreamer"))
+        canli = tur_belirle(tanim) in ("kamera", "gstreamer")
+        # Canlıda tek kare beklesin: kuyruk uzadıkça izlenen görüntü eskir.
+        kaynak = onden_oku(kaynak, derinlik=1 if canli else 2, canli=canli)
     isci = ArkaIsci() if paralel and (video is not None or mjpeg is not None) else None
 
     def cizim_isi(s: Sonuc, fps: float) -> None:
@@ -219,7 +256,8 @@ def calistir(
         son_cizim = (time.perf_counter() - t0) * 1000.0
         ozet.ekle("cizim", son_cizim)
 
-    for s in isle(kaynak, dedektor):
+    sonuclar = isle(kaynak, dedektor, paralel=paralel)
+    for s in sonuclar:
         simdi = time.perf_counter()  # çıkış anına göre (önden okumada yakalama anı öne kayar)
         if onceki is not None:
             son_fps = 0.9 * son_fps + 0.1 * (1.0 / max(simdi - onceki, 1e-6))
@@ -233,9 +271,12 @@ def calistir(
             udp.gonder(mesaj(s.kare.no, s.kare.zaman, s.izler, s.kare.goruntu.shape,
                              ozet.saglayici))
         ozet.ekle("yakalama", s.kare.yakalama_ms)
+        ozet.ekle("on_isleme", s.on_ms)
         ozet.ekle("model", s.model_ms)
+        ozet.ekle("son_isleme", s.son_ms)
         ozet.ekle("takip", s.takip_ms)
         ozet.ekle("toplam", s.toplam_ms)
+        ozet.ekle("gecikme", s.gecikme_ms)
         ozet.tespit_sayisi += len(s.tespitler)
         for r in s.izler:
             no = int(r[6])
@@ -247,6 +288,8 @@ def calistir(
             print(f"kare {s.kare.no}: {len(s.tespitler)} tespit, {s.toplam_ms:.1f} ms")
         if bitis is not None and time.perf_counter() >= bitis:
             break
+    d = ozet.sozluk()  # FPS, iş parçacıklarının kapanma süresini içermez
+    sonuclar.close()
     if isci is not None:
         isci.kapat()
     if csv is not None:
@@ -257,7 +300,6 @@ def calistir(
         mjpeg.kapat()
     if udp is not None:
         udp.kapat()
-    d = ozet.sozluk()
     if ozet_yolu is not None:
         ozet_yolu.parent.mkdir(parents=True, exist_ok=True)
         ozet_yolu.write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n")

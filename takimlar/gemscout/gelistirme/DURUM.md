@@ -36,7 +36,7 @@ Faz 0: [gecmis/faz-0.md](gecmis/faz-0.md) · Faz 1: [gecmis/faz-1.md](gecmis/faz
 
 - Sahibin işleri: [SAHIP.md](SAHIP.md). Actions etkin (#1 bitti); kart, kamera, uzaktan erişim, forum (#2–#4) bekliyor.
 - Forumda sor: takım klasörü dışındaki CI iş akışı dosyası kabul edilir mi (K-003)?
-- Uçtan uca hız kartta 5.4 FPS (hedef 15): darboğaz A53'teki ön/son işleme, NMS ve takip; hızlandırma yapılmadı.
+- Uçtan uca hız kartta 14.8 FPS (hedef 15, K-042); canlı kamerada hız ve gecikme ölçülmedi.
 
 Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 
@@ -49,14 +49,6 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 
 ## Devir notları (son 3)
 
-### faz-4/01b-insan-640 — bitti ((dc6c263))
-- Ne var: model/yolox_tiny_lite_gemscout_640.onnx (v3, varsayılan) + model/tidl/yolox_tiny_lite_gemscout_640/; katman-dokumu.md v3 (7.6 GMAC); README tabloları
-- Sonuç: 2×1 mAP@0.5 TIDL emülasyonu 0.541→0.583, insan 0.128→0.196; x86 CPU 0.520→0.566 (FPS 33.5→13.8)
-- Sıradaki adım kullanacak: kartta v3 ve v2 2×1 hızı (faz-2/04); yetmezse `--model model/yolox_tiny_lite_gemscout.onnx`
-- Çalıştır: `bash takimlar/gemscout/gelistirme/denetle.sh`
-- Karar: K-036
-- Açık/sorun: Kaggle eğitimi 3 sa 10 dk; TIDL 640 derlemesi PC'de ~2 sa (20 kalibrasyon turu)
-
 ### faz-4 başarım (K-037, K-038) — bitti ((aeda6fe))
 - Ne var: uygulama.onden_oku/ArkaIsci (paralel hat), Dedektor(donusumlu=), `calistir --donusumlu/--sirali`; VARSAYILAN_ORTUSME 0.05; tarama 1x1/2x1/2x2
 - Sonuç (x86 CPU, v3): test seti 2×1 0.566→0.583, 2×2 0.595; VisDrone val (548, yalnız yerel ölçüm) 2×1 0.649, 2×2 0.667; dönüşümlü 9.8→17.3 FPS
@@ -66,8 +58,15 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 
 ### faz-2/04 + faz-4/02 (kart) — bitti / kısmi (ölçüm: 275900f)
 - Ne var: docs/kart-olcum/*.json (ham sonuçlar), README kart tabloları; artefakt uyumu doğrulandı (kart TIDL = emülasyon, 0.5887)
-- Sıradaki adım kullanacak: darboğaz A53'te (letterbox, nms, Takipci); model çağrısı 60 ms, kare toplamı ~225 ms
+- Sıradaki adım kullanacak: ön/son işleme ve takip darboğazı K-042'de giderildi (aşağıda)
 - Çalıştır: `sudo python3 olcum/calistir.py --takim gemscout` (102 sn)
 - Karar: K-041 (v3 2×1 kalır)
 - Açık/sorun: paket kurulumundan sonra yazılımsal yeniden başlatmada C7x IPC açılmadı, güç kesilince düzeldi; faz-3/05 kamera yok
 - Kalan: 02'yi eMMC'deki Minimal v2026.1'de tekrarla
+
+### faz-4 kart hızlandırma (K-042) — bitti
+- Ne var: tespit.Dedektor.on_isle/modeli_calistir/son_isle_kare, hızlı nms, takip.Kalman (toplu), uygulama.isle(paralel=)
+- Sonuç (kart, TIDL): v3 2×1 uçtan uca 5.4 → 14.8 FPS, dönüşümlü 24.2; tahminler/izler önceki kodla birebir aynı
+- Sıradaki adım kullanacak: faz-3/05'te canlı FPS ve gecikme (özet JSON: gecikme_ort_ms)
+- Çalıştır: `sudo bash -c 'source /opt/t3-edgeai-env; PYTHONPATH=src python3 -m gemscout calistir --kaynak test-seti/goruntuler --ozet o.json'`
+- Açık/sorun: kartta TIDL root ister; root'suz koşuda onnxruntime çöker (denetle.sh kartta sudo ile)
