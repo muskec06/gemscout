@@ -2,7 +2,7 @@
 
 İHA/İKA kamerasından gelen görüntüde araç ve insanları gerçek zamanlı tespit edip izleyen, çıkarımın tamamını T3 Gemstone O1 üzerinde (TIDL hızlandırıcısı, internetsiz) yapan algı modülü.
 
-> Durum: model, TIDL derlemesi ve uygulama hattı tamam; T3 Gemstone O1 üzerinde TIDL ile ölçüldü (mAP@0.5 0.5887, model çağrısı 16.8 FPS, uçtan uca 14.8 FPS). Ölçüm Desktop v2026.3 imajında yapıldı; canlı USB kamerayla 10 dakikada ortalama 15.8 FPS. Referans Minimal v2026.1 (eMMC) imajında ölçüm henüz yapılmadı.
+> Durum: model, TIDL derlemesi ve uygulama hattı tamam; T3 Gemstone O1 üzerinde TIDL ile ölçüldü (mAP@0.5 0.5897, model çağrısı 16.8 FPS; canlı kamera ve web sayfasıyla 25.3 FPS). Ölçüm Desktop v2026.3 imajında yapıldı; canlı USB kamerayla, tam taramada 10 dakikada ortalama 15.8 FPS. Referans Minimal v2026.1 (eMMC) imajında ölçüm henüz yapılmadı.
 
 ## Problem ve kullanım senaryosu
 
@@ -78,15 +78,15 @@ Geliştirme ortamı (PC/CI): `bash takimlar/gemscout/gelistirme/kur.sh` ve `bash
 
 | Kart | **v3, 2×1 — varsayılan** (TIDL) | v3, 2×1 (CPU) | v3, 2×2 (TIDL) | v3, 2×2 (CPU) | v2, 2×1 (TIDL) | v2, 2×1 (CPU) | v2, 2×2 (TIDL) | v2, 2×2 (CPU) |
 |---|---|---|---|---|---|---|---|---|
-| mAP@0.5 | **0.5887** | 0.5826 | 0.5879 | 0.5945 | 0.5388 | 0.5253 | 0.5333 | 0.5411 |
-| mAP@0.5:0.95 | 0.326 | 0.3466 | 0.3185 | 0.3427 | 0.3369 | 0.3335 | 0.3288 | 0.3318 |
-| AP@0.5 insan / araç | 0.2088 / 0.9685 | 0.198 / 0.9673 | 0.2116 / 0.9641 | 0.225 / 0.9639 | 0.1264 / 0.9512 | 0.1072 / 0.9433 | 0.1197 / 0.9468 | 0.1258 / 0.9563 |
-| Precision / recall (skor ≥ 0.3, IoU 0.5) | 0.8621 / 0.9212 | 0.8704 / 0.9209 | 0.8133 / 0.9253 | 0.8268 / 0.9226 | 0.8055 / 0.9101 | 0.8409 / 0.9054 | 0.7721 / 0.906 | 0.8019 / 0.9031 |
-| FPS | **16.8** | 0.318 | 9.0 | 0.157 | 28.2 | 0.734 | 16.2 | 0.352 |
-| Gecikme ortalama / p95 (ms) | 59.5 / 88.8 | 3142.6 / 3108.6 | 111.0 / 130.8 | 6350.4 / 7166.6 | 35.5 / 65.0 | 1362.5 / 1411.8 | 61.9 / 82.1 | 2837.5 / 3491.5 |
+| mAP@0.5 | **0.5897** | 0.5826 | 0.5945 | 0.5945 | 0.5407 | 0.5253 | 0.5402 | 0.5411 |
+| mAP@0.5:0.95 | 0.3283 | 0.3466 | 0.329 | 0.3427 | 0.3407 | 0.3335 | 0.341 | 0.3318 |
+| AP@0.5 insan / araç | 0.2088 / 0.9705 | 0.198 / 0.9673 | 0.2121 / 0.9768 | 0.225 / 0.9639 | 0.1264 / 0.9549 | 0.1072 / 0.9433 | 0.1199 / 0.9604 | 0.1258 / 0.9563 |
+| Precision / recall (skor ≥ 0.3, IoU 0.5) | 0.8796 / 0.9214 | 0.8704 / 0.9209 | 0.8665 / 0.9266 | 0.8268 / 0.9226 | 0.8229 / 0.9103 | 0.8409 / 0.9054 | 0.8193 / 0.9072 | 0.8019 / 0.9031 |
+| FPS | **16.8** | 0.318 | 9.1 | 0.157 | 28.4 | 0.734 | 16.3 | 0.352 |
+| Gecikme ortalama / p95 (ms) | 59.4 / 88.5 | 3142.6 / 3108.6 | 110.2 / 130.1 | 6350.4 / 7166.6 | 35.2 / 65.0 | 1362.5 / 1411.8 | 61.2 / 81.2 | 2837.5 / 3491.5 |
 | `tidl_kullanildi` | 1 | 0 | 1 | 0 | 1 | 0 | 1 | 0 |
 
-Varsayılan sütun jüri komutuyla (`sudo python3 olcum/calistir.py --takim gemscout`, temiz klon, internetsiz) alındı: kurulum 15 sn, değerlendirme 80 sn. v3'ün kart sonuçları PC TIDL emülasyonuyla (0.5887 / 0.5879) ve x86 CPU ile (0.5826 / 0.5945) aynıdır. Varsayılan ayarda TIDL, kartın kendi CPU'sundan yaklaşık 53 kat hızlıdır (16.796 / 0.318 FPS).
+Varsayılan sütun jüri komutuyla (`sudo python3 olcum/calistir.py --takim gemscout`, temiz klon) alındı; toplam 87 sn. TIDL sütunları K-046 sonrası koddur: parça sınırında kesilip iki kez sayılan nesne artık tek kutudur (aynı tespitlerle 2×1 mAP@0.5 0.5887 → 0.5897; sınıra değen araç kutusu 554 → 452, etiketli 439). CPU sütunları ve aşağıdaki x86/emülasyon tabloları K-046 öncesidir; o kodda v3'ün kart sonuçları PC TIDL emülasyonuyla (0.5887 / 0.5879) ve x86 CPU ile (0.5826 / 0.5945) aynıydı, internetsiz koşu da o kodla yapıldı. Varsayılan ayarda TIDL, kartın kendi CPU'sundan yaklaşık 53 kat hızlıdır (16.841 / 0.318 FPS).
 
 Uygulama hattı kartta uçtan uca (TIDL; test seti kareleri diskten JPEG olarak okunur, **canlı kamera değildir**; görüntü çıktısı kapalı). "Önce", ön/son işleme hızlandırılmadan önceki koddur (275900f); tespitler ve izler iki sürümde dosya düzeyinde aynıdır (K-042):
 
@@ -121,7 +121,7 @@ Kararlılık (v3 2×1 tam tarama, TIDL, 10 dk kesintisiz): ortalama 15.8 FPS, 95
 | Görüntü FPS, K-044/K-045 öncesi | – | 11.3 | 11.4 | – | – |
 | Gecikme ortalama / p95 (ms) | 147 / 195 | 150 / 184 | 258 / 324 | 363 / 387 | 193 / 222 |
 
-Web sayfasında kart, kameranın JPEG karesini yeniden kodlamadan kutu koordinatlarıyla birlikte yollar; kutuları tarayıcı çizer, çıkarım ve takip kartta kalır. HDMI'da çizim ve pencere kartın işlemcisini kullandığından hız düşer. Video dosyası sütununda kaynak, test seti karelerinden üretilmiş MP4'tür ve kareler kartta JPEG'e kodlanır.
+K-046 sonrası kodla, ~20 araçlı otopark sahnesinde web 22.6 FPS'tir (gecikme 271 ms); aynı sahnede önceki kod 25 sn'de 19.8 FPS verdi. Web sayfasında kart, kameranın JPEG karesini yeniden kodlamadan kutu koordinatlarıyla birlikte yollar; kutuları tarayıcı çizer, çıkarım ve takip kartta kalır. HDMI'da çizim ve pencere kartın işlemcisini kullandığından hız düşer. Video dosyası sütununda kaynak, test seti karelerinden üretilmiş MP4'tür ve kareler kartta JPEG'e kodlanır.
 
 
 Geliştirme ortamı ölçümleri:
@@ -148,7 +148,7 @@ PC TIDL emülasyonu — x86 geliştirme konteynerinde C7x benzetimi (TIDL 11_00_
 | Precision / recall (skor ≥ 0.3, IoU 0.5) | 0.6682 / 0.8181 | 0.8092 / 0.9089 | 0.7343 / 0.9232 | 0.8573 / 0.9221 | 0.8621 / 0.9212 | 0.8133 / 0.9253 |
 | Hızlandırıcı | TIDL (`tidl_kullanildi` = 1), tüm grafik tek alt-graf | TIDL | TIDL | TIDL | TIDL | TIDL |
 
-Emülasyonda 2×2, 2×1'in önüne geçmiyor (0.5879 / 0.5887; CPU'da 0.5945 / 0.5826): iki kat çıkarım maliyetine karşılık kazanç yok, varsayılan 2×1 kalır.
+Emülasyonda 2×2, 2×1'in önüne geçmiyor (0.5879 / 0.5887; CPU'da 0.5945 / 0.5826): iki kat çıkarım maliyetine karşılık kazanç yok. K-046 sonrası kartta 2×2 0.005 önde (0.5945 / 0.5897) ama hızı yarıya yakın (9.1 / 16.8 FPS); varsayılan 2×1 kalır.
 
 TIDL'in algılama son işlemesi (prototxt) ONNX grafiğindekinden ayrı çalışır; skor/NMS eşikleri ONNX'le eşitlendi ve NMS öncesi aday sınırı 200'den 1000'e çıkarıldı (kalabalık sahnelerde karede 150'ye kadar araç). Bu yüzden tüm karede TIDL, CPU'dan yüksek çıkıyor (0.418 / 0.352): CPU grafiğinin aday sınırı ayrıca incelenecek. Hazır COCO modelinin ilk derlemesi (varsayılan ayarlar, 2 kalibrasyon karesi) 2×1'de 0.0749 vermişti (CPU 0.1615).
 

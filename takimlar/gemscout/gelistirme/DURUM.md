@@ -63,9 +63,9 @@ Durumlar: bekliyor · kısmi · bitti · atlandı · ertelendi
 - Karar: K-043
 - Açık/sorun: Desktop imajında uvcvideo yok (apt: kernel-module-uvcvideo-6.12.24-ti); Minimal imajda da denetlenmeli. Canlı varsayılan K-045 ile dönüşümlü oldu
 
-### faz-4 izleme ve demo (K-044, K-045) — bitti
+### faz-4 izleme ve demo (K-044, K-045, K-046) — bitti
 - Ne var: src/gemscout/web.py + izle.html (`--web`), cizim.Ekran/IzlemeSureci (`--ekran`), gelistirme/demo.sh, demo-senaryosu.md; docs/kart-olcum/izle-*.json
-- Sonuç (kart, C270, dönüşümlü): web 25.3 FPS tespit = görüntü, gecikme 150 ms; HDMI 19.2 tespit / 15.2 görüntü
+- Sonuç (kart, C270, dönüşümlü): web 25.3 FPS tespit = görüntü, gecikme 150 ms; HDMI 19.2 tespit / 15.2 görüntü; sınırdaki çift sayma giderildi, jüri sonucu mAP@0.5 0.5897
 - Çalıştır: `sudo bash takimlar/gemscout/gelistirme/demo.sh web 60` (ya da `ekran`)
-- Açık/sorun: web hızı başka cihazdan Wi-Fi üzerinden ölçülmedi (akış ~13 Mbit/s); demo videosu ve fotoğraf sahipte
+- Açık/sorun: web başka bilgisayarda denendi, akıcı (sahip); demo videosu ve fotoğraf sahipte
 - Sıradaki: yedek SD'de Minimal v2026.1 ile faz-4/02'nin kalanı (eMMC'ye geçilmeyecek, sahip kararı)
